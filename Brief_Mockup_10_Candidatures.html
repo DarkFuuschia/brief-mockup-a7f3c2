@@ -1,0 +1,568 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Mes candidatures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<style>
+  /* ====== styles spécifiques — écran « Mes candidatures » (kanban) ====== */
+
+  /* en-tête + résumé discret */
+  .cand-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:38px}
+  .cand-sum{font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:.02em;color:var(--ink3);display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:11px}
+  .cand-sum b{color:var(--ink1);font-weight:500}
+  .cand-sum .dot{width:3px;height:3px;border-radius:50%;background:var(--ink3);opacity:.5;display:inline-block}
+
+  /* board — colonnes calmes, scroll horizontal doux si étroit */
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}
+  .col{background:var(--surface-2);border:1px solid var(--line-2);border-radius:18px;padding:18px 15px;min-height:120px}
+  /* la colonne « Entretien » est le bloc FOCAL (étape vivante) → halo radial doux unique. Jamais ailleurs. */
+  .col.col-focal{background:radial-gradient(130% 150% at 100% 0%, rgba(191,38,125,.10), transparent 55%), var(--surface-2);border-color:var(--line);box-shadow:var(--shadow-sm)}
+  .col-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 4px 16px}
+  .col-head .ct{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2)}
+  .col.col-focal .col-head .ct{color:var(--magenta)}
+  .col-head .cnt{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:17px;color:var(--ink3);line-height:1}
+  .col.col-focal .col-head .cnt{color:var(--magenta)}
+  .col-body{display:flex;flex-direction:column;gap:13px}
+
+  /* carte candidature */
+  .cand{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:grab;
+    transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s var(--ease),opacity .25s var(--ease)}
+  .cand:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);border-color:var(--line);
+    /* hover calme : on révèle l'identité par l'ombre + chevron, pas par la couleur */
+  }
+  .cand:active{cursor:grabbing}
+  .cand.is-moving{opacity:0;transform:translateY(8px) scale(.97)}
+  .cand-top{display:flex;align-items:flex-start;gap:12px}
+  /* logo « déchargé » — monogramme sobre sur fond neutre (cohérent avec les avatars Réseau) */
+  .logo{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--ink2);
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:14.5px;letter-spacing:.01em}
+  .cand-id{min-width:0;flex:1;padding-top:1px}
+  .cand-id .role{font-size:14px;font-weight:600;color:var(--ink1);line-height:1.3;letter-spacing:-.005em}
+  .cand-id .org{font-size:12px;color:var(--ink3);margin-top:3px}
+
+  /* affordance « Détails » — discrète, révélée au survol (pattern macOS, retenue [8]) */
+  .cand-detail{flex-shrink:0;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border:none;background:transparent;color:var(--ink3);border-radius:8px;cursor:pointer;
+    opacity:0;transition:opacity .18s var(--ease),color .18s var(--ease),background .18s var(--ease)}
+  .cand-detail .ph{font-size:15px}
+  .cand:hover .cand-detail,.cand-detail:focus-visible{opacity:.85}
+  .cand-detail:hover{opacity:1;color:var(--magenta);background:rgba(191,38,125,.08)}
+  .cand-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+  .cand-date{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink3);display:inline-flex;align-items:center;gap:6px;min-width:0}
+  .cand-date .ph{font-size:13px;opacity:.7;flex-shrink:0}
+
+  /* score de match — mini-anneau, cohérent avec le langage « match » du Dashboard */
+  .match{--rs:36px;--rw:7;--dash:339;flex-shrink:0}
+  .match .ring-c b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;color:var(--ink1);line-height:1}
+  .match.hi .ring-c b{color:var(--good)}
+  /* le « bon » score s'exprime par un anneau vert ; le score standard reste magenta calme */
+  .match.hi .bar{stroke:var(--good)}
+
+  /* action contextuelle (prépa entretien) — alignée sur le design system (.btn-soft) */
+  .ctx-action{margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:9px 14px;border-radius:var(--r-pill);cursor:pointer;
+    background:var(--surface);color:var(--ink1);border:1px solid var(--line);
+    transition:transform .16s var(--spring),border-color .18s var(--ease),box-shadow .18s var(--ease)}
+  .ctx-action:hover{transform:translateY(-1px);border-color:rgba(191,38,125,.32);box-shadow:var(--shadow-sm)}
+  .ctx-action .ph{font-size:15px;color:var(--magenta)}
+
+  /* déplacement de statut — contrôle discret, calme (label mono fin + select épuré) */
+  .mover{display:flex;align-items:center;gap:9px;margin-top:15px;padding-top:14px;border-top:1px solid var(--line-2)}
+  .mover label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);flex-shrink:0}
+  .mover select{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;color:var(--ink2);background:transparent;
+    border:1px solid var(--line);border-radius:9px;padding:6px 9px;cursor:pointer;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238C8676' stroke-width='2.2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 9px center;padding-right:28px;
+    transition:border-color .18s var(--ease),color .18s var(--ease),background-color .18s var(--ease)}
+  .mover select:hover{border-color:rgba(191,38,125,.32);color:var(--ink1);background-color:var(--surface-2)}
+  .mover select:focus-visible{outline:none;border-color:var(--magenta);color:var(--ink1)}
+
+  /* bouton de jalon « entretien décroché » — léger accent magenta (action de progression) */
+  .milestone{margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:'Inter',sans-serif;font-weight:500;font-size:13px;padding:9px 14px;border-radius:var(--r-pill);cursor:pointer;
+    color:var(--magenta);background:rgba(191,38,125,.07);border:1px solid rgba(191,38,125,.2);
+    transition:background .18s var(--ease),border-color .18s var(--ease),transform .14s var(--spring)}
+  .milestone:hover{background:rgba(191,38,125,.12);border-color:rgba(191,38,125,.34)}
+  .milestone:active{transform:scale(.97)}
+  .milestone .ph{font-size:15px}
+
+  /* carte déjà célébrée (jalon franchi) */
+  .cand.won{border-color:rgba(44,110,102,.45);background:var(--surface)}
+  .cand.won .badge-won{margin-top:13px;display:inline-flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;
+    font-size:10.5px;letter-spacing:.04em;padding:5px 11px;border-radius:var(--r-pill);background:var(--good-bg);color:var(--good)}
+  .cand.won .badge-won .ph{font-size:13px}
+
+  /* colonne Offre — état vide soigné */
+  .empty{text-align:center;padding:30px 16px 26px;border:1px dashed var(--line);border-radius:16px;background:var(--surface)}
+  .empty .em{font-size:24px;line-height:1;margin-bottom:12px;display:inline-flex;color:var(--ink3)}
+  .empty .et{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:600;color:var(--ink1);margin-bottom:6px}
+  .empty .ed{font-size:12.5px;color:var(--ink3);line-height:1.5;max-width:22ch;margin:0 auto}
+
+  /* colonne « Sans suite » repliée */
+  .archive{margin-top:26px}
+  .archive summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;font-family:'Inter',sans-serif;
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:11px 14px;
+    background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;transition:color .18s,border-color .18s}
+  .archive summary::-webkit-details-marker{display:none}
+  .archive summary:hover{color:var(--ink2);border-color:var(--line)}
+  .archive summary .chev{font-size:14px;transition:transform .2s var(--ease)}
+  .archive[open] summary .chev{transform:rotate(90deg)}
+  .archive summary .cnt{margin-left:auto}
+  .archive-body{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 2px 2px}
+  .archive .cand{opacity:.72;cursor:default}
+  .archive .cand:hover{transform:none;box-shadow:none;border-color:var(--line)}
+
+  @media(max-width:920px){
+    .board{grid-template-columns:1fr;gap:14px}
+    .archive-body{grid-template-columns:1fr}
+  }
+  @media(min-width:921px) and (max-width:1140px){
+    .board{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body data-page="10">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Mes candidatures</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- 1 · En-tête + résumé discret -->
+      <div class="cand-head reveal">
+        <div>
+          <div class="eyebrow">Suivi</div>
+          <h1 class="page-title">Mes candidatures</h1>
+          <div class="cand-sum">
+            <b>12 candidatures</b><span class="dot"></span>
+            <b>2 entretiens en cours</b><span class="dot"></span>
+            <span>0 offre</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost" data-haptic type="button" onclick="briefToast('Démo · ajout de candidature');">+ Nouvelle candidature</button>
+      </div>
+
+      <!-- 2 · Board kanban -->
+      <div class="board reveal">
+
+        <!-- Colonne : Postulé -->
+        <section class="col" data-col="postule">
+          <div class="col-head">
+            <span class="ct">Postulé</span>
+            <span class="cnt" data-count>5</span>
+          </div>
+          <div class="col-body">
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">D</span>
+                <div class="cand-id"><div class="role">Senior Product Manager</div><div class="org">Doctolib</div></div>
+                <button class="cand-detail" type="button" aria-label="Détails de la candidature Doctolib" data-haptic
+                  data-drawer
+                  data-drawer-title="Senior Product Manager · Doctolib"
+                  data-drawer-body="<h4>Statut &amp; dates</h4><p>Postulé il y a 2 jours. Candidature envoyée via le site carrières. Dernière activité&nbsp;: accusé de réception automatique, pas encore de réponse humaine.</p><ul><li>Statut actuel&nbsp;: <b>Postulé</b></li><li>Lieu&nbsp;: Paris 9e (hybride 2j/sem.)</li><li>Fourchette estimée&nbsp;: 62–72 k€</li></ul><h4>Pourquoi ce match</h4><p>Score de compatibilité <b>88/100</b> — l’un de tes meilleurs. Ton couple <i>product discovery + data</i> (top 8 % des profils) colle au scope santé/parcours patient.</p><ul><li>Séniorité alignée (6 ans, poste Senior)</li><li>Stack produit data-driven attendue</li><li>Marché tendu sur ce profil à Paris</li></ul><h4>Prochaine étape</h4><p>Relance prévue <b>lundi</b> si pas de retour d’ici là. Repérer un contact Produit chez Doctolib via Mon réseau pour une intro tiède.</p>"
+                  data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Fermer</button><button class='btn btn-primary' onclick='briefToast(&quot;Relance préparée · démo&quot;); briefCloseDrawer();'>Relancer</button>"><i class="ph ph-arrow-up-right"></i></button>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-calendar-blank"></i>il y a 2 j</span>
+                <div class="ring match hi" style="--p:88;--rc:var(--magenta)" title="88 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>88</b></div></div>
+              </div>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule" selected>Postulé</option>
+                  <option value="reponse">Réponse reçue</option>
+                  <option value="entretien">Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">Q</span>
+                <div class="cand-id"><div class="role">Group PM · Paiements</div><div class="org">Qonto</div></div>
+                <button class="cand-detail" type="button" aria-label="Détails de la candidature Qonto" data-haptic
+                  data-drawer
+                  data-drawer-title="Group PM · Paiements · Qonto"
+                  data-drawer-body="<h4>Statut &amp; dates</h4><p>Postulé il y a 3 jours. Candidature appuyée par une lettre ciblée sur l’expérience paiements. Dernière activité&nbsp;: profil consulté par un recruteur hier.</p><ul><li>Statut actuel&nbsp;: <b>Postulé</b></li><li>Lieu&nbsp;: Paris 2e (hybride)</li><li>Fourchette estimée&nbsp;: 65–75 k€</li></ul><h4>Pourquoi ce match</h4><p>Score <b>79/100</b>. Bon recouvrement sur la culture data et le scope paiements, mais le poste est <i>Group PM</i> (un cran au-dessus) — l’axe management sera challengé.</p><ul><li>Domaine paiements&nbsp;: à valoriser dans le pitch</li><li>Point de vigilance&nbsp;: expérience d’encadrement</li></ul><h4>Prochaine étape</h4><p>Préparer 2 exemples concrets de leadership transverse avant un éventuel premier call. Pas de relance nécessaire avant J+7.</p>"
+                  data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Fermer</button><button class='btn btn-primary' onclick='briefToast(&quot;Relance préparée · démo&quot;); briefCloseDrawer();'>Relancer</button>"><i class="ph ph-arrow-up-right"></i></button>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-calendar-blank"></i>il y a 3 j</span>
+                <div class="ring match" style="--p:79;--rc:var(--magenta)" title="79 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>79</b></div></div>
+              </div>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule" selected>Postulé</option>
+                  <option value="reponse">Réponse reçue</option>
+                  <option value="entretien">Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">P</span>
+                <div class="cand-id"><div class="role">Product Manager</div><div class="org">Pennylane</div></div>
+                <button class="cand-detail" type="button" aria-label="Détails de la candidature Pennylane" data-haptic
+                  data-drawer
+                  data-drawer-title="Product Manager · Pennylane"
+                  data-drawer-body="<h4>Statut &amp; dates</h4><p>Postulé il y a 5 jours. Candidature spontanée sur une offre encore ouverte. Dernière activité&nbsp;: aucune pour l’instant.</p><ul><li>Statut actuel&nbsp;: <b>Postulé</b></li><li>Lieu&nbsp;: Paris 8e (hybride)</li><li>Fourchette estimée&nbsp;: 58–68 k€</li></ul><h4>Pourquoi ce match</h4><p>Score <b>74/100</b>. Scope produit fintech/compta intéressant, mais séniorité du poste un cran sous ton profil — opportunité de fort impact plutôt que de progression de titre.</p><ul><li>Culture produit data&nbsp;: alignée</li><li>À clarifier&nbsp;: niveau de responsabilité réel</li></ul><h4>Prochaine étape</h4><p>Le délai approche de la zone de silence (J+5). <b>Relance recommandée cette semaine</b>, idéalement via une intro chaleureuse plutôt qu’un mail à froid.</p>"
+                  data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Fermer</button><button class='btn btn-primary' onclick='briefToast(&quot;Relance préparée · démo&quot;); briefCloseDrawer();'>Relancer</button>"><i class="ph ph-arrow-up-right"></i></button>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-calendar-blank"></i>il y a 5 j</span>
+                <div class="ring match" style="--p:74;--rc:var(--magenta)" title="74 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>74</b></div></div>
+              </div>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule" selected>Postulé</option>
+                  <option value="reponse">Réponse reçue</option>
+                  <option value="entretien">Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- Colonne : Réponse reçue -->
+        <section class="col" data-col="reponse">
+          <div class="col-head">
+            <span class="ct">Réponse reçue</span>
+            <span class="cnt" data-count>2</span>
+          </div>
+          <div class="col-body">
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">A</span>
+                <div class="cand-id"><div class="role">Lead Product Manager</div><div class="org">Alan</div></div>
+                <button class="cand-detail" type="button" aria-label="Détails de la candidature Alan" data-haptic
+                  data-drawer
+                  data-drawer-title="Lead Product Manager · Alan"
+                  data-drawer-body="<h4>Statut &amp; dates</h4><p>Réponse reçue il y a 1 jour — un recruteur propose un premier échange. Belle dynamique, à ne pas laisser refroidir.</p><ul><li>Statut actuel&nbsp;: <b>Réponse reçue</b></li><li>Lieu&nbsp;: Paris (full remote possible)</li><li>Fourchette estimée&nbsp;: 68–78 k€</li></ul><h4>Pourquoi ce match</h4><p>Score <b>85/100</b>. Poste <i>Lead</i> en phase avec ta trajectoire ; culture produit et data très forte chez Alan, terrain idéal pour ton couple discovery + data.</p><ul><li>Séniorité&nbsp;: progression de titre nette</li><li>Valeurs produit alignées</li></ul><h4>Prochaine étape</h4><p>Confirmer un créneau d’ici 48 h. Cale le call, puis utilise « Marquer entretien obtenu » sur la carte pour la faire avancer. <b>Préparer le récit des 3 forces</b> avant l’échange.</p>"
+                  data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Fermer</button><button class='btn btn-primary' onclick='briefToast(&quot;Préparation d’entretien · démo&quot;); briefCloseDrawer();'>Préparer l’entretien</button>"><i class="ph ph-arrow-up-right"></i></button>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-calendar-blank"></i>il y a 1 j</span>
+                <div class="ring match hi" style="--p:85;--rc:var(--magenta)" title="85 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>85</b></div></div>
+              </div>
+              <button class="milestone" type="button" data-milestone>
+                <i class="ph ph-confetti"></i>
+                Marquer entretien obtenu
+              </button>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule">Postulé</option>
+                  <option value="reponse" selected>Réponse reçue</option>
+                  <option value="entretien">Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">P</span>
+                <div class="cand-id"><div class="role">Senior PM · Growth</div><div class="org">PayFit</div></div>
+                <button class="cand-detail" type="button" aria-label="Détails de la candidature PayFit" data-haptic
+                  data-drawer
+                  data-drawer-title="Senior PM · Growth · PayFit"
+                  data-drawer-body="<h4>Statut &amp; dates</h4><p>Réponse reçue il y a 4 jours — message du recruteur en attente de ta disponibilité. À relancer pour ne pas perdre le fil.</p><ul><li>Statut actuel&nbsp;: <b>Réponse reçue</b></li><li>Lieu&nbsp;: Paris 17e (hybride)</li><li>Fourchette estimée&nbsp;: 60–70 k€</li></ul><h4>Pourquoi ce match</h4><p>Score <b>77/100</b>. Orientation <i>Growth</i> légèrement à côté de ton cœur discovery, mais ta culture data est un atout direct sur les sujets d’activation et de rétention.</p><ul><li>Atout&nbsp;: data &amp; expérimentation</li><li>À cadrer&nbsp;: l’angle Growth vs Core product</li></ul><h4>Prochaine étape</h4><p>Réponds au recruteur aujourd’hui&nbsp;: la balle est dans ton camp depuis 4 jours. Propose 2 créneaux et prépare un exemple growth chiffré.</p>"
+                  data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Fermer</button><button class='btn btn-primary' onclick='briefToast(&quot;Relance préparée · démo&quot;); briefCloseDrawer();'>Relancer</button>"><i class="ph ph-arrow-up-right"></i></button>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-calendar-blank"></i>il y a 4 j</span>
+                <div class="ring match" style="--p:77;--rc:var(--magenta)" title="77 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>77</b></div></div>
+              </div>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule">Postulé</option>
+                  <option value="reponse" selected>Réponse reçue</option>
+                  <option value="entretien">Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- Colonne : Entretien -->
+        <section class="col col-focal" data-col="entretien">
+          <div class="col-head">
+            <span class="ct">Entretien</span>
+            <span class="cnt" data-count>2</span>
+          </div>
+          <div class="col-body">
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">S</span>
+                <div class="cand-id"><div class="role">Senior Product Manager</div><div class="org">Spendesk</div></div>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-clock"></i>entretien dans 2 j</span>
+                <div class="ring match hi" style="--p:91;--rc:var(--magenta)" title="91 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>91</b></div></div>
+              </div>
+              <button class="ctx-action" type="button" data-haptic onclick="briefToast('Préparation d’entretien · démo'); briefHaptic(16);">
+                <i class="ph ph-lightbulb"></i>
+                Préparer l’entretien
+              </button>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule">Postulé</option>
+                  <option value="reponse">Réponse reçue</option>
+                  <option value="entretien" selected>Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+            <article class="cand">
+              <div class="cand-top">
+                <span class="logo">B</span>
+                <div class="cand-id"><div class="role">Product Manager · Mobilité</div><div class="org">BlaBlaCar</div></div>
+              </div>
+              <div class="cand-meta">
+                <span class="cand-date"><i class="ph ph-clock"></i>2e tour · demain</span>
+                <div class="ring match hi" style="--p:83;--rc:var(--magenta)" title="83 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>83</b></div></div>
+              </div>
+              <button class="ctx-action" type="button" data-haptic onclick="briefToast('Préparation d’entretien · démo'); briefHaptic(16);">
+                <i class="ph ph-lightbulb"></i>
+                Préparer l’entretien
+              </button>
+              <div class="mover">
+                <label>Statut</label>
+                <select aria-label="Changer le statut">
+                  <option value="postule">Postulé</option>
+                  <option value="reponse">Réponse reçue</option>
+                  <option value="entretien" selected>Entretien</option>
+                  <option value="offre">Offre</option>
+                  <option value="archive">Sans suite</option>
+                </select>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- Colonne : Offre (état vide soigné) -->
+        <section class="col" data-col="offre">
+          <div class="col-head">
+            <span class="ct">Offre</span>
+            <span class="cnt" data-count>0</span>
+          </div>
+          <div class="col-body">
+            <div class="empty">
+              <span class="em"><i class="ph ph-seal-check"></i></span>
+              <div class="et">Bientôt, sûrement.</div>
+              <p class="ed">Avec 2 entretiens en cours, une offre n’est plus très loin. On garde le rythme, sans pression.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Colonne « Sans suite » repliée -->
+      <details class="archive reveal">
+        <summary>
+          <i class="ph ph-caret-right chev"></i>
+          Sans suite
+          <span class="cnt">3</span>
+        </summary>
+        <div class="archive-body">
+
+          <article class="cand">
+            <div class="cand-top">
+              <span class="logo">F</span>
+              <div class="cand-id"><div class="role">Head of Product</div><div class="org">Front</div></div>
+            </div>
+            <div class="cand-meta">
+              <span class="cand-date"><i class="ph ph-calendar-blank"></i>clôturée · il y a 3 sem.</span>
+              <div class="ring match" style="--p:68;--rc:var(--ink3)" title="68 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>68</b></div></div>
+            </div>
+          </article>
+
+          <article class="cand">
+            <div class="cand-top">
+              <span class="logo">L</span>
+              <div class="cand-id"><div class="role">Senior PM</div><div class="org">Ledger</div></div>
+            </div>
+            <div class="cand-meta">
+              <span class="cand-date"><i class="ph ph-calendar-blank"></i>sans réponse · 4 sem.</span>
+              <div class="ring match" style="--p:71;--rc:var(--ink3)" title="71 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>71</b></div></div>
+            </div>
+          </article>
+
+          <article class="cand">
+            <div class="cand-top">
+              <span class="logo">S</span>
+              <div class="cand-id"><div class="role">Group Product Manager</div><div class="org">Swile</div></div>
+            </div>
+            <div class="cand-meta">
+              <span class="cand-date"><i class="ph ph-calendar-blank"></i>déclinée · 5 sem.</span>
+              <div class="ring match" style="--p:64;--rc:var(--ink3)" title="64 % de match"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b>64</b></div></div>
+            </div>
+          </article>
+
+        </div>
+      </details>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* ====== JS inline léger — feedback optimiste (déplacement de statut)
+   + célébration de jalon. Tout reste ≤250ms et neutralisé en reduced-motion
+   (les transitions CSS le sont déjà via le bloc @media de shared.css). ====== */
+(function(){
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* recompte les cartes d'une colonne et met à jour son compteur */
+  function refreshCount(col){
+    const c = col.querySelector('[data-count]');
+    if(c) c.textContent = col.querySelectorAll('.col-body > .cand').length;
+  }
+
+  /* (re)joue le halo arc-en-ciel « Réponse reçue » sur une carte VISIBLE et bien placée.
+     On retire la classe + reflow + ré-ajout : l'animation CSS redémarre à coup sûr,
+     même si la carte vient d'être déplacée dans le DOM (ce qui réinitialise les animations). */
+  function playResponded(card){
+    if(!card || RM) return;
+    card.classList.remove('responded');
+    void card.offsetWidth;                 // force un reflow → l'animation respHalo repart proprement
+    card.classList.add('responded');
+  }
+
+  /* déplace une carte vers une autre colonne, sans rechargement.
+     onDone() est appelé une fois la carte réinsérée ET redevenue visible
+     (utile pour jouer le halo APRÈS le déplacement, sans qu'il soit masqué par le fondu). */
+  function moveCard(card, targetKey, onDone){
+    const dest = document.querySelector('.col[data-col="'+targetKey+'"] .col-body');
+    const from = card.closest('.col');
+    if(!dest || !from){ if(onDone) onDone(); return; }
+
+    const commit = function(){
+      const empty = dest.querySelector('.empty');
+      if(empty) empty.remove();            // l'état vide cède la place à la carte
+      dest.appendChild(card);
+      // synchronise le <select> de la carte sur sa nouvelle colonne
+      const sel = card.querySelector('.mover select');
+      if(sel) sel.value = targetKey;
+      requestAnimationFrame(()=>{
+        card.classList.remove('is-moving');
+        // la carte est de nouveau visible → on peut déclencher un effet dessus
+        if(onDone) requestAnimationFrame(onDone);
+      });
+      refreshCount(from); refreshCount(dest.closest('.col'));
+    };
+
+    if(RM){ commit(); return; }
+    card.classList.add('is-moving');       // micro-fondu sortant ≤250ms
+    setTimeout(commit, 200);
+  }
+
+  /* haptique au clic sur une carte (affordance tactile) */
+  document.querySelectorAll('.cand').forEach(function(card){
+    card.addEventListener('pointerdown', function(e){
+      if(e.target.closest('select,button')) return; // on ne double pas les actions
+      if(window.briefHaptic) briefHaptic(10);
+    });
+  });
+
+  /* feedback optimiste : changement via le <select> de chaque carte.
+     Cas « Réponse reçue » : le halo arc-en-ciel (.responded) doit se jouer DE FAÇON FIABLE.
+     Avant, deux écueils le rendaient intermittent :
+       1) shared.js ajoutait .responded AVANT le déplacement → la carte passe aussitôt en .is-moving
+          (opacity:0), masquant le halo, puis appendChild réinitialise l'animation à mi-course ;
+       2) double-listener (inline + shared) en concurrence.
+     Fix : on neutralise tout halo précoce, on déplace, PUIS on (re)joue le halo sur la carte
+     visible et bien placée via playResponded() dans le callback de moveCard. */
+  document.querySelectorAll('.cand .mover select').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      const card = sel.closest('.cand');
+      if(!card) return;
+      if(window.briefHaptic) briefHaptic(12);
+      const toReponse = (sel.value === 'reponse');
+      if(toReponse){
+        // shared.js (briefRespond) gère déjà le toast + l'haptique « Réponse reçue ».
+        // Ici on neutralise le halo qu'il vient d'ajouter (sinon avalé par le fondu de déplacement),
+        // puis on le REJOUE proprement une fois la carte déplacée et visible → fiable à 100 %.
+        card.classList.remove('responded');
+        moveCard(card, sel.value, function(){ playResponded(card); });
+      } else {
+        moveCard(card, sel.value);
+      }
+    });
+  });
+
+  /* célébration de jalon : « Marquer entretien obtenu » (one-shot, bienveillant) */
+  document.querySelectorAll('[data-milestone]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const card = btn.closest('.cand');
+      // vraie célébration « 1er entretien » (médaille qui surgit) — fallback toast si indispo
+      if(window.briefCelebrate) briefCelebrate('medal-03-entretien.png','1er entretien');
+      else if(window.briefToast) briefToast('Entretien décroché');
+      // marque la carte comme jalon franchi, puis la déplace vers Entretien
+      card.classList.add('won');
+      btn.remove();
+      const tag = document.createElement('div');
+      tag.className = 'badge-won';
+      tag.innerHTML = "<i class='ph ph-check-circle'></i> Entretien décroché";
+      const meta = card.querySelector('.cand-meta');
+      meta.insertAdjacentElement('afterend', tag);
+      setTimeout(function(){ moveCard(card, 'entretien'); }, RM ? 0 : 480);
+    });
+  });
+})();
+</script>
+</body>
+</html>

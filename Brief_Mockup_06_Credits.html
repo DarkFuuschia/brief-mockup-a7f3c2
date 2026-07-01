@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Crédits &amp; abonnement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 06 — réutilise les tokens, ne redéfinit pas les composants partagés -->
+<style>
+  /* ---- Hero solde ---- */
+  /* Bloc FOCAL (le solde) → un halo doux unique pour ancrer le regard. */
+  .balance-hero{
+    position:relative;overflow:hidden;
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.14), transparent 55%), var(--surface);
+    margin-bottom:34px;box-shadow:var(--shadow-sm);
+  }
+  .balance-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+  .balance-num{display:flex;align-items:baseline;gap:14px}
+  .balance-num .big{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(50px,7.2vw,76px);line-height:.86;letter-spacing:-.03em;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .balance-num .unit{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:500;color:var(--ink2)}
+  .balance-hero .calm{font-size:15.5px;color:var(--ink2);margin-top:16px;max-width:36ch}
+  /* rappel discret crédits ↔ palier (le programme complet vit sur « Mon palier ») */
+  .balance-hero .tier-credit{font-size:13px;color:var(--ink3);margin-top:12px}
+  .balance-hero .tier-credit b{color:var(--ink2);font-weight:600}
+  .balance-hero .tier-credit a{color:var(--magenta);font-weight:500;white-space:nowrap}
+  .hist{border-left:1px solid var(--line);padding-left:28px}
+  .hist .h-title{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--ink3);margin-bottom:14px}
+  .hist-row{display:flex;align-items:center;gap:12px;padding:8px 0}
+  .hist-row .hi{width:32px;height:32px;border-radius:10px;background:var(--cream);display:grid;place-items:center;flex:none;font-size:15px}
+  .hist-row .hl{flex:1;min-width:0;font-size:14px;color:var(--ink1)}
+  .hist-row .hl i{font-style:normal;color:var(--ink3);font-size:12px;display:block;margin-top:1px}
+
+  /* ---- Tabs ---- */
+  .tabbar{display:inline-flex;gap:4px;padding:5px;border-radius:var(--r-pill);background:var(--cream);margin-bottom:26px}
+  .tabbar [data-tab]{
+    font-family:'Inter';font-weight:600;font-size:14px;color:var(--ink2);
+    padding:9px 18px;border-radius:var(--r-pill);background:transparent;border:none;cursor:pointer;
+    transition:background .18s var(--ease),color .18s var(--ease),box-shadow .18s;
+  }
+  .tabbar [data-tab]:hover{color:var(--ink1)}
+  .tabbar [data-tab].on{background:var(--surface);color:var(--magenta);box-shadow:var(--shadow-sm)}
+  .sec-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+  .sec-sub{color:var(--ink2);font-size:14.5px;margin-bottom:22px;max-width:58ch}
+
+  /* ---- Packs ponctuels ---- */
+  .pack{position:relative;display:flex;flex-direction:column;text-align:center;align-items:center;gap:6px;padding-top:40px}
+  .pack .pk-amt{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:36px;line-height:1;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .pack .pk-cr{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  .pack .pk-price{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:500;color:var(--magenta);margin:8px 0 4px}
+  .pack .pk-per{font-size:12px;color:var(--ink3);margin-bottom:16px}
+  .pack .btn{width:100%}
+  .pack .flag{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.05em;padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .pack.feat{border-color:rgba(191,38,125,.35)}
+  .pack.feat .flag{background:rgba(191,38,125,.12);color:var(--magenta)}
+  .pack.best .flag{background:var(--good-bg);color:var(--good)}
+
+  /* ---- Abonnements ---- */
+  .plan-toggle{display:inline-flex;align-items:center;gap:4px;padding:5px;border-radius:var(--r-pill);background:var(--cream);margin-bottom:24px}
+  .plan-toggle [data-tab]{font-family:'Inter';font-weight:600;font-size:13.5px;color:var(--ink2);padding:8px 16px;border-radius:var(--r-pill);background:transparent;border:none;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;display:inline-flex;align-items:center;gap:8px}
+  .plan-toggle [data-tab].on{background:var(--surface);color:var(--ink1);box-shadow:var(--shadow-sm)}
+  .plan-toggle .save{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.04em;background:var(--good-bg);color:var(--good);padding:2px 7px;border-radius:6px}
+  .plan{position:relative;display:flex;flex-direction:column;gap:4px}
+  .plan.reco{border-color:rgba(191,38,125,.4)}
+  .plan .reco-flag{position:absolute;top:-11px;left:24px;font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.05em;padding:4px 12px;border-radius:var(--r-pill);background:var(--magenta);color:#fff}
+  .plan .pl-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18px;color:var(--ink1)}
+  .plan .pl-tag{font-size:13px;color:var(--ink3);margin-bottom:14px}
+  .plan .pl-price{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}
+  .plan .pl-price b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:34px;line-height:1;color:var(--ink1)}
+  .plan .pl-price .per{font-size:13px;color:var(--ink3)}
+  .plan .pl-annual{font-size:12px;color:var(--good);margin-bottom:18px;min-height:16px}
+  .plan ul{list-style:none;display:flex;flex-direction:column;gap:11px;margin:0 0 22px;flex:1}
+  .plan li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ink2);line-height:1.4}
+  .plan li svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--magenta)}
+  .plan .btn{width:100%}
+
+  /* ---- Gagner ---- */
+  .earn{display:flex;gap:18px;align-items:flex-start}
+  .earn .e-ic{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:20px;background:var(--cream);border:1px solid var(--line)}
+  .earn .e-body{flex:1;min-width:0}
+  .earn .e-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15px;color:var(--ink1);margin-bottom:3px}
+  .earn .e-desc{font-size:13.5px;color:var(--ink2);margin-bottom:14px}
+  .earn .gift{font-family:'Inter',sans-serif;font-size:12px;color:var(--good);background:var(--good-bg);padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .ref-row{display:flex;gap:8px}
+  .ref-field{flex:1;min-width:0;display:flex;align-items:center;font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;font-size:12.5px;color:var(--ink2);background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:9px 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+  /* ---- Note conformité ---- */
+  .compliance{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:34px;font-size:13px;color:var(--ink3)}
+  .compliance svg{width:15px;height:15px;color:var(--good)}
+  .compliance .sep{width:3px;height:3px;border-radius:50%;background:var(--ink3);opacity:.5}
+
+  /* ---- Récap Stripe (modal topup) ---- */
+  .checkout-line{display:flex;align-items:center;justify-content:space-between;padding:11px 0;font-size:14px;border-bottom:1px solid var(--line-2)}
+  .checkout-line:last-of-type{border-bottom:none}
+  .checkout-line .k{color:var(--ink2)}
+  .checkout-line .v{font-family:'Inter',sans-serif;color:var(--ink1)}
+  .checkout-line.total{padding-top:14px;margin-top:4px;border-top:1px solid var(--line)}
+  .checkout-line.total .k{font-weight:600;color:var(--ink1)}
+  .checkout-line.total .v{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18.5px}
+  .card-mock{display:flex;align-items:center;gap:11px;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:18px 0}
+  .card-mock .visa{font-family:'Inter',sans-serif;font-weight:600;font-size:13px;color:#1a1f71;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+  .card-mock .cn{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--ink1);letter-spacing:.04em;flex:1}
+  .secure-note{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3);margin-top:14px;justify-content:center}
+  .secure-note svg{width:14px;height:14px;color:var(--good)}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:6px}
+  .modal-head h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:19px;letter-spacing:-.01em}
+  .modal-head .x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink2);border:none;cursor:pointer;font-size:16px;flex:none;transition:background .18s}
+  .modal-head .x:hover{background:var(--line)}
+  .modal-sub{font-size:13.5px;color:var(--ink2);margin-bottom:18px}
+
+  /* ---- Player de pub simulé (modal ad) ---- */
+  .ad-player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--purple),var(--purple-2));display:grid;place-items:center;margin-bottom:6px}
+  .ad-player .play{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);display:grid;place-items:center;color:#fff}
+  .ad-player .play svg{width:24px;height:24px;margin-left:3px}
+  .ad-player .ad-badge{position:absolute;top:12px;left:12px;font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:6px}
+  .ad-player .ad-time{position:absolute;bottom:12px;right:14px;font-family:'Inter',sans-serif;font-size:12px;color:rgba(255,255,255,.9)}
+  .ad-progress{height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin:14px 0 4px}
+  .ad-progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan-deep),var(--magenta));border-radius:var(--r-pill);transition:width .25s linear}
+  .ad-status{text-align:center;font-size:13px;color:var(--ink3);margin-top:10px}
+  .ad-claim{margin-top:18px}
+  .ad-claim .btn{width:100%}
+
+  @media(max-width:920px){
+    .balance-grid{grid-template-columns:1fr}
+    .hist{border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:20px}
+  }
+</style>
+</head>
+<body data-page="06">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Crédits &amp; abonnement</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ============ 1 · SOLDE HERO ============ -->
+      <section class="card balance-hero reveal">
+        <div class="balance-grid">
+          <div>
+            <div class="eyebrow">Ton solde</div>
+            <div class="balance-num">
+              <span class="big tnum"><span data-countup="47">47</span></span>
+              <span class="unit">crédits</span>
+            </div>
+            <p class="calm">Pas d'expiration, pas de course. Tes crédits t'attendent — tu les dépenses quand un Brief le mérite.</p>
+            <p class="tier-credit">Ton palier <b>Or</b> t'offre <b>+25 crédits/mois</b> · <a href="Brief_Mockup_03b_Palier.html">Voir mon palier →</a></p>
+          </div>
+          <div class="hist">
+            <div class="h-title">Comment tu les as gagnés</div>
+            <div class="hist-row">
+              <span class="hi">🎁</span>
+              <span class="hl">Bienvenue chez Brief <i>à la création du compte</i></span>
+              <span class="chip good">+12</span>
+            </div>
+            <div class="hist-row">
+              <span class="hi">📝</span>
+              <span class="hl">Profil complété à 70 % <i>il y a 6 jours</i></span>
+              <span class="chip good">+10</span>
+            </div>
+            <div class="hist-row">
+              <span class="hi">📄</span>
+              <span class="hl">1ᵉʳ rapport généré <i>il y a 4 jours</i></span>
+              <span class="chip good">+5</span>
+            </div>
+            <div class="hist-row">
+              <span class="hi">🤝</span>
+              <span class="hl">Parrainage de Léa <i>il y a 2 jours</i></span>
+              <span class="chip good">+20</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TABS ============ -->
+      <div class="tabbar" role="tablist">
+        <button data-tab="topup" data-tabgroup="credits" class="on">Recharger</button>
+        <button data-tab="sub" data-tabgroup="credits">S'abonner</button>
+        <button data-tab="earn" data-tabgroup="credits">Gagner des crédits</button>
+      </div>
+
+      <!-- ---- 2a · RECHARGER PONCTUELLEMENT ---- -->
+      <div data-panel="topup" data-panelgroup="credits">
+        <h2 class="sec-title">Recharger ponctuellement</h2>
+        <p class="sec-sub">Un coup de pouce quand tu en as besoin. Achat unique, aucun engagement.</p>
+        <div class="grid g3">
+          <article class="card hov pack reveal">
+            <div class="pk-amt tnum">50</div>
+            <div class="pk-cr">crédits</div>
+            <div class="pk-price">4,90 €</div>
+            <div class="pk-per">≈ 0,098 € / crédit</div>
+            <button class="btn btn-primary" data-open="#mTopup" data-pack="50" data-total="4,90 €">Acheter</button>
+          </article>
+          <article class="card hov pack feat reveal">
+            <span class="flag">★ Populaire</span>
+            <div class="pk-amt tnum">150</div>
+            <div class="pk-cr">crédits</div>
+            <div class="pk-price">9,90 €</div>
+            <div class="pk-per">≈ 0,066 € / crédit</div>
+            <button class="btn btn-primary" data-open="#mTopup" data-pack="150" data-total="9,90 €">Acheter</button>
+          </article>
+          <article class="card hov pack best reveal">
+            <span class="flag">Meilleur prix</span>
+            <div class="pk-amt tnum">400</div>
+            <div class="pk-cr">crédits</div>
+            <div class="pk-price">19,90 €</div>
+            <div class="pk-per">≈ 0,050 € / crédit</div>
+            <button class="btn btn-primary" data-open="#mTopup" data-pack="400" data-total="19,90 €">Acheter</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- ---- 2b · S'ABONNER ---- -->
+      <div data-panel="sub" data-panelgroup="credits" style="display:none">
+        <h2 class="sec-title">S'abonner</h2>
+        <p class="sec-sub">Des crédits chaque mois, des features en plus, et la tranquillité. Résiliable en 1 clic.</p>
+
+        <div class="plan-toggle" role="tablist">
+          <button data-tab="m" data-tabgroup="bill" class="on">Mensuel</button>
+          <button data-tab="y" data-tabgroup="bill">Annuel <span class="save">2 mois offerts</span></button>
+        </div>
+
+        <div class="grid g2">
+          <article class="card plan reveal">
+            <div class="pl-name">Seeker</div>
+            <div class="pl-tag">Pour avancer à ton rythme</div>
+            <div class="pl-price">
+              <b><span data-panel="m" data-panelgroup="bill" style="display:inline">9,90 €</span><span data-panel="y" data-panelgroup="bill" style="display:none">8,25 €</span></b>
+              <span class="per">/ mois</span>
+            </div>
+            <div class="pl-annual"><span data-panel="y" data-panelgroup="bill" style="display:none">Facturé 99 € / an · 2 mois offerts</span></div>
+            <ul>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>40 crédits inclus chaque mois</li>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>Ton cap du jour, chaque jour</li>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>Suivi de ta valeur de marché</li>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>Historique de tes Briefs</li>
+            </ul>
+            <button class="btn btn-ghost">Choisir Seeker</button>
+          </article>
+
+          <article class="card plan reco reveal">
+            <span class="reco-flag">Recommandé pour toi</span>
+            <div class="pl-name">Confidentiel · Cadre</div>
+            <div class="pl-tag">Pour les transitions discrètes</div>
+            <div class="pl-price">
+              <b><span data-panel="m" data-panelgroup="bill" style="display:inline">19–24 €</span><span data-panel="y" data-panelgroup="bill" style="display:none">16–20 €</span></b>
+              <span class="per">/ mois</span>
+            </div>
+            <div class="pl-annual"><span data-panel="y" data-panelgroup="bill" style="display:none">Facturé 199 € / an · 2 mois offerts</span></div>
+            <ul>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>Mode confidentiel (invisible aux recruteurs)</li>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>Préparation d'entretien &amp; négo guidées</li>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>120 crédits inclus chaque mois</li>
+              <li><i class="ph ph-check" style="font-size:17px;color:var(--magenta)"></i>Accès anticipé aux nouveautés</li>
+            </ul>
+            <button class="btn btn-primary">Passer en Confidentiel</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- ---- 2c · GAGNER DES CRÉDITS ---- -->
+      <div data-panel="earn" data-panelgroup="credits" style="display:none">
+        <h2 class="sec-title">Gagner des crédits</h2>
+        <p class="sec-sub">Quelques chemins, jamais une obligation. Prends-les si ça te chante — ton solde n'expire pas.</p>
+        <div class="grid">
+
+          <article class="card earn reveal">
+            <span class="e-ic">🎬</span>
+            <div class="e-body">
+              <div class="e-title">Regarder une courte vidéo</div>
+              <div class="e-desc">Une pub de 15 secondes, et c'est plié.</div>
+              <button class="btn btn-ghost" data-open="#mAd">Regarder <span class="gift" style="margin-left:8px">+2 crédits</span></button>
+            </div>
+          </article>
+
+          <article class="card earn reveal">
+            <span class="e-ic">🤝</span>
+            <div class="e-body">
+              <div class="e-title">Parrainer un ami</div>
+              <div class="e-desc">+20 crédits pour vous deux dès sa première analyse.</div>
+              <div class="ref-row">
+                <span class="ref-field">brief.app/r/camille-l-7f3</span>
+                <button class="btn btn-soft" data-copy="https://brief.app/r/camille-l-7f3">Copier</button>
+                <button class="btn btn-primary" data-earn="20">Inviter</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card earn reveal">
+            <span class="e-ic">✨</span>
+            <div class="e-body">
+              <div class="e-title">Compléter ton profil</div>
+              <div class="e-desc">Plus ton Brief est net, plus tu gagnes — jusqu'à +30 crédits.</div>
+              <a class="btn btn-ghost" href="Brief_Mockup_03_Profil.html">Compléter mon profil <span class="gift" style="margin-left:8px">+30 max</span></a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ============ 3 · NOTE CONFORMITÉ ============ -->
+      <div class="compliance">
+        <i class="ph ph-shield-check" style="font-size:15px;color:var(--good)"></i>
+        <span>Résiliation en 1 clic</span>
+        <span class="sep"></span>
+        <span>Prélèvements transparents</span>
+        <span class="sep"></span>
+        <span>Aucune décote, aucune pénalité</span>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODAL · CHECKOUT STRIPE SIMULÉ ============ -->
+<div class="modal-bg" id="mTopup">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Finaliser ton achat</h3>
+      <button class="x" data-close aria-label="Fermer">✕</button>
+    </div>
+    <p class="modal-sub">Récapitulatif de ta commande de crédits.</p>
+
+    <div class="checkout-line">
+      <span class="k">Pack de crédits</span>
+      <span class="v"><span id="ckPack">150</span> crédits</span>
+    </div>
+    <div class="checkout-line">
+      <span class="k">Prix unitaire</span>
+      <span class="v">Achat unique</span>
+    </div>
+    <div class="checkout-line">
+      <span class="k">TVA incluse</span>
+      <span class="v">20 %</span>
+    </div>
+
+    <div class="card-mock">
+      <span class="visa">VISA</span>
+      <span class="cn">···· ···· ···· 4242</span>
+      <span class="mono small muted">12 / 28</span>
+    </div>
+
+    <div class="checkout-line total">
+      <span class="k">Total à payer</span>
+      <span class="v" id="ckTotal">9,90 €</span>
+    </div>
+
+    <button class="btn btn-primary btn-lg" data-close style="width:100%;margin-top:20px">Payer <span id="ckBtnTotal">9,90 €</span></button>
+
+    <div class="secure-note">
+      <i class="ph ph-lock-simple" style="font-size:14px;color:var(--good)"></i>
+      Paiement web sécurisé · propulsé par Stripe
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL · LECTEUR DE PUB SIMULÉ ============ -->
+<div class="modal-bg" id="mAd">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Petite pub, petit bonus</h3>
+      <button class="x" data-close aria-label="Fermer">✕</button>
+    </div>
+    <p class="modal-sub">Regarde jusqu'au bout pour débloquer +2 crédits.</p>
+
+    <div class="ad-player">
+      <span class="ad-badge">Annonce</span>
+      <button class="play" id="adPlay" aria-label="Lancer la vidéo">
+        <i class="ph-fill ph-play" style="font-size:24px;margin-left:3px"></i>
+      </button>
+      <span class="ad-time" id="adTime">0:15</span>
+    </div>
+
+    <div class="ad-progress"><div class="fill" id="adFill"></div></div>
+    <div class="ad-status" id="adStatus">Appuie sur lecture pour démarrer.</div>
+
+    <div class="ad-claim" id="adClaim" style="display:none">
+      <button class="btn btn-primary btn-lg" data-earn="2" data-close>Récupérer +2 crédits</button>
+    </div>
+  </div>
+</div>
+
+<!-- JS spécifique écran : injecte le pack choisi dans le checkout + pilote le player de pub simulé -->
+<script>
+(function(){
+  /* ---- Checkout : reprend le pack du bouton cliqué ---- */
+  document.querySelectorAll('[data-open="#mTopup"]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var pack = b.getAttribute('data-pack') || '150';
+      var total = b.getAttribute('data-total') || '9,90 €';
+      var pk = document.getElementById('ckPack');   if(pk) pk.textContent = pack;
+      var tt = document.getElementById('ckTotal');  if(tt) tt.textContent = total;
+      var bt = document.getElementById('ckBtnTotal'); if(bt) bt.textContent = total;
+    });
+  });
+
+  /* ---- Player de pub simulé : barre de progression -> bouton récupérer ---- */
+  var DUR = 15, t = 0, timer = null;
+  var play = document.getElementById('adPlay'),
+      fill = document.getElementById('adFill'),
+      time = document.getElementById('adTime'),
+      status = document.getElementById('adStatus'),
+      claim = document.getElementById('adClaim');
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function reset(){
+    t = 0; if(timer){ clearInterval(timer); timer = null; }
+    if(fill) fill.style.width = '0%';
+    if(time) time.textContent = '0:15';
+    if(status) status.textContent = 'Appuie sur lecture pour démarrer.';
+    if(claim) claim.style.display = 'none';
+    if(play) play.style.display = '';
+  }
+  function finish(){
+    if(timer){ clearInterval(timer); timer = null; }
+    if(fill) fill.style.width = '100%';
+    if(time) time.textContent = '0:00';
+    if(status) status.textContent = 'Vidéo terminée — ton bonus est prêt.';
+    if(claim) claim.style.display = '';
+  }
+  if(play){
+    play.addEventListener('click', function(){
+      if(timer) return;
+      play.style.display = 'none';
+      if(status) status.textContent = 'Lecture en cours…';
+      if(RM){ finish(); return; }   /* reduced-motion : saute direct au bonus */
+      timer = setInterval(function(){
+        t++;
+        var pct = Math.min(t / DUR * 100, 100);
+        if(fill) fill.style.width = pct + '%';
+        var rem = Math.max(DUR - t, 0);
+        if(time) time.textContent = '0:' + (rem < 10 ? '0' + rem : rem);
+        if(t >= DUR) finish();
+      }, 1000);
+    });
+  }
+  /* re-arme le player à chaque fermeture du modal pub */
+  var adBg = document.getElementById('mAd');
+  if(adBg){
+    adBg.addEventListener('click', function(e){
+      if(e.target === adBg || (e.target.closest && e.target.closest('[data-close]'))){
+        setTimeout(reset, 250);
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

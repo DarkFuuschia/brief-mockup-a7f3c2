@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Découvrir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 01 (Découvrir) — réutilise les tokens, ne redéfinit pas les composants partagés -->
+<style>
+  /* ============================================================
+     VARIANTE TYPO B — système homogène à 2 polices
+     Display : Bricolage Grotesque (titres) · Corps : Inter (tout le reste)
+     Labels/eyebrows : Inter 600 uppercase, letter-spacing .09em
+     (écrase shared.css — plus aucune serif ni mono)
+     ============================================================ */
+  body{font-family:'Inter',sans-serif}
+  h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif !important;letter-spacing:-.01em;font-weight:600}
+  /* Titre hero « Bonjour Camille… » — affiné : plus léger, un cran plus petit */
+  .page-title{font-family:'Bricolage Grotesque',sans-serif !important;font-weight:700;letter-spacing:-.015em;font-size:clamp(26px,3.2vw,34px);line-height:1.1}
+  .page-title em{font-style:italic;font-weight:600}
+
+  /* Labels / eyebrows / données courtes → Inter, mono-like (600, uppercase, .09em) */
+  .cap, .eyebrow, .crumb, .chip, .tier-chip, .credits-pill, .ribbon,
+  .cr-kind, .sec-note, .sec-head .count, .of-show, .of-lbl, .of-toggle,
+  .of-reset, .of-live, .of-more, .cand-date, .score, .cap-filter,
+  .o-ring .ring-c span, .today-b, .cal-dow, .dnum, .cal-evt .tm,
+  .cal-evt .pop .pm, .cal-legend, .e-date .d-mon, .e-date .d-day,
+  .e-meta, .e-when, .w-src, .drawer-body h4{
+    font-family:'Inter',sans-serif !important;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+  }
+
+  /* ---- En-tête de page ---- */
+  .disc-head{margin-bottom:38px}
+  /* résumé : phrase de contexte → Inter (lisible), la mono reste pour les labels/données courts */
+  .disc-head .summary{display:flex;align-items:center;gap:10px;margin-top:12px;font-family:'Inter';font-size:13px;color:var(--ink2);flex-wrap:wrap}
+  .disc-head .summary .dot{width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.5}
+  .disc-head .summary b{color:var(--magenta);font-weight:500}
+
+  /* ---- Cap du jour : bloc FOCAL du quotidien → halo doux unique pour ancrer le regard (mérite plus de présence que le reste du feed) ---- */
+  .cap{margin-bottom:54px;padding:26px 30px;border:1px solid var(--line);box-shadow:var(--shadow-sm);background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.14), transparent 55%), var(--surface)}
+  .cap .cap-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .cap .cap-head .eyebrow{margin-bottom:0}
+  .cap .cap-title{font-family:'Bricolage Grotesque';font-weight:500;font-size:20px;letter-spacing:-.015em;color:var(--ink1);margin-top:9px}
+  .cap .cap-filter{font-family:'Inter';font-size:11px;color:var(--ink3);white-space:nowrap}
+  .cap .cap-filter .strike{text-decoration:line-through;text-decoration-thickness:1px;opacity:.6}
+  .cap .cap-filter b{color:var(--ink2);font-weight:500}
+  /* digest compact : une ligne par item, le « type » devient un label inline court (mono) → pas de doublon massif avec le feed détaillé en dessous */
+  .cap-list{margin-top:10px}
+  .cap-row{display:flex;align-items:center;gap:13px;padding:12px 14px;margin:0 -14px;border-top:1px solid var(--line-2);border-radius:12px;cursor:pointer;text-decoration:none;color:inherit;transition:background .18s var(--ease)}
+  .cap-row:first-child{border-top:none}
+  .cap-row:hover{background:var(--surface-2)}
+  .cap-row .cr-ic{width:18px;height:18px;flex:none;display:grid;place-items:center}
+  .cap-row .cr-ic .ph{font-size:17px}
+  .cap-row .cr-ic.t-offre{color:var(--magenta)}
+  .cap-row .cr-ic.t-event{color:var(--cyan-deep)}
+  .cap-row .cr-ic.t-perso{color:var(--violet)}
+  .cap-row .cr-body{flex:1;min-width:0;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .cap-row .cr-kind{font-family:'Inter';font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);flex:none}
+  .cap-row .cr-line{font-size:14px;color:var(--ink2);line-height:1.4}
+  .cap-row .cr-line b{font-weight:600;color:var(--ink1)}
+  .cap-row .cr-line .pct{color:var(--magenta);font-weight:500}
+  .cap-row .cr-go{flex:none;color:var(--ink3);opacity:.55;font-size:18px;line-height:1;transition:transform .2s var(--spring),color .18s,opacity .18s}
+  .cap-row:hover .cr-go{color:var(--magenta);opacity:1;transform:translateX(3px)}
+  @media(max-width:620px){.cap{padding:22px 18px}}
+
+  /* ---- Barre de filtres par type ---- */
+  .filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:40px;position:sticky;top:64px;z-index:30;padding:8px 0;background:linear-gradient(var(--bg) 72%,transparent)}
+  .f-chip{display:inline-flex;align-items:center;gap:8px;font-family:'Inter';font-size:12.5px;font-weight:500;padding:8px 15px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;transition:transform .16s var(--spring),border-color .18s,background .18s,color .18s;user-select:none}
+  .f-chip:hover{transform:translateY(-1px);border-color:var(--magenta);color:var(--magenta)}
+  .f-chip .n{font-size:10.5px;color:var(--ink3);background:var(--cream);padding:1px 7px;border-radius:var(--r-pill);transition:background .18s,color .18s}
+  .f-chip.on{background:var(--magenta);border-color:transparent;color:#fff}
+  .f-chip.on .n{background:rgba(255,255,255,.22);color:#fff}
+
+  /* ---- En-tête de section générique ---- */
+  .sec{margin-bottom:58px;transition:opacity .22s var(--ease)}
+  .sec.hide{display:none}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .sec-head h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:20px;letter-spacing:-.012em;color:var(--ink1)}
+  .sec-head .count{font-family:'Inter';font-size:12px;color:var(--ink3)}
+  .sec-note{display:inline-flex;align-items:center;gap:8px;font-family:'Inter';font-size:12px;color:var(--ink2);margin-bottom:18px;background:var(--surface-2);border:1px solid var(--line-2);padding:7px 13px;border-radius:var(--r-pill)}
+  .sec-note b{color:var(--magenta);font-weight:500}
+  .sec-note .ph{font-size:14px;color:var(--cyan-deep)}
+
+  /* ---- Bouton épuré « Filtrer les offres » : révèle/masque la barre avancée ---- */
+  .of-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .of-show{display:inline-flex;align-items:center;gap:8px;font-family:'Inter';font-size:12px;font-weight:500;color:var(--ink2);background:none;border:none;cursor:pointer;padding:6px 2px;transition:color .18s}
+  .of-show i{font-size:15px;color:var(--ink3);transition:color .18s,transform .2s var(--spring)}
+  .of-show:hover{color:var(--magenta)}
+  .of-show:hover i{color:var(--magenta)}
+  .of-show .caret{font-size:12px;transition:transform .2s var(--ease)}
+  .of-show[aria-expanded="true"] .caret{transform:rotate(180deg)}
+  .of-show[aria-expanded="true"] i.lead-ic{color:var(--magenta)}
+
+  /* ---- Barre de filtres OFFRES (compacte, sobre — ajuste le nombre de résultats) ---- */
+  /* repli doux : grid-rows 0fr→1fr (animé), neutralisé par prefers-reduced-motion (déjà global shared.css) */
+  .ofilters-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s var(--ease-out)}
+  .ofilters-wrap.open{grid-template-rows:1fr}
+  .ofilters-clip{overflow:hidden;min-height:0}
+  .ofilters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:2px;margin-bottom:18px;opacity:0;transform:translateY(-4px);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+  .ofilters-wrap.open .ofilters{opacity:1;transform:none}
+  .ofilters .of-grp{display:inline-flex;align-items:center;gap:7px}
+  .ofilters .of-lbl{font-family:'Inter';font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+  /* select sobre, sans surcharge */
+  .of-sel{font-family:'Inter';font-size:12.5px;font-weight:500;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 30px 7px 13px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 11px center;transition:border-color .18s,color .18s}
+  .of-sel:hover{border-color:var(--magenta);color:var(--magenta)}
+  .of-sel:focus-visible{outline:none;border-color:var(--magenta);box-shadow:0 0 0 3px rgba(191,38,125,.12)}
+  /* toggle remote = chip on/off discret */
+  .of-toggle{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:12px;font-weight:500;padding:7px 13px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;user-select:none;transition:border-color .18s,color .18s,background .18s}
+  .of-toggle:hover{border-color:var(--magenta);color:var(--magenta)}
+  .of-toggle .tk{width:14px;height:14px;display:grid;place-items:center;color:var(--ink3);transition:color .18s}
+  .of-toggle.on{background:var(--magenta);border-color:transparent;color:#fff}
+  .of-toggle.on .tk{color:#fff}
+  .of-reset{font-family:'Inter';font-size:11.5px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:7px 4px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;transition:color .18s}
+  .of-reset:hover{color:var(--magenta)}
+  .of-reset[hidden]{display:none}
+  /* compteur live */
+  .of-live{display:flex;align-items:center;gap:9px;font-family:'Inter';font-size:12px;color:var(--ink2);margin-bottom:18px}
+  .of-live b{color:var(--ink1);font-weight:500}
+  .of-live .hl{color:var(--magenta);font-weight:500}
+  .of-live .dot{width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.5;flex:none}
+  /* aucun résultat */
+  .of-empty{display:none;align-items:flex-start;gap:11px;padding:20px 22px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+  .of-empty.show{display:flex}
+  .of-empty .ph{font-size:17px;color:var(--cyan-deep);flex:none;margin-top:1px}
+  .of-empty b{color:var(--ink1);font-weight:600}
+
+  /* ---- Cartes Offres ---- */
+  .offers{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  /* offre masquée par défaut (filtre ou « voir plus ») ; révélation douce */
+  .offer.is-hidden{display:none}
+  .offer.is-reveal{animation:offerIn .26s var(--ease-out) both}
+  @keyframes offerIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* bouton « Voir plus » discret, pleine largeur sous la grille */
+  .of-more-wrap{margin-top:20px;display:flex;justify-content:center}
+  .of-more-wrap[hidden]{display:none}
+  .of-more{display:inline-flex;align-items:center;gap:9px;font-family:'Inter';font-size:12.5px;font-weight:500;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:10px 20px;cursor:pointer;transition:transform .16s var(--spring),border-color .18s,color .18s}
+  .of-more:hover{border-color:var(--magenta);color:var(--magenta);transform:translateY(-1px)}
+  .of-more i{font-size:15px;transition:transform .2s var(--spring)}
+  .of-more:hover i{transform:translateY(2px)}
+  .of-more .rest{font-size:10.5px;color:var(--ink3);background:var(--cream);padding:1px 8px;border-radius:var(--r-pill)}
+  @media(max-width:760px){.offers{grid-template-columns:1fr}}
+  .offer{display:flex;gap:18px;padding:22px}
+  .offer .o-ring{flex:none}
+  .offer .o-ring .ring-c b{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;color:var(--ink1);line-height:1}
+  .offer .o-ring .ring-c span{font-family:'Inter';font-size:8.5px;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;margin-top:2px}
+  .offer .o-body{min-width:0;display:flex;flex-direction:column;flex:1}
+  .offer .o-role{font-family:'Bricolage Grotesque';font-weight:600;font-size:15.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.25}
+  .offer .o-co{font-size:13.5px;color:var(--ink2);margin-top:2px}
+  .offer .o-co b{color:var(--ink1);font-weight:500}
+  .offer .o-why{display:flex;gap:8px;font-size:13px;color:var(--ink2);line-height:1.5;margin-top:11px}
+  .offer .o-why .ph{font-size:14px;color:var(--magenta);flex:none;margin-top:2px}
+  .offer .o-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+
+  /* ---- Agenda / événements : VUE CALENDRIER (présentation par défaut) ---- */
+  .cal{padding:8px 0 4px}
+  .cal-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .cal-month{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;letter-spacing:-.01em;color:var(--ink1)}
+  .cal-month .yr{color:var(--ink3);font-weight:400;margin-left:7px}
+  .cal-nav{display:flex;align-items:center;gap:8px}
+  .cal-nav .navb{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;transition:transform .16s var(--spring),border-color .18s,color .18s,background .18s}
+  .cal-nav .navb:hover{border-color:var(--magenta);color:var(--magenta);transform:translateY(-1px)}
+  .cal-nav .navb .ph{font-size:15px}
+  .cal-nav .today-b{font-family:'Inter';font-size:11.5px;font-weight:500;padding:0 13px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;transition:border-color .18s,color .18s}
+  .cal-nav .today-b:hover{border-color:var(--magenta);color:var(--magenta)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:var(--r-lg,16px);overflow:hidden;background:var(--surface)}
+  .cal-dow{font-family:'Inter';font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);text-align:center;padding:11px 0;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  .cal-cell{position:relative;min-height:108px;padding:9px 9px 10px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);display:flex;flex-direction:column;gap:5px}
+  .cal-cell:nth-child(7n+7){border-right:none}
+  .cal-cell.off{background:var(--surface-2);opacity:.55}
+  .cal-cell .dnum{font-family:'Inter';font-size:12px;color:var(--ink2);width:24px;height:24px;display:grid;place-items:center;border-radius:50%;flex:none}
+  .cal-cell.today .dnum{background:var(--magenta);color:#fff;font-weight:500}
+  .cal-cell.today{box-shadow:inset 0 0 0 1.5px var(--magenta)}
+  .cal-evt{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer;text-decoration:none;color:inherit;transition:transform .16s var(--spring),border-color .18s,background .18s}
+  .cal-evt:hover{transform:translateX(2px);border-color:var(--cyan-deep);background:var(--cream)}
+  .cal-evt .dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--cyan-deep)}
+  .cal-evt.t-conf .dot{background:var(--magenta)}
+  .cal-evt.t-salon .dot{background:var(--violet)}
+  .cal-evt .lbl{font-size:11.5px;line-height:1.25;color:var(--ink1);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .cal-evt .tm{font-family:'Inter';font-size:9.5px;color:var(--ink3);flex:none;margin-left:auto}
+  /* tooltip détail au survol */
+  .cal-evt .pop{position:absolute;left:8px;right:8px;bottom:calc(100% - 2px);z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-md,0 12px 30px rgba(20,20,30,.14));padding:13px 14px;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .18s var(--ease),transform .18s var(--ease);pointer-events:none}
+  .cal-evt:hover .pop,.cal-evt:focus-visible .pop{opacity:1;visibility:visible;transform:translateY(0)}
+  .cal-evt .pop .pt{font-family:'Bricolage Grotesque';font-weight:600;font-size:14.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.25}
+  .cal-evt .pop .pm{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px;font-family:'Inter';font-size:10.5px;color:var(--ink3)}
+  .cal-evt .pop .pm .ph{font-size:11px;opacity:.7}
+  .cal-evt .pop .pm .sep{width:3px;height:3px;border-radius:50%;background:var(--ink3);opacity:.5}
+  .cal-evt .pop .pw{font-size:12px;color:var(--ink2);line-height:1.5;margin-top:9px}
+  .cal-evt .pop .pw b{color:var(--ink1);font-weight:600}
+  .cal-evt .pop .pw .q{color:var(--cyan-deep);font-family:'Bricolage Grotesque'}
+  /* légende */
+  .cal-legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px;font-family:'Inter';font-size:11px;color:var(--ink3)}
+  .cal-legend .lg{display:inline-flex;align-items:center;gap:7px}
+  .cal-legend .lg .d{width:7px;height:7px;border-radius:50%}
+  @media(max-width:760px){
+    .cal-grid{border-radius:14px}
+    .cal-cell{min-height:64px;padding:6px 5px}
+    .cal-cell .dnum{width:20px;height:20px;font-size:11px}
+    .cal-dow{font-size:9px;padding:8px 0}
+    .cal-evt{padding:3px;justify-content:center}
+    .cal-evt .lbl,.cal-evt .tm{display:none}
+    .cal-evt .dot{width:7px;height:7px}
+    .cal-evt .pop{position:fixed;left:14px;right:14px;bottom:auto;top:auto;width:auto}
+  }
+
+  /* ---- Agenda : ancienne vue liste (styles conservés, non rendus par défaut) ---- */
+  .agenda{display:flex;flex-direction:column;gap:14px}
+  .evt{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:18px 22px}
+  .evt .e-date{flex:none;width:66px;text-align:center;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .evt .e-date .d-mon{font-family:'Inter';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);background:rgba(191,38,125,.07);border-bottom:1px solid var(--line-2);padding:4px 0}
+  .evt .e-date .d-num{font-family:'Bricolage Grotesque';font-weight:600;font-size:28px;color:var(--ink1);line-height:1.1;padding-top:5px}
+  .evt .e-date .d-day{font-family:'Inter';font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding-bottom:7px}
+  .evt .e-body{min-width:0}
+  .evt .e-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink1);line-height:1.2}
+  .evt .e-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-family:'Inter';font-size:11.5px;color:var(--ink3)}
+  .evt .e-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--ink3);opacity:.5}
+  .evt .e-meta .ph{font-size:12px;opacity:.7}
+  .evt .e-why{display:flex;gap:8px;font-size:13px;color:var(--ink2);line-height:1.5;margin-top:11px;max-width:60ch}
+  .evt .e-why .q{color:var(--cyan-deep);font-family:'Bricolage Grotesque';font-size:17px;line-height:1;flex:none}
+  .evt .e-why i{font-style:normal}
+  .evt .e-why i b{color:var(--ink1);font-weight:600}
+  .evt .e-cta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .evt .e-when{font-family:'Inter';font-size:11px;color:var(--magenta);white-space:nowrap}
+  @media(max-width:760px){.evt{grid-template-columns:auto 1fr;gap:16px}.evt .e-cta{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between;margin-top:4px}}
+
+  /* ---- Actus / news ---- */
+  .news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:880px){.news{grid-template-columns:1fr}}
+  .nws{display:flex;flex-direction:column;padding:22px}
+  .nws .w-tag{align-self:flex-start;margin-bottom:13px}
+  .nws .w-title{font-family:'Bricolage Grotesque';font-weight:600;font-size:16.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.28}
+  .nws .w-src{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:16px;font-family:'Inter';font-size:11px;color:var(--ink3)}
+  .nws .w-src .src{color:var(--ink2)}
+  .nws .w-src .sep{width:3px;height:3px;border-radius:50%;background:var(--ink3);opacity:.5}
+
+  /* ---- Personnes à connaître ---- */
+  .people{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:880px){.people{grid-template-columns:1fr}}
+  .pers{display:flex;flex-direction:column;align-items:flex-start;padding:22px;background:var(--surface-2)}
+  /* avatars-lettres : cercle fin + lettrine grise discrète (pas de fond dégradé coloré lourd) */
+  .pers .p-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--ink3);font-family:'Bricolage Grotesque';font-weight:500;font-size:18px;margin-bottom:14px}
+  .pers .p-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:16.5px;letter-spacing:-.01em;color:var(--ink1)}
+  .pers .p-role{font-size:13.5px;color:var(--ink2);margin-top:2px}
+  .pers .p-role b{color:var(--ink1);font-weight:500}
+  .pers .p-why{font-size:12.5px;color:var(--ink2);line-height:1.5;margin-top:11px}
+  .pers .p-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:16px;width:100%}
+  .pers .p-foot .btn{flex:1}
+
+  /* chips multi-mots : pas de majuscules (sinon « 12 POSTES OUVERTS » s'allonge et décale « Détails »), Inter compact */
+  .chip{font-family:'Inter',sans-serif !important;text-transform:none !important;letter-spacing:.01em !important;font-weight:500;font-size:11px}
+  .o-foot{flex-wrap:wrap;row-gap:8px}
+
+  /* ============================================================
+     FEEDBACK « BOUNCE » — au skip volontaire d'une offre, l'utilisateur
+     dit pourquoi il n'a pas voulu postuler. Inline, NON-MODAL, calme.
+     Cadrage empowerment (ton avis fait bouger les recruteurs), +1 crédit
+     plafonné/jour, récompense seulement après consultation de l'offre.
+     ============================================================ */
+
+  /* affordance discrète « Pas pour moi » — texte sobre, pas de bouton plein, à gauche dans le pied */
+  .offer .o-skip{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11.5px;font-weight:500;color:var(--ink3);background:none;border:none;cursor:pointer;padding:6px 2px;margin-right:auto;transition:color .18s}
+  .offer .o-skip i{font-size:13px;opacity:.7;transition:opacity .18s}
+  .offer .o-skip:hover{color:var(--ink2)}
+  .offer .o-skip:hover i{opacity:1}
+  /* l'affordance disparaît une fois le prompt ouvert / l'offre écartée pour garder un seul accent focal */
+  .offer.is-skipping .o-skip,.offer.is-dismissed .o-skip{display:none}
+
+  /* carte en cours de skip : légèrement grisée/repliée pour signaler le retrait, sans masquer le contexte */
+  .offer.is-skipping{opacity:.62;transition:opacity .22s var(--ease)}
+  .offer.is-skipping .o-why,.offer.is-skipping .o-foot .chip{opacity:.5;transition:opacity .22s var(--ease)}
+
+  /* ---- Mini-prompt de feedback inline (révélé sous le pied de carte) ---- */
+  .of-fb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s var(--ease-out);margin-top:0}
+  .offer.is-skipping .of-fb{grid-template-rows:1fr;margin-top:14px}
+  .of-fb-clip{overflow:hidden;min-height:0}
+  .of-fb-inner{border-top:1px solid var(--line-2);padding-top:14px;opacity:0;transform:translateY(-4px);transition:opacity .22s var(--ease-out) .04s,transform .22s var(--ease-out) .04s}
+  .offer.is-skipping .of-fb-inner{opacity:1;transform:none}
+  /* microcopy d'empowerment (pas « aide-nous à collecter ») */
+  .of-fb .fb-lead{display:flex;gap:9px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+  .of-fb .fb-lead .ph{font-size:15px;color:var(--magenta);flex:none;margin-top:1px}
+  .of-fb .fb-lead b{color:var(--ink1);font-weight:600}
+  .of-fb .fb-q{font-family:'Inter';font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:14px 0 9px}
+  /* chips raisons : 1 tap = valide. Style proche des f-chip mais compacts */
+  .fb-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .fb-chip{font-family:'Inter';font-size:12px;font-weight:500;padding:7px 13px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);color:var(--ink2);cursor:pointer;user-select:none;transition:transform .16s var(--spring),border-color .18s,background .18s,color .18s}
+  .fb-chip:hover{transform:translateY(-1px);border-color:var(--magenta);color:var(--magenta)}
+  .fb-chip.on{background:var(--magenta);border-color:transparent;color:#fff}
+  /* champ texte libre OPTIONNEL */
+  .fb-more{margin-top:12px}
+  .fb-more textarea{width:100%;box-sizing:border-box;font-family:'Inter';font-size:12.5px;color:var(--ink1);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;resize:vertical;min-height:38px;line-height:1.45;transition:border-color .18s,box-shadow .18s}
+  .fb-more textarea::placeholder{color:var(--ink3)}
+  .fb-more textarea:focus-visible{outline:none;border-color:var(--magenta);box-shadow:0 0 0 3px rgba(191,38,125,.12)}
+  /* rappel anonymat + état du plafond crédits */
+  .fb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px}
+  .fb-anon{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:11px;color:var(--ink3);line-height:1.4}
+  .fb-anon .ph{font-size:13px;color:var(--cyan-deep);flex:none}
+  .fb-actions{display:inline-flex;align-items:center;gap:12px}
+  .fb-cancel{font-family:'Inter';font-size:11.5px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:6px 2px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;transition:color .18s}
+  .fb-cancel:hover{color:var(--ink2)}
+  /* état du plafond du jour (« 2/3 aujourd'hui » → « plafond atteint — merci ! ») */
+  .fb-cap{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .fb-cap .ph{font-size:12px;color:var(--magenta);opacity:.85}
+  .fb-cap.maxed{color:var(--cyan-deep)}
+  .fb-cap.maxed .ph{color:var(--cyan-deep)}
+  /* mention « +1 crédit » discrète sur les chips quand une récompense reste possible */
+  .of-fb.rewardable .fb-reward{display:inline-flex}
+  .of-fb .fb-reward{display:none;align-items:center;gap:5px;font-family:'Inter';font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--magenta);margin-left:8px}
+  .of-fb .fb-reward .ph{font-size:12px}
+
+  /* ---- État final : offre « écartée · avis envoyé » avec undo ---- */
+  .offer.is-dismissed{opacity:.5}
+  .offer.is-dismissed .o-ring,.offer.is-dismissed .o-why{filter:grayscale(1)}
+  .offer.is-dismissed .o-foot{display:none}
+  .of-dismissed{display:none;align-items:center;gap:12px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+  .offer.is-dismissed .of-dismissed{display:flex}
+  .of-dismissed .dm-lbl{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:11.5px;font-weight:500;color:var(--ink3)}
+  .of-dismissed .dm-lbl .ph{font-size:14px;color:var(--cyan-deep)}
+  .of-dismissed .dm-undo{font-family:'Inter';font-size:11.5px;font-weight:500;color:var(--magenta);background:none;border:none;cursor:pointer;padding:6px 2px;margin-left:auto;transition:opacity .18s}
+  .of-dismissed .dm-undo:hover{opacity:.7}
+
+  /* ligne récap sobre « Tes avis font bouger N offres » sous la section offres */
+  .fb-recap{display:none;align-items:center;gap:9px;font-family:'Inter';font-size:12px;color:var(--ink2);margin-top:22px;background:var(--surface-2);border:1px solid var(--line-2);padding:9px 15px;border-radius:var(--r-pill);width:fit-content}
+  .fb-recap.show{display:inline-flex}
+  .fb-recap .ph{font-size:14px;color:var(--magenta)}
+  .fb-recap b{color:var(--ink1);font-weight:600}
+
+  /* ============================================================
+     ENTRÉE DRAWER du feedback bounce — même prompt, dans le détail de l'offre.
+     Action secondaire sobre dans le footer (à gauche du CTA Postuler) qui
+     révèle la zone prompt en bas du corps. Partage état+plafond avec la carte.
+     ============================================================ */
+  /* action « Pas pour moi » dans le footer du drawer — sobre, ancrée à gauche, pas de bouton plein */
+  .drawer-foot .fb-drawer-skip{display:inline-flex;align-items:center;gap:7px;margin-right:auto;font-family:'Inter';font-size:12.5px;font-weight:500;color:var(--ink3);background:none;border:none;cursor:pointer;padding:8px 4px;transition:color .18s}
+  .drawer-foot .fb-drawer-skip i{font-size:14px;opacity:.75;transition:opacity .18s}
+  .drawer-foot .fb-drawer-skip:hover{color:var(--ink2)}
+  .drawer-foot .fb-drawer-skip:hover i{opacity:1}
+  .drawer-foot .fb-drawer-skip.done{color:var(--cyan-deep)}
+  .drawer-foot .fb-drawer-skip.done i{color:var(--cyan-deep);opacity:1}
+
+  /* zone prompt dans le corps du drawer : repliée par défaut (grid-rows 0fr→1fr), révélée quand .drawer.fb-open */
+  .fb-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s var(--ease-out);margin-top:0}
+  .drawer.fb-open .fb-drawer{grid-template-rows:1fr;margin-top:18px}
+  /* une fois l'avis donné, on masque la zone prompt (l'état est porté par le bouton footer) */
+  .drawer.fb-done .fb-drawer{grid-template-rows:0fr;margin-top:0}
+  .fb-drawer-clip{overflow:hidden;min-height:0}
+  .fb-drawer-inner{border-top:1px solid var(--line-2);padding-top:16px;opacity:0;transform:translateY(-4px);transition:opacity .22s var(--ease-out) .04s,transform .22s var(--ease-out) .04s}
+  .drawer.fb-open .fb-drawer-inner{opacity:1;transform:none}
+  /* léger ajustement d'espacement haut (pas d'enveloppe .of-fb-inner ici) */
+  .fb-drawer-inner .fb-q{margin-top:14px}
+</style>
+</head>
+<body data-page="01">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Découvrir</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ===== En-tête de page ===== -->
+      <div class="disc-head reveal">
+        <div class="eyebrow">Ta veille curatée</div>
+        <h1 class="page-title">Bonjour <em>Camille</em> — voici ce qui compte aujourd'hui.</h1>
+        <p class="lead">Du signal, pas du bruit. On lit le marché à ta place et on ne garde que ce qui fait avancer ta carrière.</p>
+        <div class="summary">
+          <span>Mis à jour à 8h12</span>
+          <span class="dot"></span>
+          <span><b>214</b> signaux analysés ce matin</span>
+          <span class="dot"></span>
+          <span><b>9</b> retenus</span>
+        </div>
+      </div>
+
+      <!-- ===== Ton cap du jour ===== -->
+      <section class="card cap reveal">
+        <div class="cap-head">
+          <div>
+            <div class="eyebrow">Ton cap du jour · jeudi 26</div>
+            <div class="cap-title">Trois choses qui valent ton attention.</div>
+          </div>
+          <span class="cap-filter"><span class="strike">214 signaux</span> &nbsp;·&nbsp; <b>3 retenus</b></span>
+        </div>
+        <div class="cap-list">
+          <a class="cap-row" data-haptic href="#offres">
+            <span class="cr-ic t-offre"><i class="ph ph-briefcase"></i></span>
+            <span class="cr-body">
+              <span class="cr-kind">Offre</span>
+              <span class="cr-line"><b>Lead PM · Doctolib</b>, <span class="pct">94 % de match</span></span>
+            </span>
+            <span class="cr-go">→</span>
+          </a>
+          <a class="cap-row" data-haptic href="#agenda">
+            <span class="cr-ic t-event"><i class="ph ph-calendar-blank"></i></span>
+            <span class="cr-body">
+              <span class="cr-kind">Événement</span>
+              <span class="cr-line"><b>Product Tank Paris</b>, ce soir · 19h</span>
+            </span>
+            <span class="cr-go">→</span>
+          </a>
+          <a class="cap-row" data-haptic href="Brief_Mockup_11_Reseau.html">
+            <span class="cr-ic t-perso"><i class="ph ph-user"></i></span>
+            <span class="cr-body">
+              <span class="cr-kind">Personne</span>
+              <span class="cr-line">Recontacte <b>Léa @ Qonto</b></span>
+            </span>
+            <span class="cr-go">→</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ===== Barre de filtres par type ===== -->
+      <div class="filters reveal" role="tablist" aria-label="Filtrer par type de signal">
+        <button class="f-chip on" data-filter="tout">Tout <span class="n">18</span></button>
+        <button class="f-chip" data-filter="offres">Offres <span class="n">10</span></button>
+        <button class="f-chip" data-filter="agenda">Événements <span class="n">3</span></button>
+        <button class="f-chip" data-filter="actus">Actus <span class="n">3</span></button>
+        <button class="f-chip" data-filter="personnes">Personnes <span class="n">2</span></button>
+      </div>
+
+      <!-- ===== Section : Offres pour toi ===== -->
+      <section class="sec" data-section="offres" id="offres">
+        <div class="sec-head reveal">
+          <h2>Offres pour toi</h2>
+          <span class="count">10 retenues sur 168</span>
+        </div>
+        <div class="sec-note reveal">
+          <i class="ph ph-briefcase" style="font-size:14px"></i>
+          <span><b><span data-countup="1240">0</span></b> entreprises recrutent ton profil ce mois-ci.</span>
+        </div>
+
+        <!-- Bouton épuré : révèle la barre de filtres avancés (masquée par défaut pour alléger) -->
+        <div class="of-toggle-row reveal">
+          <button class="of-show" data-of-show aria-expanded="false" aria-controls="ofilters-panel">
+            <i class="ph ph-sliders-horizontal lead-ic"></i>Filtrer les offres
+            <i class="ph ph-caret-down caret"></i>
+          </button>
+        </div>
+
+        <!-- Barre de filtres compacte (en repli) : ajuste le nombre de résultats -->
+        <div class="ofilters-wrap" id="ofilters-panel" data-ofilters-wrap>
+        <div class="ofilters-clip">
+        <div class="ofilters" data-offer-filters role="group" aria-label="Affiner les offres">
+          <div class="of-grp">
+            <span class="of-lbl">Match</span>
+            <select class="of-sel" data-of="match" aria-label="Seuil de match minimum">
+              <option value="0">Tous</option>
+              <option value="70">≥ 70 %</option>
+              <option value="80">≥ 80 %</option>
+              <option value="85">≥ 85 %</option>
+              <option value="90">≥ 90 %</option>
+            </select>
+          </div>
+          <div class="of-grp">
+            <span class="of-lbl">Contrat</span>
+            <select class="of-sel" data-of="contract" aria-label="Type de contrat">
+              <option value="">Tous</option>
+              <option value="CDI">CDI</option>
+              <option value="Freelance">Freelance</option>
+            </select>
+          </div>
+          <div class="of-grp">
+            <span class="of-lbl">Salaire min.</span>
+            <select class="of-sel" data-of="salary" aria-label="Salaire minimum">
+              <option value="0">Indifférent</option>
+              <option value="55">≥ 55 k€</option>
+              <option value="60">≥ 60 k€</option>
+              <option value="65">≥ 65 k€</option>
+              <option value="70">≥ 70 k€</option>
+            </select>
+          </div>
+          <div class="of-grp">
+            <span class="of-lbl">Séniorité</span>
+            <select class="of-sel" data-of="level" aria-label="Niveau de séniorité">
+              <option value="">Toutes</option>
+              <option value="senior">Senior</option>
+              <option value="lead">Lead / Head</option>
+            </select>
+          </div>
+          <button class="of-toggle" data-of="remote" aria-pressed="false">
+            <span class="tk"><i class="ph ph-house" style="font-size:13px"></i></span>Remote OK
+          </button>
+          <button class="of-reset" data-of-reset hidden>Réinitialiser</button>
+        </div>
+        </div>
+        </div>
+
+        <!-- Compteur live : se met à jour avec les filtres -->
+        <div class="of-live reveal" data-of-live aria-live="polite">
+          <span><b data-of-count>10</b> offres</span>
+          <span class="dot"></span>
+          <span><span class="hl" data-of-high>3</span> ≥ 85 % de match</span>
+        </div>
+
+        <!-- État « aucun résultat » (filtres trop serrés) -->
+        <div class="card of-empty" data-of-empty role="status">
+          <i class="ph ph-magnifying-glass"></i>
+          <span>Aucune offre ne correspond à ces critères. <b>Élargis un filtre</b> pour voir plus de résultats.</span>
+        </div>
+
+        <div class="offers" data-offers>
+          <div class="card hov offer reveal" data-offer data-match="94" data-contract="CDI" data-salmax="78" data-level="lead" data-remote="1">
+            <div class="ring o-ring" style="--p:94;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>94</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Lead Product Manager</div>
+              <div class="o-co"><b>Doctolib</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Ton duo <b>discovery + data</b> est exactement ce que cherche l'équipe Praticien.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">68–78 k€</span>
+                <span class="chip">Posté il y a 2 j</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Lead Product Manager · Doctolib" data-drawer-body="<p class='dr-lead'><strong>Doctolib</strong> · Paris 9e · CDI · hybride</p><h4>Pourquoi ce match · 94%</h4><p>Ton duo <strong>discovery + data</strong> est exactement ce que cherche l'équipe Praticien.</p><h4>Le poste</h4><p>Piloter la roadmap de l'espace Praticien, de la découverte utilisateur à la mise en marché, avec design, data et les équipes médicales.</p><h4>Compétences clés</h4><ul><li>Product discovery & user research</li><li>Pilotage par la data (North Star, A/B)</li><li>Environnement réglementé santé</li></ul><h4>Conditions</h4><p><strong>68–78 k€</strong> + BSPCE · CDI</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+          <div class="card hov offer reveal" data-offer data-match="89" data-contract="CDI" data-salmax="74" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:89;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>89</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Senior PM · Growth</div>
+              <div class="o-co"><b>Qonto</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Scope B2B fintech proche du tien ; <b>équipe en forte croissance</b>.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">62–74 k€</span>
+                <span class="chip">12 postes ouverts</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Senior PM · Growth · Qonto" data-drawer-body="<p class='dr-lead'><strong>Qonto</strong> · Paris · CDI · hybride</p><h4>Pourquoi ce match · 89%</h4><p>Scope <strong>B2B fintech</strong> proche du tien, dans une équipe en forte croissance.</p><h4>Le poste</h4><p>Construire les boucles de croissance (activation, rétention) de la plateforme pro, avec growth, data et design.</p><h4>Compétences clés</h4><ul><li>Growth & expérimentation</li><li>B2B SaaS</li><li>Acquisition → activation</li></ul><h4>Conditions</h4><p><strong>62–74 k€</strong> · 12 postes ouverts</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+          <div class="card hov offer reveal" data-offer data-match="85" data-contract="CDI" data-salmax="70" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:85;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>85</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Product Manager · Mobile</div>
+              <div class="o-co"><b>BlaBlaCar</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Recherche un profil <b>discovery-driven</b> sur un produit grand public.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">58–70 k€</span>
+                <span class="chip">Posté il y a 4 j</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Product Manager · Mobile · BlaBlaCar" data-drawer-body="<p class='dr-lead'><strong>BlaBlaCar</strong> · Paris · CDI · hybride</p><h4>Pourquoi ce match · 85%</h4><p>Recherche un profil <strong>discovery-driven</strong> sur un produit grand public.</p><h4>Le poste</h4><p>Piloter l'app mobile sur une marketplace à très grande échelle, de l'idée à la mesure d'impact.</p><h4>Compétences clés</h4><ul><li>Product mobile</li><li>Marketplace / two-sided</li><li>Discovery & A/B</li></ul><h4>Conditions</h4><p><strong>58–70 k€</strong></p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+          <!-- ===== Offres supplémentaires : masquées par défaut, révélées par « Voir plus » ===== -->
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="83" data-contract="CDI" data-salmax="72" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:83;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>83</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Senior Product Manager · Paiements</div>
+              <div class="o-co"><b>Spendesk</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Scope <b>B2B SaaS finance</b> très proche du tien, équipe Platform en structuration.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">60–72 k€</span>
+                <span class="chip">Hybride 2j</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Senior PM · Paiements · Spendesk" data-drawer-body="<p class='dr-lead'><strong>Spendesk</strong> · Paris 2e · CDI · hybride 2j/semaine</p><h4>Pourquoi ce match · 83%</h4><p>Scope <strong>B2B SaaS finance</strong> très proche du tien, sur une équipe Platform en pleine structuration.</p><h4>Le poste</h4><p>Piloter le socle paiements & cartes : de la discovery utilisateur aux partenariats bancaires, avec data, design et compliance.</p><h4>Compétences clés</h4><ul><li>Product discovery & cadrage</li><li>B2B SaaS / fintech</li><li>Pilotage par la data</li></ul><h4>Conditions</h4><p><strong>60–72 k€</strong> + BSPCE · CDI · hybride</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="81" data-contract="CDI" data-salmax="68" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:81;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>81</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Product Manager · Santé</div>
+              <div class="o-co"><b>Alan</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Mission grand public à impact ; <b>culture discovery</b> forte et équipe data mature.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">58–68 k€</span>
+                <span class="chip">Full remote OK</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Product Manager · Santé · Alan" data-drawer-body="<p class='dr-lead'><strong>Alan</strong> · Paris · CDI · full remote possible</p><h4>Pourquoi ce match · 81%</h4><p>Mission grand public à impact, dans une <strong>culture discovery</strong> forte avec une équipe data mature.</p><h4>Le poste</h4><p>Concevoir l'expérience de remboursement & prévention santé, de la recherche utilisateur à la mesure d'impact.</p><h4>Compétences clés</h4><ul><li>User research & discovery</li><li>Produit grand public</li><li>Environnement santé / régulé</li></ul><h4>Conditions</h4><p><strong>58–68 k€</strong> · CDI · remote-friendly</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="79" data-contract="CDI" data-salmax="80" data-level="lead" data-remote="1">
+            <div class="ring o-ring" style="--p:79;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>79</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Lead PM · Plateforme</div>
+              <div class="o-co"><b>PayFit</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Poste de <b>lead</b> avec management léger ; B2B RH/paie, scope structurant.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">70–80 k€</span>
+                <span class="chip">Manage 3 PM</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Lead PM · Plateforme · PayFit" data-drawer-body="<p class='dr-lead'><strong>PayFit</strong> · Paris · CDI · hybride</p><h4>Pourquoi ce match · 79%</h4><p>Poste de <strong>lead</strong> avec management léger, sur un produit B2B RH/paie au scope structurant.</p><h4>Le poste</h4><p>Cadrer la vision plateforme, encadrer 3 PM, arbitrer la roadmap avec engineering et design.</p><h4>Compétences clés</h4><ul><li>Vision produit & arbitrage</li><li>Management de PM</li><li>B2B SaaS</li></ul><h4>Conditions</h4><p><strong>70–80 k€</strong> · CDI · management de 3 PM</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="77" data-contract="Freelance" data-salmax="0" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:77;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>77</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">PM Freelance · Discovery</div>
+              <div class="o-co"><b>Pennylane</b> · Paris · Freelance</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Mission de <b>cadrage discovery</b> 4 mois ; parfait si tu veux tester avant un CDI.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">600 €/j</span>
+                <span class="chip">Mission 4 mois</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="PM Freelance · Discovery · Pennylane" data-drawer-body="<p class='dr-lead'><strong>Pennylane</strong> · Paris · Freelance · 4 mois renouvelables</p><h4>Pourquoi ce match · 77%</h4><p>Mission de <strong>cadrage discovery</strong> idéale pour tester une équipe avant un éventuel CDI.</p><h4>Le poste</h4><p>Mener la discovery d'un nouveau module compta, des interviews utilisateurs au prototype validé.</p><h4>Compétences clés</h4><ul><li>Product discovery</li><li>Cadrage & priorisation</li><li>Autonomie freelance</li></ul><h4>Conditions</h4><p><strong>600 €/jour</strong> · mission 4 mois · remote-friendly</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="74" data-contract="CDI" data-salmax="66" data-level="senior" data-remote="0">
+            <div class="ring o-ring" style="--p:74;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>74</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Senior PM · Marketplace</div>
+              <div class="o-co"><b>ManoMano</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Produit marketplace à grande échelle ; <b>présentiel marqué</b>, équipe soudée.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">56–66 k€</span>
+                <span class="chip">Sur site</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Senior PM · Marketplace · ManoMano" data-drawer-body="<p class='dr-lead'><strong>ManoMano</strong> · Paris · CDI · présentiel marqué</p><h4>Pourquoi ce match · 74%</h4><p>Produit <strong>marketplace</strong> à grande échelle, dans une équipe soudée en présentiel.</p><h4>Le poste</h4><p>Optimiser le parcours acheteur sur une marketplace bricolage leader, en lien étroit avec data et design.</p><h4>Compétences clés</h4><ul><li>Marketplace / e-commerce</li><li>Optimisation de conversion</li><li>Travail en présentiel</li></ul><h4>Conditions</h4><p><strong>56–66 k€</strong> · CDI · sur site</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="72" data-contract="CDI" data-salmax="64" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:72;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>72</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Product Manager · Data</div>
+              <div class="o-co"><b>Pigment</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Produit <b>data-centric</b> ; valorise ton angle « discovery + data », équipe jeune.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">55–64 k€</span>
+                <span class="chip">Hybride 3j</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Product Manager · Data · Pigment" data-drawer-body="<p class='dr-lead'><strong>Pigment</strong> · Paris · CDI · hybride 3j/semaine</p><h4>Pourquoi ce match · 72%</h4><p>Produit <strong>data-centric</strong> qui valorise directement ton angle « discovery + data ».</p><h4>Le poste</h4><p>Façonner les capacités analytiques de la plateforme de planification, de la discovery à la livraison.</p><h4>Compétences clés</h4><ul><li>Produit data / analytics</li><li>Discovery utilisateur</li><li>B2B SaaS</li></ul><h4>Conditions</h4><p><strong>55–64 k€</strong> · CDI · hybride</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov offer is-hidden" data-offer data-extra data-match="68" data-contract="CDI" data-salmax="62" data-level="senior" data-remote="1">
+            <div class="ring o-ring" style="--p:68;--rc:var(--magenta);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>68</b><span>match</span></div>
+            </div>
+            <div class="o-body">
+              <div class="o-role">Product Manager · Mobilité</div>
+              <div class="o-co"><b>Citymapper</b> · Paris · CDI</div>
+              <div class="o-why"><i class="ph ph-check" style="font-size:14px"></i><span>Produit grand public iconique ; <b>scope plus junior</b> que ton niveau, à voir.</span></div>
+              <div class="o-foot">
+                <span class="chip cyan">52–62 k€</span>
+                <span class="chip">Remote OK</span>
+                <a class="btn btn-soft" data-haptic href="#" style="margin-left:auto" data-drawer data-drawer-title="Product Manager · Mobilité · Citymapper" data-drawer-body="<p class='dr-lead'><strong>Citymapper</strong> · Paris · CDI · remote-friendly</p><h4>Pourquoi ce match · 68%</h4><p>Produit grand public iconique, mais le <strong>scope est un cran sous ton niveau</strong> actuel — à évaluer.</p><h4>Le poste</h4><p>Améliorer l'expérience de trajet multimodal, des tests utilisateurs aux itérations rapides.</p><h4>Compétences clés</h4><ul><li>Produit mobile grand public</li><li>Expérimentation</li><li>Discovery</li></ul><h4>Conditions</h4><p><strong>52–62 k€</strong> · CDI · remote OK</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic>Postuler avec mon Brief</button>">Détails</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- carte skeleton : signal en cours d'analyse (toujours en dernier, ignorée par les filtres) -->
+          <div class="card offer" data-skel aria-hidden="true">
+            <div class="skel" style="width:78px;height:78px;border-radius:50%;flex:none"></div>
+            <div class="o-body" style="gap:9px;flex:1">
+              <div class="skel" style="height:16px;width:62%"></div>
+              <div class="skel" style="height:12px;width:42%"></div>
+              <div class="skel" style="height:12px;width:88%;margin-top:6px"></div>
+              <div class="skel" style="height:22px;width:120px;border-radius:100px;margin-top:auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Récap sobre des avis « bounce » donnés : « Tes avis font bouger N offres » (apparaît au 1er avis) -->
+        <div class="fb-recap" data-fb-recap>
+          <i class="ph ph-trend-up"></i><span>Tes avis font bouger <b><span data-fb-recap-n>0</span></b> offres — les recruteurs reçoivent l'agrégat, jamais ton nom.</span>
+        </div>
+
+        <!-- Bouton « Voir plus d'offres » : discret, révèle les offres masquées -->
+        <div class="of-more-wrap" data-of-more-wrap>
+          <button class="of-more" data-of-more>
+            <i class="ph ph-arrow-down"></i>Voir plus d'offres <span class="rest" data-of-rest>7</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== Section : Ton agenda (événements en format calendrier) ===== -->
+      <section class="sec" data-section="agenda" id="agenda">
+        <div class="sec-head reveal">
+          <h2>Ton agenda</h2>
+          <span class="count">3 rendez-vous où être vu</span>
+        </div>
+
+        <!-- Vue calendrier = présentation par défaut des événements -->
+        <div class="card cal reveal" style="padding:22px 22px 18px">
+          <div class="cal-bar">
+            <div class="cal-month" data-cal-title>juin <span class="yr">2026</span></div>
+            <div class="cal-nav">
+              <button class="navb" data-cal-prev aria-label="Mois précédent"><i class="ph ph-caret-left"></i></button>
+              <button class="today-b" data-cal-today>Aujourd'hui</button>
+              <button class="navb" data-cal-next aria-label="Mois suivant"><i class="ph ph-caret-right"></i></button>
+            </div>
+          </div>
+          <div class="cal-grid" data-cal-grid role="grid" aria-label="Calendrier des événements"></div>
+          <div class="cal-legend">
+            <span class="lg"><span class="d" style="background:var(--cyan-deep)"></span>Meetup</span>
+            <span class="lg"><span class="d" style="background:var(--magenta)"></span>Conférence</span>
+            <span class="lg"><span class="d" style="background:var(--violet)"></span>Salon</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Section : L'actu qui compte ===== -->
+      <section class="sec" data-section="actus" id="actus">
+        <div class="sec-head reveal">
+          <h2>L'actu qui compte</h2>
+          <span class="count">3 brèves filtrées</span>
+        </div>
+        <div class="news">
+          <article class="card hov nws reveal">
+            <span class="chip mag w-tag">Recrutement</span>
+            <div class="w-title">Qonto lève 200 M€ et ouvre 12 postes Product, dont un Lead PM.</div>
+            <div class="w-src"><span class="src">Maddyness</span><span class="sep"></span><span>Hier</span></div>
+          </article>
+          <article class="card hov nws reveal">
+            <span class="chip good w-tag">Salaires</span>
+            <div class="w-title">Le salaire des PM seniors progresse de +6 % en Île-de-France sur un an.</div>
+            <div class="w-src"><span class="src">Étude Glassdoor</span><span class="sep"></span><span>Il y a 2 j</span></div>
+          </article>
+          <article class="card hov nws reveal">
+            <span class="chip cyan w-tag">Secteur</span>
+            <div class="w-title">Doctolib structure un pôle « Praticien » et cherche un Lead pour le piloter.</div>
+            <div class="w-src"><span class="src">Les Échos</span><span class="sep"></span><span>Il y a 3 j</span></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== Section : Personnes à connaître ===== -->
+      <section class="sec" data-section="personnes" id="personnes">
+        <div class="sec-head reveal">
+          <h2>Personnes à connaître</h2>
+          <span class="count">2 contacts à fort potentiel</span>
+        </div>
+        <div class="people">
+          <div class="card hov pers reveal">
+            <span class="p-av">LM</span>
+            <div class="p-name">Léa Mercier</div>
+            <div class="p-role">Head of Product @ <b>Qonto</b></div>
+            <p class="p-why">Recrute un Lead PM Growth. Vous avez échangé il y a 3 semaines — le fil est resté ouvert.</p>
+            <div class="p-foot">
+              <a class="btn btn-ghost" data-haptic href="Brief_Mockup_11_Reseau.html">Ajouter à mon réseau</a>
+            </div>
+          </div>
+          <div class="card hov pers reveal">
+            <span class="p-av">TR</span>
+            <div class="p-name">Thomas Rivière</div>
+            <div class="p-role">VP Product @ <b>Doctolib</b></div>
+            <p class="p-why">Sponsorise le poste de Lead PM Praticien. Actif sur les sujets discovery + data.</p>
+            <div class="p-foot">
+              <a class="btn btn-ghost" data-haptic href="Brief_Mockup_11_Reseau.html">Ajouter à mon réseau</a>
+            </div>
+          </div>
+          <div class="card hov pers reveal">
+            <span class="p-av">SB</span>
+            <div class="p-name">Sofia Benali</div>
+            <div class="p-role">Senior PM @ <b>BlaBlaCar</b></div>
+            <p class="p-why">Ancienne de ton école, interviendra au Product Tank ce soir. Bon point d'entrée chaleureux.</p>
+            <div class="p-foot">
+              <a class="btn btn-ghost" data-haptic href="Brief_Mockup_11_Reseau.html">Ajouter à mon réseau</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* Filtres par type — JS inline. Affichage/masquage simple (display:none) :
+   pas d'animation propre → rien à neutraliser pour reduced-motion ; l'haptique passe par le helper partagé déjà coupé en reduced-motion. */
+(function(){
+  var chips = document.querySelectorAll('.f-chip');
+  var secs  = document.querySelectorAll('.sec[data-section]');
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      var f = c.dataset.filter;
+      chips.forEach(function(x){ x.classList.toggle('on', x===c); });
+      secs.forEach(function(s){ s.classList.toggle('hide', f!=='tout' && s.dataset.section!==f); });
+      if(window.briefHaptic) briefHaptic(10);
+    });
+  });
+})();
+
+/* ===== Offres : « Voir plus » + filtres légers + compteur live =====
+   - « Voir plus » révèle les offres masquées (animation douce, coupée en reduced-motion).
+   - Les filtres (match / contrat / salaire / séniorité / remote) recalculent le set visible
+     et mettent à jour le compteur live + l'état « aucun résultat ».
+   - Quand un filtre est actif, on montre TOUTES les offres qui matchent (la pagination
+     « voir plus » est mise en pause) ; en revenant aux réglages par défaut, on repagine. */
+(function(){
+  var grid = document.querySelector('[data-offers]');
+  if(!grid) return;
+  var all       = Array.prototype.slice.call(grid.querySelectorAll('[data-offer]'));
+  var moreWrap  = document.querySelector('[data-of-more-wrap]');
+  var moreBtn   = document.querySelector('[data-of-more]');
+  var restEl    = document.querySelector('[data-of-rest]');
+  var emptyEl   = document.querySelector('[data-of-empty]');
+  var countEl   = document.querySelector('[data-of-count]');
+  var highEl    = document.querySelector('[data-of-high]');
+  var resetBtn  = document.querySelector('[data-of-reset]');
+  var sels      = document.querySelectorAll('.of-sel[data-of]');
+  var remoteBtn = document.querySelector('[data-of="remote"]');
+  var BASE      = 3;            // nombre d'offres montrées avant « voir plus »
+  var reduce    = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var state = { match:0, contract:'', salary:0, level:'', remote:false, expanded:false };
+
+  function passes(card){
+    if(+card.dataset.match < state.match) return false;
+    if(state.contract && card.dataset.contract !== state.contract) return false;
+    // salaire : on compare au haut de fourchette ; freelance (salmax=0) passe seulement si pas de seuil
+    if(state.salary){ var sm = +card.dataset.salmax; if(!sm || sm < state.salary) return false; }
+    if(state.level && card.dataset.level !== state.level) return false;
+    if(state.remote && card.dataset.remote !== '1') return false;
+    return true;
+  }
+
+  function isFiltering(){
+    return state.match>0 || state.contract!=='' || state.salary>0 || state.level!=='' || state.remote;
+  }
+
+  function reveal(card){
+    card.classList.remove('is-hidden');
+    if(!reduce){ card.classList.add('is-reveal'); card.addEventListener('animationend', function h(){ card.classList.remove('is-reveal'); card.removeEventListener('animationend', h); }); }
+  }
+
+  function apply(){
+    var matched = all.filter(passes);
+    var filtering = isFiltering();
+    var shown = 0, high = 0, hiddenCount = 0;
+
+    all.forEach(function(card){
+      var ok = passes(card);
+      if(!ok){ card.classList.add('is-hidden'); card.classList.remove('is-reveal'); return; }
+      // capacité : tout si filtre actif OU déplié ; sinon les BASE premiers
+      var withinCap = filtering || state.expanded || shown < BASE;
+      if(withinCap){
+        var wasHidden = card.classList.contains('is-hidden');
+        if(wasHidden) reveal(card); else card.classList.remove('is-hidden');
+        shown++;
+        if(+card.dataset.match >= 85) high++;
+      } else {
+        card.classList.add('is-hidden');
+        card.classList.remove('is-reveal');
+        hiddenCount++;
+      }
+    });
+
+    // compteur live
+    if(countEl) countEl.textContent = matched.length;
+    if(highEl)  highEl.textContent  = matched.filter(function(c){ return +c.dataset.match >= 85; }).length;
+
+    // état vide
+    if(emptyEl) emptyEl.classList.toggle('show', matched.length === 0);
+    grid.style.display = matched.length === 0 ? 'none' : '';
+
+    // bouton « voir plus » : visible uniquement hors filtre, non déplié, et s'il reste des offres
+    var showMore = !filtering && !state.expanded && hiddenCount > 0;
+    if(moreWrap) moreWrap.hidden = !showMore;
+    if(restEl)   restEl.textContent = hiddenCount;
+
+    // bouton reset
+    if(resetBtn) resetBtn.hidden = !filtering;
+  }
+
+  // « Voir plus »
+  if(moreBtn) moreBtn.addEventListener('click', function(){
+    state.expanded = true;
+    apply();
+    if(window.briefHaptic) briefHaptic(10);
+  });
+
+  // selects
+  sels.forEach(function(sel){
+    sel.addEventListener('change', function(){
+      var k = sel.dataset.of;
+      if(k==='match' || k==='salary') state[k] = +sel.value; else state[k] = sel.value;
+      apply();
+      if(window.briefHaptic) briefHaptic(8);
+    });
+  });
+
+  // toggle remote
+  if(remoteBtn) remoteBtn.addEventListener('click', function(){
+    state.remote = !state.remote;
+    remoteBtn.classList.toggle('on', state.remote);
+    remoteBtn.setAttribute('aria-pressed', state.remote ? 'true' : 'false');
+    apply();
+    if(window.briefHaptic) briefHaptic(10);
+  });
+
+  // reset
+  if(resetBtn) resetBtn.addEventListener('click', function(){
+    state.match=0; state.contract=''; state.salary=0; state.level=''; state.remote=false;
+    sels.forEach(function(s){ s.selectedIndex = 0; });
+    if(remoteBtn){ remoteBtn.classList.remove('on'); remoteBtn.setAttribute('aria-pressed','false'); }
+    apply();
+    if(window.briefHaptic) briefHaptic(10);
+  });
+
+  apply();
+
+  /* ===== Repli de la barre de filtres avancés =====
+     Le bouton « Filtrer les offres » ouvre/ferme .ofilters-wrap.
+     Révélation douce via grid-template-rows (CSS), déjà neutralisée par
+     le bloc prefers-reduced-motion global de shared.css. */
+  var showBtn = document.querySelector('[data-of-show]');
+  var wrap    = document.querySelector('[data-ofilters-wrap]');
+  if(showBtn && wrap){
+    showBtn.addEventListener('click', function(){
+      var open = !wrap.classList.contains('open');
+      wrap.classList.toggle('open', open);
+      showBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(window.briefHaptic) briefHaptic(10);
+    });
+  }
+})();
+
+/* ===== Vue calendrier des événements (présentation par défaut) =====
+   Rend une grille mensuelle, place les événements en chips dans les cases,
+   met en valeur le jour courant, navigation mois ← →, détail au survol.
+   Aucune animation custom non couverte : les transitions CSS sont déjà
+   neutralisées par le bloc prefers-reduced-motion global de shared.css. */
+(function(){
+  var grid  = document.querySelector('[data-cal-grid]');
+  if(!grid) return;
+  var titleEl = document.querySelector('[data-cal-title]');
+  var DOW   = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  var MONTHS= ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var TODAY = new Date(2026, 5, 26); // jeu. 26 juin 2026 (date de référence du mockup)
+
+  // Événements (clé = AAAA-M-J), type : meetup / conf / salon
+  var EVENTS = {
+    '2026-5-26':[{t:'Product Tank Paris',type:'meetup',cls:'',tag:'Meetup',time:'19h',loc:'Le Wagon · Paris 11e',why:'<b>3 PM qui recrutent</b> y interviennent — Doctolib et Qonto inclus.'}],
+    '2026-6-3' :[{t:'SaaS Founders Summit',type:'conf',cls:'t-conf',tag:'Conférence',time:'9h',loc:'Station F · Paris 13e',why:'<b>Scaleups B2B en hypercroissance</b> y présentent leurs roadmaps produit.'}],
+    '2026-6-10':[{t:'La Product Conf',type:'conf',cls:'t-conf',tag:'Conférence',time:'9h30',loc:'Théâtre de Paris',why:'Le talk d’ouverture porte sur <b>discovery + data</b>, ton terrain rare.'}],
+    '2026-8-18':[{t:'Salon Tech for Talent',type:'salon',cls:'t-salon',tag:'Salon RH / Tech',time:'Journée',loc:'Paris Expo · Porte de Versailles',why:'<b>40+ scaleups</b> y recrutent en direct — idéal pour rencontrer des hiring managers.'}]
+  };
+
+  var cur = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var y = cur.getFullYear(), m = cur.getMonth();
+    titleEl.innerHTML = MONTHS[m] + ' <span class="yr">' + y + '</span>';
+    var first = new Date(y, m, 1);
+    var lead = (first.getDay() + 6) % 7;            // décalage lundi=0
+    var dim  = new Date(y, m+1, 0).getDate();       // jours du mois
+    var start = new Date(y, m, 1 - lead);
+    var cells = Math.ceil((lead + dim) / 7) * 7;    // 35 ou 42
+
+    var html = DOW.map(function(d){ return '<div class="cal-dow" role="columnheader">'+d+'</div>'; }).join('');
+
+    for(var i=0;i<cells;i++){
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
+      var inMonth = d.getMonth()===m;
+      var key = d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+      var isToday = d.getFullYear()===TODAY.getFullYear() && d.getMonth()===TODAY.getMonth() && d.getDate()===TODAY.getDate();
+      var evs = EVENTS[key] || [];
+
+      html += '<div class="cal-cell'+(inMonth?'':' off')+(isToday?' today':'')+'" role="gridcell">';
+      html +=   '<span class="dnum">'+d.getDate()+'</span>';
+      evs.forEach(function(e){
+        html += '<a class="cal-evt '+e.cls+'" href="#" data-haptic data-drawer data-drawer-title="'+esc(e.t)+'" data-drawer-body="<p class=\'dr-lead\'><strong>'+esc(e.tag)+'</strong> · '+esc(e.loc)+'</p><h4>Quand</h4><p>'+esc(e.time)+'</p><h4>Pourquoi y aller</h4><p>'+e.why+'</p>" data-drawer-footer="<button class=\'btn btn-soft\' onclick=\'briefCloseDrawer()\'>Plus tard</button><button class=\'btn btn-primary\'>Ajouter à mon agenda</button>"'+(isToday?' aria-current="date"':'')+' aria-label="'+esc(e.t)+', '+esc(e.time)+'">'
+              +   '<span class="dot"></span>'
+              +   '<span class="lbl">'+esc(e.t)+'</span>'
+              +   '<span class="tm">'+esc(e.time)+'</span>'
+              +   '<span class="pop" role="tooltip">'
+              +     '<span class="pt">'+esc(e.t)+'</span>'
+              +     '<span class="pm"><span class="chip cyan" style="font-size:9px">'+esc(e.tag)+'</span><span class="sep"></span>'
+              +       '<i class="ph ph-map-pin"></i>'+esc(e.loc)+' · '+esc(e.time)+'</span>'
+              +     '<span class="pw"><span class="q">“</span>Pertinent car '+e.why+'</span>'
+              +   '</span>'
+              + '</a>';
+      });
+      html += '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function shift(n){ cur = new Date(cur.getFullYear(), cur.getMonth()+n, 1); render(); if(window.briefHaptic) briefHaptic(8); }
+
+  var p=document.querySelector('[data-cal-prev]'), n=document.querySelector('[data-cal-next]'), t=document.querySelector('[data-cal-today]');
+  if(p) p.addEventListener('click', function(){ shift(-1); });
+  if(n) n.addEventListener('click', function(){ shift(1); });
+  if(t) t.addEventListener('click', function(){ cur = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); render(); if(window.briefHaptic) briefHaptic(8); });
+
+  render();
+})();
+
+/* ===== Feedback « bounce » au skip d'une offre =====
+   Déclencheur = clic volontaire sur « Pas pour moi » (jamais automatique).
+   La carte se replie/grise et révèle EN INLINE (non-modal) un mini-prompt :
+   raisons en chips (1 tap valide) + champ texte libre optionnel.
+   Empowerment, pas extraction. Récompense +1 crédit UNIQUEMENT si l'offre a
+   été réellement consultée (drawer « Détails » ouvert) ET sous le plafond du
+   jour (3). Anonymat rappelé : le recruteur ne voit qu'un agrégat.
+   N'interfère pas avec les filtres/voir-plus (apply() lit data-match etc.,
+   inchangés) ni avec le drawer (on écoute juste l'ouverture pour « consulté »). */
+(function(){
+  var grid = document.querySelector('[data-offers]');
+  if(!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.offer[data-offer]'));
+  if(!cards.length) return;
+
+  var DAILY_CAP = 3;
+  var given = 0;          // total avis envoyés (pour le récap)
+  var rewarded = 0;       // avis récompensés aujourd'hui (compte pour le plafond)
+
+  var REASONS = [
+    'Salaire trop bas',
+    'Trop loin / télétravail',
+    'Séniorité pas alignée',
+    'Périmètre flou',
+    'Secteur / produit',
+    'Pas le bon moment'
+  ];
+
+  var recapEl = document.querySelector('[data-fb-recap]');
+  var recapN  = document.querySelector('[data-fb-recap-n]');
+
+  // ajuste la pill crédits directement (addCredits n'est pas exposé globalement ;
+  // sert au fallback sans coinBurst et à la reprise du crédit lors d'un undo)
+  function bumpCredits(delta){
+    var pill = document.querySelector('.credits-pill'); if(!pill) return;
+    var amt = pill.querySelector('.amt'); if(!amt) return;
+    var cur = parseInt((amt.textContent||'').replace(/\D/g,''),10) || 0;
+    amt.textContent = Math.max(0, cur + delta);
+    pill.classList.remove('pop1'); void pill.offsetWidth; pill.classList.add('pop1');
+  }
+
+  function capLeft(){ return Math.max(0, DAILY_CAP - rewarded); }
+
+  function refreshRecap(){
+    if(!recapEl) return;
+    if(given > 0){ if(recapN) recapN.textContent = given; recapEl.classList.add('show'); }
+    else recapEl.classList.remove('show');
+  }
+
+  // libellé d'état du plafond, partagé par tous les prompts ouverts
+  function capLabel(){
+    var left = capLeft();
+    if(left <= 0) return {txt:'Plafond atteint — merci !', maxed:true};
+    return {txt:rewarded + '/' + DAILY_CAP + ' aujourd’hui', maxed:false};
+  }
+  // markup du prompt de feedback — FACTORISÉ : réutilisé par la carte ET par le drawer.
+  // variant 'card' (.of-fb avec animation de repli grid-rows) ou 'drawer' (.fb-drawer, déjà visible).
+  function promptHTML(variant){
+    var chipsHtml = REASONS.map(function(r){
+      return '<button type="button" class="fb-chip" data-fb-reason="'+r+'">'+r+'</button>';
+    }).join('');
+    var inner =
+        '<div class="fb-lead"><i class="ph ph-megaphone"></i><span>Ton avis (anonyme) fait <b>bouger les recruteurs</b> — il les pousse à remonter les salaires et clarifier leurs offres.</span></div>'
+      + '<div class="fb-q">Pourquoi tu n’as pas voulu postuler ?<span class="fb-reward"><i class="ph ph-sparkle"></i>+1 crédit</span></div>'
+      + '<div class="fb-chips">'+chipsHtml+'</div>'
+      + '<div class="fb-more"><textarea rows="1" maxlength="240" placeholder="Préciser (optionnel)"></textarea></div>'
+      + '<div class="fb-foot">'
+      +   '<span class="fb-anon"><i class="ph ph-shield-check"></i>Le recruteur ne voit qu’un agrégat (« 6 talents ont jugé le salaire sous le marché »), jamais ton identité.</span>'
+      +   '<span class="fb-actions">'
+      +     '<span class="fb-cap" data-fb-cap><i class="ph ph-sparkle"></i><span data-fb-cap-txt></span></span>'
+      +     '<button type="button" class="fb-cancel">Annuler</button>'
+      +   '</span>'
+      + '</div>';
+    if(variant === 'drawer') return '<div class="fb-drawer-clip"><div class="fb-drawer-inner">'+inner+'</div></div>';
+    return '<div class="of-fb-clip"><div class="of-fb-inner">'+inner+'</div></div>';
+  }
+
+  // câble les interactions du prompt (chips + annuler) — commun carte/drawer.
+  // onCancel/onValidate sont propres au contexte ; la logique de récompense reste dans submit().
+  function wirePrompt(root, card, onCancel){
+    var cancelBtn = root.querySelector('.fb-cancel');
+    if(cancelBtn) cancelBtn.addEventListener('click', function(){
+      if(onCancel) onCancel();
+      if(window.briefHaptic) briefHaptic(8);
+    });
+    root.querySelectorAll('[data-fb-reason]').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        if(card.classList.contains('is-dismissed')) return;
+        root.querySelectorAll('[data-fb-reason]').forEach(function(c){ c.classList.toggle('on', c===chip); });
+        card._reason = chip.dataset.fbReason;
+        var ta = root.querySelector('textarea'); if(ta) card._note = ta.value;
+        // petit délai pour laisser voir la sélection avant de valider
+        setTimeout(function(){ submit(card); }, 160);
+      });
+    });
+  }
+
+  function syncAllCaps(){
+    var info = capLabel();
+    document.querySelectorAll('[data-fb-cap]').forEach(function(el){
+      var t = el.querySelector('[data-fb-cap-txt]'); if(t) t.textContent = info.txt;
+      el.classList.toggle('maxed', info.maxed);
+    });
+    // la mention « +1 crédit » n'apparaît que si l'offre est consultée ET qu'il reste du plafond.
+    // prompt carte (.of-fb) :
+    document.querySelectorAll('.offer').forEach(function(card){
+      var fb = card.querySelector('.of-fb'); if(!fb) return;
+      fb.classList.toggle('rewardable', !!(card._consulted && capLeft() > 0));
+    });
+    // prompt drawer (.fb-drawer), s'il est ouvert sur une offre :
+    var dp = document.querySelector('.fb-drawer');
+    if(dp && drawerCard){
+      dp.classList.toggle('rewardable', !!(drawerCard._consulted && capLeft() > 0));
+    }
+  }
+
+  cards.forEach(function(card){
+    card._consulted = false;
+    card._reason = null;
+    card._note = '';
+    card._wasRewarded = false;
+
+    var foot = card.querySelector('.o-foot');
+    var body = card.querySelector('.o-body');
+    if(!foot || !body) return;
+
+    // 1) affordance discrète « Pas pour moi » (en tête de pied, pousse « Détails » à droite)
+    var skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'o-skip';
+    skip.setAttribute('aria-expanded','false');
+    skip.innerHTML = '<i class="ph ph-x"></i>Pas pour moi';
+    foot.insertBefore(skip, foot.firstChild);
+    card._skipBtn = skip;
+
+    // 2) prompt de feedback inline (non-modal) — markup factorisé
+    var fb = document.createElement('div');
+    fb.className = 'of-fb';
+    fb.innerHTML = promptHTML('card');
+    body.appendChild(fb);
+
+    // 3) état final « écartée · avis envoyé » + undo
+    var dm = document.createElement('div');
+    dm.className = 'of-dismissed';
+    dm.innerHTML = '<span class="dm-lbl"><i class="ph ph-check-circle"></i>Écartée · avis envoyé</span>'
+      + '<button type="button" class="dm-undo">Annuler</button>';
+    body.appendChild(dm);
+
+    // --- handlers carte ---
+    skip.addEventListener('click', function(){
+      card.classList.add('is-skipping');
+      skip.setAttribute('aria-expanded','true');
+      syncAllCaps();
+      if(window.briefHaptic) briefHaptic(10);
+    });
+
+    wirePrompt(fb, card, function(){
+      // annuler (carte) = referme le prompt sans valider
+      card.classList.remove('is-skipping');
+      skip.setAttribute('aria-expanded','false');
+    });
+
+    dm.querySelector('.dm-undo').addEventListener('click', function(){ undo(card); });
+  });
+
+  // undo partagé : ré-affiche l'offre, reprend la récompense + le plafond (anti-gaming),
+  // remet les deux entrées (carte + drawer) à l'état « pas encore donné ».
+  function undo(card){
+    card.classList.remove('is-dismissed');
+    given = Math.max(0, given - 1);
+    if(card._wasRewarded){
+      card._wasRewarded = false;
+      rewarded = Math.max(0, rewarded - 1);
+      bumpCredits(-1); // reprend le crédit accordé
+    }
+    card._reason = null; card._note = '';
+    var fb = card.querySelector('.of-fb');
+    if(fb){
+      fb.querySelectorAll('[data-fb-reason]').forEach(function(c){ c.classList.remove('on'); });
+      var ta = fb.querySelector('textarea'); if(ta) ta.value='';
+    }
+    // si le drawer de cette offre est ouvert, le repasser de « déjà donné » à « actif »
+    if(drawerCard === card) renderDrawerFb();
+    refreshRecap();
+    syncAllCaps();
+    if(window.briefHaptic) briefHaptic(12);
+  }
+
+  // submit partagé (carte OU drawer) — UN SEUL chemin → plafond/crédit non contournables.
+  function submit(card){
+    if(card.classList.contains('is-dismissed')) return;
+    var canReward = card._consulted && capLeft() > 0;
+
+    // état « écartée · avis envoyé » sur la CARTE (les deux entrées partagent cet état)
+    card.classList.remove('is-skipping');
+    card.classList.add('is-dismissed');
+    if(card._skipBtn) card._skipBtn.setAttribute('aria-expanded','false');
+    given += 1;
+    refreshRecap();
+
+    if(canReward){
+      card._wasRewarded = true;
+      rewarded += 1;
+      // coinBurst : animation pièce vers la pill + addCredits(1) + haptique ; fallback direct sinon
+      if(window.briefCoinBurst){ briefCoinBurst(1); }
+      else { bumpCredits(1); }
+      if(window.briefHaptic) briefHaptic(18);
+      setTimeout(function(){ if(window.briefToast) briefToast('Merci — ton avis compte. +1 crédit'); }, 1120);
+    } else {
+      if(window.briefHaptic) briefHaptic(14);
+      var msg = !card._consulted
+        ? 'Merci — ton avis compte. (Le crédit s’obtient après avoir ouvert l’offre.)'
+        : 'Merci — ton avis compte. Plafond du jour atteint.';
+      if(window.briefToast) briefToast(msg);
+    }
+
+    // si l'avis vient du drawer (il est ouvert sur cette offre), confirmer puis fermer après un court délai
+    if(drawerCard === card && document.querySelector('.fb-drawer')){
+      renderDrawerFb(); // bascule l'UI drawer en « déjà donné »
+      setTimeout(function(){ if(window.briefCloseDrawer) briefCloseDrawer(); }, 620);
+    }
+    syncAllCaps();
+  }
+
+  /* ===== Entrée DRAWER : « Pas pour moi » dans le détail de l'offre =====
+     Le drawer partagé (shared.js) est réutilisé/réécrit à chaque ouverture : on
+     ne peut pas pré-câbler son DOM. Stratégie :
+     - listener CAPTURE sur [data-drawer] → on retient la carte d'origine (drawerCard)
+       et on marque l'offre « consultée » (ouvrir le drawer = consulter).
+     - juste après l'ouverture (rAF), on injecte dans le footer du drawer une action
+       secondaire sobre « Pas pour moi » + une zone prompt repliable dans le body.
+     Tout passe par submit()/undo() partagés → même état, même plafond, pas de double comptage. */
+  var drawerCard = null;
+
+  // retrouve la carte correspondant à un déclencheur drawer (bouton « Détails » d'une offre)
+  document.addEventListener('click', function(e){
+    var trig = e.target.closest('[data-drawer]'); if(!trig) return;
+    var card = trig.closest('.offer[data-offer]');
+    drawerCard = card || null;
+    if(card){
+      card._consulted = true; // ouvrir le détail = offre consultée → crédit éligible
+    }
+    // shared.js ouvre le drawer dans son propre listener (même clic) ; on l'augmente au rAF suivant
+    if(card) requestAnimationFrame(function(){ requestAnimationFrame(augmentDrawer); });
+  }, true);
+
+  function getDrawerEls(){
+    var panel = document.querySelector('.drawer'); if(!panel) return null;
+    return { panel:panel, body:panel.querySelector('.drawer-body'), foot:panel.querySelector('.drawer-foot') };
+  }
+
+  // injecte l'action « Pas pour moi » (footer) + la zone prompt (body) dans le drawer ouvert
+  function augmentDrawer(){
+    var d = getDrawerEls(); if(!d || !d.body || !drawerCard) return;
+    if(d.body.querySelector('.fb-drawer')) return; // déjà augmenté pour cette ouverture
+    // le panneau drawer est réutilisé entre ouvertures : on repart d'un état replié propre
+    d.panel.classList.remove('fb-open');
+
+    // zone prompt repliable en bas du corps du drawer
+    var zone = document.createElement('div');
+    zone.className = 'fb-drawer';
+    zone.innerHTML = promptHTML('drawer');
+    d.body.appendChild(zone);
+
+    // action secondaire dans le footer, à GAUCHE du CTA (sobre, pas un bouton plein concurrent)
+    if(d.foot){
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'fb-drawer-skip';
+      act.setAttribute('aria-expanded','false');
+      act.innerHTML = '<i class="ph ph-x"></i>Pas pour moi';
+      d.foot.insertBefore(act, d.foot.firstChild);
+      act.addEventListener('click', function(){
+        if(drawerCard.classList.contains('is-dismissed')) return;
+        var open = !d.panel.classList.contains('fb-open');
+        d.panel.classList.toggle('fb-open', open);
+        act.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if(open){
+          // scroll APRÈS le dépli (grid-rows .24s) pour que la hauteur réelle du prompt soit en place
+          setTimeout(function(){
+            try { d.body.scrollTo({ top: d.body.scrollHeight, behavior: 'smooth' }); }
+            catch(e){ d.body.scrollTop = d.body.scrollHeight; }
+          }, 270);
+        }
+        if(window.briefHaptic) briefHaptic(10);
+      });
+    }
+
+    // câblage chips + annuler (annuler = referme la zone sans valider)
+    wirePrompt(zone, drawerCard, function(){
+      d.panel.classList.remove('fb-open');
+      var act2 = d.foot && d.foot.querySelector('.fb-drawer-skip');
+      if(act2) act2.setAttribute('aria-expanded','false');
+    });
+
+    renderDrawerFb();
+    syncAllCaps();
+  }
+
+  // reflète dans le drawer l'état de l'offre : « déjà donné » (avis envoyé) vs actif
+  function renderDrawerFb(){
+    var d = getDrawerEls(); if(!d || !drawerCard) return;
+    var done = drawerCard.classList.contains('is-dismissed');
+    if(d.panel) d.panel.classList.toggle('fb-done', done);
+    var act = d.foot && d.foot.querySelector('.fb-drawer-skip');
+    if(act){
+      if(done){
+        act.classList.add('done');
+        act.innerHTML = '<i class="ph ph-check-circle"></i>Avis envoyé · annuler';
+        act.setAttribute('aria-expanded','false');
+      } else {
+        act.classList.remove('done');
+        act.innerHTML = '<i class="ph ph-x"></i>Pas pour moi';
+      }
+    }
+  }
+
+  // si l'offre a déjà reçu un avis, le bouton du drawer sert d'undo (pas de re-crédit)
+  document.addEventListener('click', function(e){
+    var act = e.target.closest('.fb-drawer-skip.done'); if(!act) return;
+    if(drawerCard) undo(drawerCard);
+  });
+
+  syncAllCaps();
+})();
+</script>
+</body>
+</html>

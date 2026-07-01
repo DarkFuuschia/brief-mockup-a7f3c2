@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Mockups v3 — refonte retenue (Mon Brief + rétention + premium)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<style>
+body{background:var(--bg)}
+.ix-wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.ix-head{padding:66px 0 10px}
+.ix-brand{font-family:'Bricolage Grotesque';font-weight:600;font-size:23px;letter-spacing:-.02em;margin-bottom:26px}
+.ix-brand span{color:var(--magenta)}
+.ix-head h1{font-size:clamp(34px,5.2vw,54px);max-width:17ch;font-weight:500;letter-spacing:-.025em}
+.ix-head h1 em{font-style:italic;color:var(--magenta)}
+.ix-head p{color:var(--ink2);max-width:64ch;font-size:18px;margin-top:18px}
+.tagrow{margin-top:24px;display:flex;gap:9px;flex-wrap:wrap}
+.tagrow .chip{font-size:12px;padding:7px 13px}
+.persona{margin-top:30px;display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 20px;max-width:660px}
+.persona .av{width:46px;height:46px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--cyan),var(--magenta));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Bricolage Grotesque';font-weight:600;font-size:18px}
+.persona .pt{font-size:14px;color:var(--ink2)} .persona .pt b{color:var(--ink1)} .persona .pt .mono{color:var(--ink3);font-size:12.5px}
+.sec-lab{font-family:'Inter';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:40px 0 14px;display:flex;align-items:center;gap:10px}
+.sec-lab::after{content:"";flex:1;height:1px;background:var(--line)}
+.ixgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+a.ixcard{display:block;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;position:relative;overflow:hidden;transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s}
+a.ixcard:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--magenta)}
+a.ixcard.feat{grid-column:1/-1;background:linear-gradient(135deg,#fff,#FCF6FA);border-color:#F0D8E6}
+.ixcard .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--magenta);letter-spacing:.1em}
+.ixcard h3{font-size:22px;margin:9px 0 7px}
+.ixcard p{font-size:14px;color:var(--ink2)}
+.ixcard .chips{margin-top:13px;display:flex;gap:7px;flex-wrap:wrap}
+.ixcard .c{font-family:'Inter';font-size:10.5px;padding:3px 9px;border-radius:6px;background:var(--cream);color:var(--brown)}
+.ixcard .arrow{position:absolute;top:24px;right:24px;color:var(--ink3);transition:transform .22s,color .22s;font-size:18px}
+a.ixcard:hover .arrow{transform:translate(3px,-3px);color:var(--magenta)}
+.note{margin-top:34px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;font-size:14px;color:var(--ink2)}
+.note b{color:var(--ink1)} .note .k{color:var(--magenta)} .note .t{color:var(--good)}
+.ixfoot{padding:34px 0 56px;color:var(--ink3);font-size:13px;text-align:center}
+@media(max-width:760px){.ixgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="ix-wrap">
+  <header class="ix-head">
+    <div class="ix-brand">Brief<span>.</span></div>
+    <div class="eyebrow">Mockups v3 · refonte retenue</div>
+    <h1>L'app Brief, version <em>premium</em> & fidélisante.</h1>
+    <p>7 écrans cohérents (même design system, même menu, même persona). Look calme façon Finch, compagnon tangible <b>« Mon Brief »</b>, <b>cap du jour</b> pour la rétention quotidienne, crédits & abonnement, et le lead magnet de bout en bout. Navigue : le menu de gauche relie les écrans entre eux.</p>
+    <div class="tagrow">
+      <span class="chip mag">Design system unifié</span>
+      <span class="chip cyan">Mon Brief (flou→net)</span>
+      <span class="chip good">Loyalty tier</span>
+      <span class="chip">Animations + haptiques</span>
+    </div>
+    <div class="persona">
+      <div class="av">CL</div>
+      <div class="pt"><b>Camille Laurent</b> · Product Manager · 6 ans · Paris<br><span class="mono">82/100 · Top 12 % · 47 crédits · profil 70 % · niveau « Net »</span></div>
+    </div>
+  </header>
+
+  <div class="sec-lab">Dans l'app</div>
+  <div class="ixgrid">
+    <a class="ixcard feat" href="Brief_Mockup_04_MonBrief.html">
+      <span class="arrow">↗</span>
+      <div class="num">04 · LE COMPAGNON</div>
+      <h3>Mon Brief</h3>
+      <p>La pièce maîtresse : un <b>artefact d'une page que tu construis</b>, qui passe du flou au net à mesure que tu avances. Il <b>absorbe désormais toute la valeur de marché (ex-« Le Reflet »)</b> — score 82/100, salaire + provenance, rareté, 3 forces — en zones « nettes », le reste « à préciser » flouté. + cockpit (courbe, pipeline), loyalty tier <b>Flou→Esquisse→Net→Limpide</b>, badges, parrainage double-face, « Partager mon Brief » et actions « préparer entretien / négo ».</p>
+      <div class="chips"><span class="c">Artefact flou→net</span><span class="c">Absorbe Le Reflet</span><span class="c">Tier + badges</span><span class="c">Parrainage</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_01_Dashboard.html">
+      <span class="arrow">↗</span>
+      <div class="num">01 · VU CHAQUE JOUR</div>
+      <h3>Découvrir — feed de veille multi-type</h3>
+      <p>Le vrai cœur de Brief : un feed curaté <b>multi-type</b> (pas un job board). <b>Cap du jour</b> (DAU) + filtres par type, puis <b>Offres</b> (avec <b>« Voir plus » + filtres</b> et <b>détail en drawer</b>), <b>Ton agenda</b> (événements en <b>calendrier</b>, détail au clic), <b>L'actu qui compte</b> (news), et <b>Personnes à connaître</b> (→ réseau).</p>
+      <div class="chips"><span class="c">Calendrier événements</span><span class="c">Voir plus · filtres</span><span class="c">Drawer détail</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_10_Candidatures.html">
+      <span class="arrow">↗</span>
+      <div class="num">10 · SUIVI</div>
+      <h3>Mes candidatures</h3>
+      <p>Kanban (Postulé → Réponse → Entretien → Offre) avec <b>célébration « 1er entretien »</b> (médaille qui surgit), <b>halo arc-en-ciel</b> quand une candidature passe en « Réponse reçue », <b>détail en drawer</b>, feedback optimiste sans reload, drag + haptique.</p>
+      <div class="chips"><span class="c">Kanban</span><span class="c">Halo réponse</span><span class="c">Drawer détail</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_16_Messages.html">
+      <span class="arrow">↗</span>
+      <div class="num">16 · MESSAGES (candidat)</div>
+      <h3>Messages</h3>
+      <p>Le pendant candidat du « Contacter » recruteur — <b>candidat aux commandes</b>. Seuls les recruteurs qui ont <b>matché ton profil + payé un crédit</b> peuvent te joindre (« des gens qui te veulent vraiment », zéro spam). Chaque demande montre le <b>match</b>, la <b>fourchette salariale</b> et le « pourquoi ». <b>Accepter / décliner sans pénalité</b> ; ton identité et ton employeur actuel restent masqués tant que tu n'as pas accepté. SLA mutuel « répond en 48 h ».</p>
+      <div class="chips"><span class="c">Candidat aux commandes</span><span class="c">Haut signal, zéro spam</span><span class="c">Discrétion sacrée</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_11_Reseau.html">
+      <span class="arrow">↗</span>
+      <div class="num">11 · RELATIONS</div>
+      <h3>Mon réseau</h3>
+      <p>CRM de relations calme : contacts (rôle @ boîte, dernière interaction, note, tags) + bande <b>« à recontacter »</b> bienveillante. Zéro automatisation spammy — signal &gt; bruit.</p>
+      <div class="chips"><span class="c">CRM doux</span><span class="c">À recontacter</span><span class="c">Sans spam</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_06_Credits.html">
+      <span class="arrow">↗</span>
+      <div class="num">06 · MONÉTISATION</div>
+      <h3>Crédits & abonnement</h3>
+      <p>Solde 47, <b>recharge ponctuelle</b> (packs + modal Stripe), <b>abonnement</b> (Seeker 9,90 € / Cadre 19-24 €, mensuel/annuel), et <b>gagner des crédits</b> : regarder une pub vidéo (+2), parrainer (+20/+20), compléter son profil (+30).</p>
+      <div class="chips"><span class="c">Top-up</span><span class="c">Abonnement</span><span class="c">Pub vidéo + parrainage</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_03_Profil.html">
+      <span class="arrow">↗</span>
+      <div class="num">03 · TON PROFIL (carte utilisateur, bas du menu)</div>
+      <h3>Mon profil</h3>
+      <p>Accessible via <b>ta carte utilisateur en bas du menu</b> (pattern intuitif). Deux couches : <b>L'essentiel</b> (headline + critères + earn-credits) et <b>Ma base de connaissance</b> en sous-section (corpus profond + RGPD Art.15/17). Plus c'est complet, <b>plus ton Brief gagne en netteté</b>.</p>
+      <div class="chips"><span class="c">Input → netteté</span><span class="c">Base de connaissance</span><span class="c">RGPD</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_03b_Palier.html">
+      <span class="arrow">↗</span>
+      <div class="num">03b · FIDÉLITÉ (via la carte profil)</div>
+      <h3>Mon palier</h3>
+      <p>Le programme de fidélité <b>réhabillé</b> (ex-« Flou→Limpide », qui télescopait la netteté) : paliers métal <b>Bronze · Argent · Or · Platine</b> basés sur l'<b>engagement cumulé à vie</b> — jamais de décote. « Ce qui fait monter ton capital », récompenses additives, + <b>jalons & parrainage</b> (déménagés ici depuis Mon Brief). Bien distinct de la <b>netteté</b> du Brief.</p>
+      <div class="chips"><span class="c">Paliers métal</span><span class="c">Engagement à vie</span><span class="c">Jalons + parrainage</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_12_Preferences.html">
+      <span class="arrow">↗</span>
+      <div class="num">12 · RÉGLAGES (menu compte ▸ cercle CL)</div>
+      <h3>Préférences</h3>
+      <p>7 sections : <b>Compte · Notifications · Scoring & offres · Fréquence · Confidentialité · Connecteurs · Abonnement</b>. Microcopy sous chaque réglage, « enregistré ✓ », zéro dark pattern. <b>Connecteurs</b> : LinkedIn, Google Agenda, suivi email (ancrés sur le vrai Brief). L'abonnement met en avant <b>« Mettre en pause »</b> ; la résiliation passe par un <b>win-back</b>.</p>
+      <div class="chips"><span class="c">Connecteurs</span><span class="c">Pause d'abonnement</span><span class="c">RGPD</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_13_iPhone.html">
+      <span class="arrow">↗</span>
+      <div class="num">13 · MOBILE</div>
+      <h3>iPhone — widget & push</h3>
+      <p>Deux iPhones : le <b>widget vivant « Mon Brief »</b> (anneau de netteté + cap du jour) sur l'écran d'accueil, et la <b>notif push « Ton cap du jour »</b> sur l'écran verrouillé. Présence calme façon Finch, trust-preserving.</p>
+      <div class="chips"><span class="c">Widget vivant</span><span class="c">Push cap du jour</span><span class="c">Finch-like</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_14_Recruteur.html">
+      <span class="arrow">↗</span>
+      <div class="num">14 · RECRUTEUR (B2B) — app 6 pages</div>
+      <h3>Côté recruteur</h3>
+      <p>Le chaînon B2B qui manquait, en <b>app dédiée 6 pages</b> (menu : Rechercher des talents · Mes offres · Performance · Shortlists · Messages · Crédits). <b>Recherche de talents</b> + filtres, <b>cartes candidats anonymisées</b> (jamais l'employeur actuel), <b>publication à fourchette obligatoire ≤15 %</b> (anti-ghost-job), <b>boost d'offre</b> ciblé matchants en veille, et un <b>dashboard de perf</b> où Brief brille : <b>« matchants non postulés »</b> + <b>feedback non-applicant agrégé</b> (pourquoi ils n'ont pas postulé) + suggestions ROI. Match = <b>aide à la décision (jamais de tri auto, RGPD/AI Act)</b>, <b>SLA « répond en 48 h »</b>, intégrations ATS. Pourquoi Brief : first-party, intention opt-in, salaire aligné, discrétion sacrée.</p>
+      <div class="chips"><span class="c">App 6 pages</span><span class="c">Matchants non postulés</span><span class="c">Boost d'offre</span><span class="c">Anti-ghost-job</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_15_Admin.html">
+      <span class="arrow">↗</span>
+      <div class="num">15 · ADMIN (ops)</div>
+      <h3>Portail admin & orchestration</h3>
+      <p>Console interne : vue d'ensemble (funnel quiz→email→free→payant, rétention M1/M3), <b>utilisateurs & segments</b> par filtres (palier, netteté, plan, source…), et surtout la <b>console de mécaniques de rétention</b> (crédits, paliers, badges, parrainage, cap du jour, push…) — <b>toggle on/off, ciblage par user ou segment, ramp, A/B, kill-switch, audit</b>. Ancrée sur l'existant prod (FunnelDaily, MetricsDaily, séquences J+10/J+20).</p>
+      <div class="chips"><span class="c">Feature-flags + campagnes</span><span class="c">Segments par filtres</span><span class="c">Kill-switch + audit</span></div>
+    </a>
+  </div>
+
+  <div class="sec-lab">Public · acquisition (avant inscription) — flux complet</div>
+  <div class="ixgrid">
+    <a class="ixcard" href="Brief_Mockup_07_LeadMagnet_Saisie.html">
+      <span class="arrow">↗</span>
+      <div class="num">07 · QUIZ SANS PII</div>
+      <h3>Lead magnet — le questionnaire</h3>
+      <p>Repensé sans peur : <b>aucun CV, aucun email, 100 % anonyme</b>. Un quiz guidé à cliquer (cartes/chips, multi-sélection), 7 questions catégorielles non-identifiantes, puis l'étape <b>« analyse visible »</b> animée.</p>
+      <div class="chips"><span class="c">Sans PII</span><span class="c">Quiz cliquable</span><span class="c">90 s</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_05_LeadMagnet.html">
+      <span class="arrow">↗</span>
+      <div class="num">05 · RÉSULTAT (CURIOSITY GAP)</div>
+      <h3>Lead magnet — le rapport teasé</h3>
+      <p>On révèle le hook (score + « 1 240 entreprises » + carte de partage) et on <b>verrouille/floute le payoff</b> (salaire réel, de combien tu es sous-payé, 3 forces, 47 entreprises). L'email <b>débloque + télécharge</b> → ouvre l'email reçu.</p>
+      <div class="chips"><span class="c">Floutage fort</span><span class="c">Email-gate</span><span class="c">Déverrouillage animé</span></div>
+    </a>
+
+    <a class="ixcard feat" href="Brief_Mockup_08_Email.html">
+      <span class="arrow">↗</span>
+      <div class="num">08 · L'EMAIL REÇU</div>
+      <h3>Email — rapport + « essaie Brief »</h3>
+      <p>L'email transactionnel/marketing reçu après l'email-gate : instantané du rapport (score, salaire, sous-payé ~14 %, rareté), puis le pitch <b>« fais grimper ta valeur avec Brief »</b> et trouve un employeur qui te voit à ta juste valeur → CTA <b>« Essayer Brief gratuitement »</b>. S'ouvre depuis le bouton « débloquer » de l'écran 05.</p>
+      <div class="chips"><span class="c">Style email client</span><span class="c">Activation gratuite</span><span class="c">Téléchargement PDF</span></div>
+    </a>
+
+    <a class="ixcard" href="Brief_Mockup_09_Rapport_PDF.html">
+      <span class="arrow">↗</span>
+      <div class="num">09 · LE RAPPORT (PDF)</div>
+      <h3>Rapport complet téléchargeable</h3>
+      <p>Le document premium reçu après l'email — mise en page A4 imprimable, 6 sections : valeur, <b>salaire réel + de combien tu es sous-payé</b>, rareté, les 47 entreprises, 3 forces, plan d'action. Bouton <b>« Enregistrer en PDF »</b> (impression). S'ouvre depuis l'email (08).</p>
+      <div class="chips"><span class="c">Mise en page A4</span><span class="c">Imprimable</span><span class="c">6 sections</span></div>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>Cohérence :</b> tous les écrans partagent <span class="mono">Brief_Mockup_shared.css</span> + <span class="mono">Brief_Mockup_shared.js</span>. <b>Menu unifié</b> (sections réelles de l'app) : Découvrir · Mon Brief · Mes candidatures · Mon réseau · Crédits, + <b>Mon profil</b> via la carte utilisateur en bas (pattern intuitif). « Le Reflet » a été <b>dissous</b> : sa valeur de marché vit dans Mon Brief, « qui recrute » dans Découvrir, prépa/négo en actions contextuelles. <br><br>
+    <b>Ce qu'ils incarnent de la backlog :</b> <span class="k">Epic Polish</span> (look premium, cartes dé-densifiées, transitions calmes) · <span class="t">Epic Rétention</span> (Mon Brief, cap du jour, badges, tier, crédits gagnés, parrainage). Maquettes statiques autonomes — elles ne touchent pas le code de production.<br><br>
+    <b>Concepts explorés</b> (compagnon) gardés pour mémoire : <span class="mono">Brief_Reflet_Alt_1_Cockpit</span> · <span class="mono">_2_Boussole</span> · <span class="mono">_3_BriefVivant</span> — le choix retenu (« Mon Brief » + cap du jour) en est la synthèse.
+  </div>
+
+  <div class="ixfoot">Brief · mockups v3 · persona Camille Laurent · design system marque · 2026</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Ton rapport de valeur de marché</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<style>
+  /* ── styles SPÉCIFIQUES à l'écran (tokens partagés réutilisés) ── */
+  .pub-main{padding:40px 0 90px}
+  .back-link{display:inline-flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-size:12px;
+    color:var(--ink3);margin-bottom:18px;transition:color .18s}
+  .back-link:hover{color:var(--magenta)}
+
+  .lm-head{margin-bottom:26px}
+  .lm-head .h-display{font-size:clamp(27px,4vw,42px)}
+  .lm-head .lead{margin-top:12px}
+
+  /* ── Hero révélé : le score (en clair, premium) ── */
+  .hero-card{position:relative;overflow:hidden;padding:34px 34px 30px;
+    background:var(--surface)}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;position:relative;z-index:1}
+  .hero-persona b{font-family:'Inter',sans-serif;font-weight:600;font-size:15px;display:block}
+  .hero-persona span{font-size:13px;color:var(--ink3)}
+  .live{display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:11px;color:var(--good);
+    background:var(--good-bg);padding:5px 11px;border-radius:var(--r-pill);flex-shrink:0}
+  .live .d{width:6px;height:6px;border-radius:50%;background:var(--good)}
+
+  .hero-main{display:flex;align-items:center;gap:34px;position:relative;z-index:1;flex-wrap:wrap}
+  .ring-num{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:40px;line-height:.9;letter-spacing:-.02em;color:var(--ink1)}
+  .ring-num .slash{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink3);letter-spacing:.06em;margin-top:4px;display:block}
+  .hero-side{flex:1;min-width:220px}
+  .hero-pill{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;color:var(--purple);
+    background:rgba(69,14,69,.07);padding:8px 14px;border-radius:var(--r-pill);margin-bottom:14px}
+  .hero-pill .star{color:var(--magenta)}
+  .companies{display:flex;align-items:baseline;gap:12px}
+  .companies .num{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:33px;letter-spacing:-.02em;color:var(--magenta);line-height:1}
+  .companies .txt{font-size:14px;color:var(--ink2);max-width:260px;line-height:1.4}
+  .hero-foot{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);position:relative;z-index:1;
+    font-size:13.5px;color:var(--ink2)}
+  .hero-foot b{color:var(--ink1);font-weight:600}
+
+  /* ── Le payoff verrouillé : grille de cartes floutées ── */
+  .locked-head{margin:46px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .locked-head h2{font-size:25px;letter-spacing:-.02em}
+  .locked-head .lh-sub{font-size:13.5px;color:var(--ink2);max-width:46ch;margin-top:4px}
+  .locked-count{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.06em;color:var(--magenta);
+    background:rgba(191,38,125,.08);padding:6px 12px;border-radius:var(--r-pill);white-space:nowrap}
+
+  .locked-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .lk{position:relative;overflow:hidden;padding:0;border-radius:var(--r-card);border:1px solid var(--line);
+    background:var(--surface);transition:transform .25s var(--spring),box-shadow .25s,border-color .25s}
+  .lk.wide{grid-column:1/-1}
+  .lk:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:rgba(191,38,125,.30)}
+
+  /* aperçu réellement flouté du contenu caché */
+  .lk-preview{padding:22px 22px 0;filter:blur(8px);transition:filter .55s var(--ease);
+    -webkit-user-select:none;user-select:none;pointer-events:none}
+  .lk-preview .pv-big{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:27px;letter-spacing:-.02em;color:var(--ink1)}
+  .lk-preview .pv-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .lk-preview .pv-bar{height:9px;border-radius:var(--r-pill);background:linear-gradient(90deg,rgba(191,38,125,.55),rgba(137,230,235,.55))}
+  .lk-preview .pv-chip{display:inline-block;font-family:'Inter',sans-serif;font-size:12px;padding:5px 11px;border-radius:var(--r-pill);
+    background:var(--cream);color:var(--brown);margin:0 6px 6px 0}
+  .lk-preview .pv-line{height:11px;border-radius:6px;background:var(--line-2);margin-top:9px}
+  .lk-preview .pv-logo{width:54px;height:24px;border-radius:7px;background:linear-gradient(135deg,rgba(137,230,235,.4),rgba(191,38,125,.18))}
+
+  /* overlay verrou + libellé alléchant */
+  .lk-veil{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:0;
+    padding:20px 22px 22px;z-index:2;
+    background:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.72) 46%,#fff 88%)}
+  .lk-lock{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:11px;display:flex;
+    align-items:center;justify-content:center;font-size:15px;background:rgba(28,26,21,.06);
+    border:1px solid var(--line);backdrop-filter:blur(2px)}
+  .lk-label{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18px;line-height:1.18;letter-spacing:-.01em;color:var(--ink1)}
+  .lk-label .em{color:var(--magenta)}
+  .lk-tease{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.4}
+  .lk-tease b{color:var(--warn);font-weight:600}
+  .lk-cta{margin-top:13px;display:inline-flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-size:11px;
+    letter-spacing:.04em;color:var(--magenta)}
+  .lk-cta i{font-size:13px}
+
+  /* état déverrouillé (démo) */
+  .unlocked .lk-preview{filter:none}
+  .unlocked .lk-veil{opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+  .unlocked .lk{border-color:rgba(44,110,102,.4);box-shadow:0 0 0 3px rgba(44,110,102,.10)}
+
+  /* ── Le gate (un seul CTA central) ── */
+  .gate{margin-top:30px;position:relative;overflow:hidden;text-align:center;
+    background:var(--purple);color:#fff;padding:40px 32px}
+  .gate-inner{position:relative;z-index:1;max-width:520px;margin:0 auto}
+  .gate-eyebrow{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--cyan);margin-bottom:14px;display:inline-block}
+  .gate h2{font-size:25px;line-height:1.14;letter-spacing:-.02em;margin-bottom:10px}
+  .gate h2 em{font-style:normal;color:var(--cyan)}
+  .gate p{font-size:14.5px;color:rgba(243,233,241,.82);max-width:42ch;margin:0 auto 24px;line-height:1.5}
+  .gate-form{display:flex;gap:10px;max-width:440px;margin:0 auto;flex-wrap:wrap}
+  .gate-input{flex:1;min-width:200px;padding:15px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.10);font-family:'Inter',sans-serif;font-size:15px;color:#fff;transition:border-color .18s,box-shadow .18s}
+  .gate-input::placeholder{color:rgba(243,233,241,.55)}
+  .gate-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(137,230,235,.18);background:rgba(255,255,255,.14)}
+  .gate-form .btn-primary{flex-shrink:0}
+  .gate-fine{margin-top:18px;font-family:'Inter',sans-serif;font-size:11.5px;letter-spacing:.03em;
+    color:rgba(243,233,241,.65);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .gate-fine .sep{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.3)}
+
+  /* Provenance */
+  .provenance{margin-top:22px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:-.01em;color:var(--ink3)}
+  .provenance .dot{width:3px;height:3px;border-radius:50%;background:var(--line)}
+
+  /* ── Share (boucle virale, reste révélé) ── */
+  .share-sec{margin-top:70px;text-align:center}
+  .share-sec h2{font-size:27px;letter-spacing:-.02em;margin-bottom:6px}
+  .share-sec .lead{margin:0 auto 30px;text-align:center}
+  .share-card{max-width:440px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+    background:linear-gradient(150deg,var(--purple) 0%,#5a1556 55%,var(--magenta) 130%);color:#fff;text-align:left;position:relative}
+  .share-inner{padding:30px;position:relative;z-index:1}
+  .share-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;opacity:.85;margin-bottom:22px}
+  .share-brand .m{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.16);display:flex;
+    align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:13px}
+  .share-big{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:25px;line-height:1.12;letter-spacing:-.01em;margin-bottom:18px}
+  .share-big em{font-style:normal;color:var(--cyan)}
+  .share-stats{display:flex;gap:30px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
+  .share-stat .v{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:23px;line-height:1}
+  .share-stat .l{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-top:4px}
+  .share-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .share-btn{display:inline-flex;align-items:center;gap:9px;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;color:var(--ink1);
+    background:var(--surface);border:1px solid var(--line);padding:11px 18px;border-radius:var(--r-pill);
+    cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s var(--spring)}
+  .share-btn:hover{border-color:var(--ink3);box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+  .share-btn .ic{width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+  .share-btn.linkedin .ic{color:#0A66C2}
+  .share-btn.whatsapp .ic{color:#25D366}
+  .share-btn.private{color:var(--ink2)}
+  .share-btn.private .ic{color:var(--ink3)}
+
+  /* Privacy banner */
+  .privacy{max-width:680px;margin:60px auto 0;padding:24px;border-radius:var(--r-card);
+    background:linear-gradient(180deg,var(--cream),#fff);border:1px solid var(--line);display:flex;align-items:center;gap:16px}
+  .privacy .shield{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    background:var(--good-bg);color:var(--good)}
+  .privacy .t{font-weight:600;font-size:15px;margin-bottom:2px}
+  .privacy .s{font-size:13px;color:var(--ink2);line-height:1.45}
+
+  @media(max-width:880px){
+    .locked-grid{grid-template-columns:1fr}
+    .hero-main{gap:24px}
+  }
+</style>
+</head>
+<body>
+
+<header class="pub-head">
+  <a class="brand" href="#">Brief<span>.</span></a>
+  <a class="btn btn-primary" data-haptic href="#">Créer mon compte gratuit</a>
+</header>
+
+<main class="pub-main">
+  <div class="pub-wrap">
+
+    <a class="back-link" href="Brief_Mockup_07_LeadMagnet_Saisie.html">
+      <i class="ph ph-arrow-left" style="font-size:14px"></i>
+      Modifier mes réponses
+    </a>
+
+    <!-- Hero head -->
+    <div class="lm-head reveal">
+      <span class="eyebrow">Aperçu de ton rapport · résultat instantané</span>
+      <h1 class="h-display">Ton score est tombé.</h1>
+      <p class="lead">Voici l'essentiel. Le reste — ta vraie fourchette de salaire, les boîtes qui te veulent — t'attend dans le rapport complet.</p>
+    </div>
+
+    <!-- ========== RÉVÉLÉ : le score (le hook, en clair) ========== -->
+    <section class="card hero-card reveal">
+      <div class="hero-top">
+        <div class="hero-persona">
+          <b>Product Manager — 6 ans d'expérience</b>
+          <span>Île-de-France · profil 100 % anonyme</span>
+        </div>
+        <span class="live"><span class="d breathe"></span>Calcul en direct</span>
+      </div>
+
+      <div class="hero-main">
+        <div class="ring" style="--p:82;--rc:var(--magenta);--rs:128px">
+          <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+          <div class="ring-c">
+            <span class="ring-num"><span data-countup="82">0</span><span class="slash">/ 100</span></span>
+          </div>
+        </div>
+        <div class="hero-side">
+          <span class="hero-pill"><span class="star">★</span>Top <span data-countup="12">0</span> % de ton métier</span>
+          <div class="companies">
+            <span class="num"><span data-countup="1240">0</span></span>
+            <span class="txt">entreprises recrutent ton profil <b>ce mois-ci</b>.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        Score de valeur de marché établi sur des données fraîches. <b>Et ce n'est que la surface.</b>
+      </div>
+    </section>
+
+    <!-- ========== VERROUILLÉ : le payoff (créer le désir) ========== -->
+    <div class="locked-head reveal">
+      <div>
+        <h2>Ce que ton rapport complet révèle</h2>
+        <p class="lh-sub">5 sections personnalisées, calculées rien que pour ton profil. On a flouté le détail — pas le suspense.</p>
+      </div>
+      <span class="locked-count">🔒 5 sections verrouillées</span>
+    </div>
+
+    <div class="locked-grid reveal" id="lockedGrid">
+
+      <!-- Fourchette de salaire réelle -->
+      <article class="lk">
+        <div class="lk-preview" aria-hidden="true">
+          <div class="pv-big">63 — 78&nbsp;k€</div>
+          <div class="pv-row"><span class="pv-bar" style="width:64%"></span></div>
+          <div class="pv-line" style="width:80%"></div>
+          <div class="pv-line" style="width:55%"></div>
+        </div>
+        <div class="lk-veil">
+          <span class="lk-lock">🔒</span>
+          <div class="lk-label">Ta fourchette de salaire <span class="em">réelle</span></div>
+          <div class="lk-tease">Tu es <b>probablement sous-payée</b> pour ce que tu apportes.</div>
+          <span class="lk-cta">Débloquer le chiffre exact
+            <i class="ph ph-arrow-right"></i>
+          </span>
+        </div>
+      </article>
+
+      <!-- De combien tu es sous-payé -->
+      <article class="lk">
+        <div class="lk-preview" aria-hidden="true">
+          <div class="pv-big">+ 14&nbsp;%</div>
+          <div class="pv-row"><span class="pv-bar" style="width:48%"></span></div>
+          <div class="pv-line" style="width:70%"></div>
+          <div class="pv-line" style="width:60%"></div>
+        </div>
+        <div class="lk-veil">
+          <span class="lk-lock">🔒</span>
+          <div class="lk-label">De combien tu es <span class="em">sous-payée</span></div>
+          <div class="lk-tease">L'écart précis entre ce que tu gagnes et ta valeur marché.</div>
+          <span class="lk-cta">Voir l'écart exact
+            <i class="ph ph-arrow-right"></i>
+          </span>
+        </div>
+      </article>
+
+      <!-- Les 3 forces sous-estimées -->
+      <article class="lk">
+        <div class="lk-preview" aria-hidden="true">
+          <span class="pv-chip">Product discovery</span><span class="pv-chip">Data</span>
+          <span class="pv-chip">Roadmap</span><span class="pv-chip">Leadership</span>
+          <div class="pv-line" style="width:85%"></div>
+          <div class="pv-line" style="width:62%"></div>
+        </div>
+        <div class="lk-veil">
+          <span class="lk-lock">🔒</span>
+          <div class="lk-label">Les <span class="em">3 forces</span> que tu sous-estimes</div>
+          <div class="lk-tease">Tes vrais leviers de négociation, classés par impact.</div>
+          <span class="lk-cta">Révéler mes 3 forces
+            <i class="ph ph-arrow-right"></i>
+          </span>
+        </div>
+      </article>
+
+      <!-- Plan d'action sur-mesure -->
+      <article class="lk">
+        <div class="lk-preview" aria-hidden="true">
+          <div class="pv-line" style="width:90%"></div>
+          <div class="pv-line" style="width:72%"></div>
+          <div class="pv-line" style="width:82%"></div>
+          <div class="pv-line" style="width:50%"></div>
+          <div class="pv-line" style="width:66%"></div>
+        </div>
+        <div class="lk-veil">
+          <span class="lk-lock">🔒</span>
+          <div class="lk-label">Ton <span class="em">plan d'action</span> sur-mesure</div>
+          <div class="lk-tease">Les prochaines étapes pour faire grimper ta valeur.</div>
+          <span class="lk-cta">Débloquer mon plan
+            <i class="ph ph-arrow-right"></i>
+          </span>
+        </div>
+      </article>
+
+      <!-- Les 47 entreprises (wide) -->
+      <article class="lk wide">
+        <div class="lk-preview" aria-hidden="true">
+          <div class="pv-row" style="gap:10px;flex-wrap:wrap">
+            <span class="pv-logo"></span><span class="pv-logo"></span><span class="pv-logo"></span>
+            <span class="pv-logo"></span><span class="pv-logo"></span><span class="pv-logo"></span>
+            <span class="pv-logo"></span><span class="pv-logo"></span>
+          </div>
+          <div class="pv-line" style="width:78%"></div>
+          <div class="pv-line" style="width:46%"></div>
+        </div>
+        <div class="lk-veil">
+          <span class="lk-lock">🔒</span>
+          <div class="lk-label">Les <span class="em">47 entreprises</span> qui recrutent <span class="em">exactement</span> ton profil</div>
+          <div class="lk-tease">La liste nominative, mise à jour — pas une recherche générique.</div>
+          <span class="lk-cta">Voir les 47 noms
+            <i class="ph ph-arrow-right"></i>
+          </span>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ========== LE GATE (un seul CTA central) ========== -->
+    <section class="gate reveal" id="gate">
+      <div class="gate-inner">
+        <span class="gate-eyebrow">Déverrouille tout d'un coup</span>
+        <h2>Reçois ton <em>rapport complet</em>.</h2>
+        <p>Le PDF personnalisé — fourchette réelle, écart de salaire, tes 3 forces, le plan d'action et les 47 entreprises. Ton prénom + ton email, on te l'envoie.</p>
+        <form class="gate-form" id="gateForm">
+          <input class="gate-input" id="firstname" type="text" placeholder="Ton prénom" autocomplete="given-name" required>
+          <input class="gate-input" id="email" type="email" placeholder="ton@email.com" autocomplete="email" required>
+          <button class="btn btn-primary btn-lg" data-haptic type="submit">
+            Télécharger mon rapport
+            <i class="ph ph-download" style="font-size:18px"></i>
+          </button>
+        </form>
+        <div class="gate-fine">
+          <span>📄 Ton rapport en PDF</span><span class="sep"></span>
+          <span>Pas de spam</span><span class="sep"></span>
+          <span>Désinscription en 1 clic</span><span class="sep"></span>
+          <span>Ta recherche reste privée</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Provenance discrète -->
+    <div class="provenance">
+      <span>Source : INSEE 2025</span><span class="dot"></span>
+      <span>France Travail</span><span class="dot"></span>
+      <span>Couverture 38 %</span>
+    </div>
+
+    <!-- ========== Share (boucle virale, reste partageable) ========== -->
+    <section class="share-sec reveal">
+      <h2>Fière de ton score ? Montre-le.</h2>
+      <p class="lead">Une carte élégante, prête à partager. Sans révéler que tu regardes ailleurs — juste ta valeur.</p>
+
+      <div class="share-card">
+        <div class="share-inner">
+          <div class="share-brand"><span class="m">B</span>Brief · Rapport de valeur</div>
+          <div class="share-big">Je suis dans le <em>top 12 %</em> des Product Managers en France.</div>
+          <div class="share-stats">
+            <div class="share-stat"><div class="v">82/100</div><div class="l">Score de valeur</div></div>
+            <div class="share-stat"><div class="v">&lt; 8 %</div><div class="l">Compétences rares</div></div>
+            <div class="share-stat"><div class="v">1 240</div><div class="l">Entreprises</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="share-actions">
+        <button class="share-btn linkedin" data-copy="https://brief.app/r/pm-top12">
+          <span class="ic"><i class="ph-fill ph-linkedin-logo" style="font-size:18px"></i></span>
+          Partager sur LinkedIn
+        </button>
+        <button class="share-btn whatsapp" data-copy="https://brief.app/r/pm-top12">
+          <span class="ic"><i class="ph-fill ph-whatsapp-logo" style="font-size:18px"></i></span>
+          WhatsApp
+        </button>
+        <button class="share-btn private" data-copy="https://brief.app/r/pm-top12">
+          <span class="ic"><i class="ph ph-lock" style="font-size:17px"></i></span>
+          Lien privé
+        </button>
+      </div>
+    </section>
+
+    <!-- Privacy banner -->
+    <div class="privacy reveal">
+      <span class="shield">
+        <i class="ph ph-shield-check" style="font-size:22px"></i>
+      </span>
+      <div>
+        <div class="t">Ta recherche reste 100 % privée.</div>
+        <div class="s">Par défaut, personne ne sait que tu explores. Tu choisis qui voit quoi — ton employeur actuel, jamais. La discrétion, c'est notre réglage par défaut.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  (function(){
+    var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Le gate : email → déverrouille (retire le blur) ET « télécharge » le rapport (démo) */
+    var form = document.getElementById('gateForm');
+    var grid = document.getElementById('lockedGrid');
+    var gate = document.getElementById('gate');
+    if(form){
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        if(window.briefToast) briefToast('Ton rapport arrive ✨');
+        if(window.briefHaptic) briefHaptic(24);
+
+        /* déverrouillage visuel des cartes — séquencé, neutralisé en reduced-motion */
+        var cards = grid ? grid.querySelectorAll('.lk') : [];
+        cards.forEach(function(c, i){
+          var apply = function(){ c.classList.add('unlocked'); };
+          if(RM){ apply(); } else { setTimeout(apply, 120 * i); }
+        });
+
+        /* badge « verrouillé » → « débloqué » */
+        var count = document.querySelector('.locked-count');
+        if(count){ count.textContent = '✓ Rapport débloqué'; count.style.color = 'var(--good)';
+          count.style.background = 'var(--good-bg)'; }
+
+        /* le gate devient confirmation */
+        if(gate){
+          var h = gate.querySelector('h2'); var p = gate.querySelector('.gate-form');
+          var eb = gate.querySelector('.gate-eyebrow');
+          if(eb) eb.textContent = 'C’est envoyé';
+          if(h) h.innerHTML = 'On vient de t’envoyer ton <em>rapport complet</em>.';
+          if(p){
+            p.outerHTML = '<a class="btn btn-primary btn-lg" data-haptic href="Brief_Mockup_08_Email.html">'
+              + '<i class="ph ph-envelope-simple" style="font-size:18px;margin-right:2px"></i>'
+              + 'Voir l’email reçu</a>'
+              + '<div class="gate-fine" style="margin-top:14px"><span>Ton rapport PDF est dans l’email · pense à vérifier tes spams</span></div>';
+          }
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

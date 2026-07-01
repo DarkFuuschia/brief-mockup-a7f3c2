@@ -1,0 +1,143 @@
+================================================================
+BRIEF · KIT MOCKUP PARTAGÉ — source unique pour tous les écrans
+Lis ce fichier et réutilise VERBATIM le <head>, le shell app (ou le header public).
+But : cohérence pixel-perfect du menu, du header et des modules communs.
+================================================================
+
+----------------------------------------------------------------
+[1] <head> À COLLER (identique sur tous les écrans)
+----------------------------------------------------------------
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · …TITRE ÉCRAN…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran : un <style> additionnel ici, en réutilisant les tokens (var(--magenta) etc.). NE PAS redéfinir les composants déjà dans shared.css. -->
+
+----------------------------------------------------------------
+[2] SHELL APP À COLLER (écrans connectés : 01,03,04,06,10,11)
+    - mettre data-page sur <body> : "01" Découvrir · "04" Mon Brief · "10" Mes candidatures · "11" Mon réseau · "06" Crédits · "03" Mon profil (= la carte utilisateur en bas, pas une entrée du menu principal)
+      (le JS met automatiquement la bonne entrée de menu en .active)
+    - IA À JOUR : « Le Reflet » est SUPPRIMÉ comme onglet. Son contenu est redistribué :
+        valeur/score/salaire/rareté/3 forces → Mon Brief (04) ; « qui recrute » → Découvrir (01) ;
+        prépa entretien / négo → actions contextuelles (sur une candidature / depuis Mon Brief).
+      « Mon profil » (03) est accessible via la carte utilisateur en bas du menu, et contient
+        « Ma base de connaissance » en SOUS-SECTION (corpus profond + RGPD).
+    - changer uniquement le texte de .crumb et le contenu de <main class="content">
+----------------------------------------------------------------
+<body data-page="NN">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-5H4z"/></svg>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5"/></svg>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="15" y="4" width="6" height="10" rx="1"/></svg>Mes candidatures</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="8" r="2.3"/><circle cx="17" cy="8" r="2.3"/><circle cx="12" cy="16" r="2.3"/><path d="M8.9 9.5l2.2 5M15.1 9.5L12.9 14.5"/></svg>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">…NOM DE L'ÉCRAN…</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_04_MonBrief.html" title="Ton niveau de netteté"><span class="d">◆</span> Net</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9H21l-5.6 4 2.2 7-5.6-4.3L6.4 20l2.2-7-5.6-4h6.6z"/></svg><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+      <!-- ====== CONTENU DE L'ÉCRAN ICI ====== -->
+    </main>
+  </div>
+</div>
+</body>
+
+----------------------------------------------------------------
+[3] HEADER PUBLIC (écrans pré-login : 05 lead magnet résultat, 07 lead magnet saisie)
+    Pas de sidebar. Layout pleine largeur, classe .pub-wrap (max 760px) pour le contenu.
+----------------------------------------------------------------
+<body>
+<header class="pub-head">
+  <a class="brand" href="#">Brief<span>.</span></a>
+  <a class="btn btn-primary" data-haptic href="#">Créer mon compte gratuit</a>
+</header>
+<!-- contenu en .pub-wrap (ou pleine largeur pour les sections hero) -->
+</body>
+
+----------------------------------------------------------------
+[4] PERSONA & CHIFFRES (identiques partout)
+----------------------------------------------------------------
+Camille Laurent · Product Manager · 6 ans d'expérience · Paris / Île-de-France.
+Score de valeur de marché : 82/100 — « Top 12 % de ton métier ».
+Compétences rares : « Product discovery + data » < 8 % des profils.
+Salaire marché : 58–72 k€ (Camille probablement sous-payée).
+Demande : « 1 240 entreprises recrutent ton profil ce mois-ci ».
+Crédits : 47. Profil complété : 70 %. Niveau (tier) : « Net ».
+Activité : ~12 candidatures, 2 entretiens en cours.
+Boîtes plausibles à citer : Doctolib, Qonto, Alan, BlaBlaCar, PayFit, Spendesk, Pennylane.
+
+----------------------------------------------------------------
+[5] DESIGN & CONVENTIONS (shared.css fournit déjà tout — NE PAS redéfinir)
+----------------------------------------------------------------
+Esthétique : calme / premium / Apple-Finch · « signal > bruit » · beaucoup de blanc.
+Polices : Inter (UI) · Fraunces (titres + gros chiffres) · JetBrains Mono (labels/données).
+Composants prêts dans shared.css : .card(.hov) · .grid/.g2/.g3/.g4 · .chip(.cyan/.good/.warn/.mag) ·
+  .btn/.btn-primary/.btn-ghost/.btn-soft/.btn-lg · .ring (anneau SVG, voir ci-dessous) ·
+  .badge(.unlocked/.locked) · .skel (skeleton shimmer) · .tier-row/.tier-step(.done/.cur) ·
+  .modal-bg/.modal · .toast · .eyebrow · .h-display/.page-title/.lead · .reveal · .pulse · .breathe.
+Anneau de progression : <div class="ring" style="--p:70;--rc:var(--magenta);--rs:120px"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg><div class="ring-c">…centre…</div></div>  (--dash défaut=339 pour r=54).
+
+CONVENTIONS D'ANIMATION & HAPTIQUES (shared.js gère, via data-attributs) :
+- <span data-countup="1240"></span>  → compteur animé one-shot (format fr-FR), coupé en reduced-motion.
+- class="reveal"                      → apparition douce au scroll.
+- data-haptic (sur tout clic)         → vibration légère mobile (navigator.vibrate) ; .btn-primary l'a déjà.
+- data-open="#idModal"                → ouvre le .modal-bg#idModal ; [data-close] ou clic backdrop ferme.
+- data-tab="x" data-tabgroup="g" / data-panel="x" data-panelgroup="g" → onglets.
+- data-copy="texte"                   → copie + toast « Lien copié ».
+- data-earn="20"                      → DÉMO : incrémente la pill crédits (.amt) avec pop + toast « +20 crédits ✨ ».
+- data-celebrate                      → pop de célébration (jalon débloqué).
+- briefToast('msg') / briefHaptic(ms) → helpers JS dispo si besoin.
+TOUTE animation custom doit rester ≤250ms et être neutralisée par le bloc @media (prefers-reduced-motion) déjà présent dans shared.css (ne pas en rajouter un, il existe).
+
+----------------------------------------------------------------
+[6] LOYALTY TIER (à rendre sur l'écran 04)
+----------------------------------------------------------------
+Échelle « le Brief qui se précise » : Flou → Esquisse → Net → Limpide.
+Basée sur l'ENGAGEMENT/progression (pas la dépense), JAMAIS de décote punitive ni de streak quotidien.
+Chaque palier débloque : crédits bonus mensuels + perks (ex. Esquisse +5/mo · Net +12/mo & partage boosté · Limpide +25/mo & accès anticipé).
+Camille est « Net » (3e palier). À rendre en .tier-row/.tier-step.
+
+----------------------------------------------------------------
+[7] COMPAGNON VERROUILLÉ : « MON BRIEF » (écran 04, pièce maîtresse)
+----------------------------------------------------------------
+Le compagnon n'est PAS un orbe abstrait. C'est « Mon Brief » : un ARTEFACT d'une page que Camille construit,
+qui passe du FLOU au NET à mesure qu'elle progresse. Payoff narratif : « recevoir son Brief » quand il est limpide.
+- Zones « nettes » = remplies, imprimées, signées (Top 12 %, 58–72 k€, 3 forces…).
+- Zones « à préciser » = floues / en pointillés, avec micro-CTA (« +X % de netteté »).
+- INTÉGRER des éléments de design du cockpit : mini valeur+courbe (sparkline ▲), salaire, mini-pipeline d'entretiens.
+- Indicateur global « Netteté 70 % » + lien « Partager mon Brief » (boucle fierté/acquisition).
+- Origine de marque (fil narratif, optionnel en microcopy) : aide à CLARIFIER sa direction de carrière.
+
+----------------------------------------------------------------
+[8] DISCIPLINE DE RETENUE (Emil Kowalski · Apple · Impeccable · anti-slop) — appliquer à CHAQUE écran
+----------------------------------------------------------------
+Principe : la couleur et la profondeur se MÉRITENT. Hiérarchie par la TYPO et l'ESPACE, pas la décoration.
+- Ne PAS empiler : éviter de cumuler tuile-dégradé + fond dégradé + halo + grosse ombre + bouton plein sur un même élément. Un seul accent fort par bloc.
+- Pictos : préférer un picto monochrome teinté (1 couleur, petit) à une tuile dégradée pleine. La couleur = un point d'accent, pas un bloc.
+- Profondeur = HIÉRARCHIE : calme/plat partout, MAIS le bloc FOCAL de chaque écran (le plus important) mérite UN accent de profondeur unique — halo radial doux OU liseré dégradé (pour un artefact) — afin d'ancrer le regard. Recette halo cohérente : `radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.14), transparent 55%), var(--surface)` + `box-shadow:var(--shadow-sm)`. Règles : jamais empiler 2 effets sur le même bloc ; jamais de halo sur les blocs secondaires.
+- Listes/rangées : rangée entière cliquable + chevron qui se révèle au survol (pattern macOS), plutôt qu'un bouton plein par ligne.
+- Densité : viser « spacious luxury » (beaucoup de blanc), pas dashboard dense.
+- Motion : < 300ms, ease-out/ease (var(--ease-out)/--ease), ressort SUBTIL (var(--spring)) ; n'animer que transform/opacity ; ne pas tout animer ; toujours coupé par prefers-reduced-motion (déjà global dans shared.css).
+- Éviter les marqueurs « AI slop » : en-têtes systématiquement centrés, grilles 3 colonnes uniformes partout, emoji en titre, boutons dégradés à profusion.
+- Ordre Impeccable : structure → espace/hiérarchie → typo → couleur → états → motion → responsive.
+================================================================

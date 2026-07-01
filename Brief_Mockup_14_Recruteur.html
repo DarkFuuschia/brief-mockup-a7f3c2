@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Recruteur — Trouver des talents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- Phosphor icons (cohérent avec l'écran 01) -->
+<script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 14 (Recruteur) — réutilise les tokens, ne redéfinit pas les composants partagés -->
+<style>
+  /* ============================================================
+     VARIANTE TYPO — homogène avec les écrans connectés
+     Display : Bricolage Grotesque · Corps : Inter · Labels : Inter 600 uppercase .09em
+     Côté recruteur : même calme premium, mais l'accent passe du candidat
+     (magenta « moi ») au signal de confiance/sourcing (cyan profond).
+     ============================================================ */
+  body{font-family:'Inter',sans-serif}
+  h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif !important;letter-spacing:-.01em;font-weight:600}
+  .page-title{font-family:'Bricolage Grotesque',sans-serif !important;font-weight:700;letter-spacing:-.015em;font-size:clamp(26px,3.2vw,34px);line-height:1.1}
+  .page-title em{font-style:italic;font-weight:600}
+  .eyebrow,.crumb,.cap-lbl,.rec-stat .l,.tl-meta,.cand-sig,.why-lbl,.pr-lbl,.metric .l,.sec-head .count{
+    font-family:'Inter',sans-serif !important;font-weight:600;text-transform:uppercase;letter-spacing:.09em;}
+  .chip{font-family:'Inter',sans-serif !important;text-transform:none !important;letter-spacing:.01em !important;font-weight:500;font-size:11px}
+
+  /* ---- En-tête ---- */
+  .rec-head{margin-bottom:34px}
+  .rec-head .summary{display:flex;align-items:center;gap:10px;margin-top:13px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+  .rec-head .summary .dot{width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.5}
+  .rec-head .summary b{color:var(--cyan-deep);font-weight:600}
+
+  /* ---- [1] Value strip : pourquoi Brief (chips factuelles, picto monochrome teinté) ---- */
+  .vstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:54px}
+  @media(max-width:980px){.vstrip{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.vstrip{grid-template-columns:1fr}}
+  .vcard{padding:20px 20px 18px;display:flex;flex-direction:column;gap:9px}
+  .vcard .v-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(63,168,174,.12);color:var(--cyan-deep);font-size:18px}
+  .vcard .v-t{font-family:'Bricolage Grotesque';font-weight:600;font-size:14.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.25}
+  .vcard .v-d{font-size:12.5px;color:var(--ink2);line-height:1.5}
+  .vcard .v-d b{color:var(--ink1);font-weight:600}
+
+  /* ---- Section générique ---- */
+  .sec{margin-bottom:58px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .sec-head h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:21px;letter-spacing:-.012em;color:var(--ink1)}
+  .sec-head .count{font-size:12px;color:var(--ink3)}
+  .sec-sub{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-bottom:22px;max-width:62ch}
+
+  /* ---- [2] Recherche de talents — barre = bloc FOCAL (halo unique) ---- */
+  .talent-search{padding:24px 26px 22px;margin-bottom:22px;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface)}
+  .ts-bar{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:11px 16px;transition:border-color .18s,box-shadow .18s}
+  .ts-bar:focus-within{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.13)}
+  .ts-bar i{font-size:19px;color:var(--ink3);flex:none}
+  .ts-bar input{flex:1;border:none;outline:none;background:none;font-family:'Inter';font-size:14.5px;color:var(--ink1)}
+  .ts-bar input::placeholder{color:var(--ink3)}
+  .ts-bar .ts-go{flex:none}
+  .ts-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .ts-lbl{font-family:'Inter';font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-right:2px}
+  .ts-sel{font-family:'Inter';font-size:12.5px;font-weight:500;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 30px 7px 14px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 11px center;transition:border-color .18s,color .18s}
+  .ts-sel:hover{border-color:var(--cyan-deep);color:var(--cyan-deep)}
+  .ts-sel:focus-visible{outline:none;border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.13)}
+  .ts-toggle{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:12px;font-weight:500;padding:7px 13px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;user-select:none;transition:border-color .18s,color .18s,background .18s}
+  .ts-toggle:hover{border-color:var(--cyan-deep);color:var(--cyan-deep)}
+  .ts-toggle.on{background:var(--cyan-deep);border-color:transparent;color:#fff}
+  /* bandeau discrétion : promesse anti-intrusion, sobre */
+  .disc-note{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2);margin:18px 0 26px;background:var(--surface-2);border:1px solid var(--line-2);padding:11px 15px;border-radius:14px;line-height:1.45}
+  .disc-note i{font-size:17px;color:var(--cyan-deep);flex:none}
+  .disc-note b{color:var(--ink1);font-weight:600}
+
+  /* ---- [3] Cartes candidats (anonymisées, révélation au contact) ---- */
+  .cands{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media(max-width:820px){.cands{grid-template-columns:1fr}}
+  .cand{display:flex;gap:18px;padding:22px}
+  .cand .c-ring{flex:none}
+  .cand .c-ring .ring-c b{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;color:var(--ink1);line-height:1}
+  .cand .c-ring .ring-c span{font-family:'Inter';font-size:8.5px;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;margin-top:2px}
+  .cand .c-body{min-width:0;display:flex;flex-direction:column;flex:1}
+  .cand .c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .cand .c-role{font-family:'Bricolage Grotesque';font-weight:600;font-size:15.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.25}
+  .cand .c-meta{font-size:13px;color:var(--ink2);margin-top:2px}
+  .cand .c-anon{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--surface-2);border:1px solid var(--line-2);padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .cand .c-anon i{font-size:12px}
+  /* 3 forces clés (puces teintées, pas de tuile) */
+  .c-forces{display:flex;flex-direction:column;gap:6px;margin-top:13px}
+  .c-forces .f{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink2);line-height:1.4}
+  .c-forces .f i{font-size:14px;color:var(--cyan-deep);flex:none;margin-top:1px}
+  .c-forces .f b{color:var(--ink1);font-weight:600}
+  .cand .c-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:16px;flex-wrap:wrap;row-gap:8px}
+  /* signal de disponibilité : point + texte, langage honnête */
+  .cand-sig{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--good);font-weight:600}
+  .cand-sig .pdot{width:7px;height:7px;border-radius:50%;background:var(--good);position:relative}
+  .cand-sig .pdot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--good);opacity:.4;animation:sigPulse 2.4s var(--ease) infinite}
+  @keyframes sigPulse{0%{transform:scale(.6);opacity:.5}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+  .cand-sig.tied{color:var(--warn)}
+  .cand-sig.tied .pdot{background:var(--warn)}.cand-sig.tied .pdot::after{border-color:var(--warn)}
+  .c-add{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;flex:none;transition:transform .16s var(--spring),border-color .18s,color .18s}
+  .c-add:hover{border-color:var(--cyan-deep);color:var(--cyan-deep);transform:translateY(-1px)}
+  .c-add i{font-size:17px}
+
+  /* ---- [4] Mes offres ---- */
+  .off-head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+  .offers-list{display:flex;flex-direction:column;gap:14px}
+  .offrow{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:20px 24px;cursor:pointer;transition:border-color .18s}
+  .offrow:hover{border-color:var(--cyan-deep)}
+  .offrow .o-l{min-width:0}
+  .offrow .o-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .offrow .o-title b{font-family:'Bricolage Grotesque';font-weight:600;font-size:16px;letter-spacing:-.01em;color:var(--ink1)}
+  .offrow .o-sub{font-size:12.5px;color:var(--ink2);margin-top:5px}
+  .offrow .o-sub b{color:var(--ink1);font-weight:600}
+  .o-metrics{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .metric{display:flex;flex-direction:column;gap:2px;text-align:right;min-width:64px}
+  .metric .v{font-family:'Bricolage Grotesque';font-weight:600;font-size:19px;color:var(--ink1);line-height:1}
+  .metric .v.hl{color:var(--cyan-deep)}
+  .metric .v.good{color:var(--good)}
+  .metric .l{font-size:9.5px;color:var(--ink3)}
+  @media(max-width:760px){.offrow{grid-template-columns:1fr}.o-metrics{gap:18px}.metric{text-align:left;min-width:0}}
+  .ghost-badge{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--good);background:var(--good-bg);padding:3px 9px;border-radius:var(--r-pill)}
+  .ghost-badge i{font-size:12px}
+
+  /* ---- [5] Pricing recruteur sobre ---- */
+  .pricing{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+  @media(max-width:760px){.pricing{grid-template-columns:1fr}}
+  .pr-card{padding:26px 28px;display:flex;flex-direction:column}
+  .pr-card.focal{background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface);box-shadow:var(--shadow-sm)}
+  .pr-lbl{font-family:'Inter';font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);margin-bottom:11px}
+  .pr-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:19px;letter-spacing:-.01em;color:var(--ink1)}
+  .pr-price{display:flex;align-items:baseline;gap:7px;margin-top:14px}
+  .pr-price .amt{font-family:'Bricolage Grotesque';font-weight:700;font-size:34px;letter-spacing:-.02em;color:var(--ink1);line-height:1}
+  .pr-price .per{font-size:13px;color:var(--ink3)}
+  .pr-list{list-style:none;display:flex;flex-direction:column;gap:9px;margin:18px 0 22px}
+  .pr-list li{position:relative;padding-left:24px;font-size:13.5px;color:var(--ink2);line-height:1.45}
+  .pr-list li i{position:absolute;left:0;top:1px;font-size:15px;color:var(--cyan-deep)}
+  .pr-list li b{color:var(--ink1);font-weight:600}
+  .pr-card .btn{margin-top:auto}
+  .pr-fair{display:flex;align-items:center;gap:9px;margin-top:18px;font-size:12px;color:var(--ink2);line-height:1.45}
+  .pr-fair i{font-size:16px;color:var(--good);flex:none}
+
+  /* publier une offre : CTA principal recruteur (accent magenta = action de création, parcimonie) */
+  .publish-cta{display:inline-flex;align-items:center;gap:9px}
+  /* aperçu du flux de publication dans le drawer : champ salaire obligatoire mis en avant */
+  .pub-flow{display:flex;flex-direction:column;gap:14px}
+  .pub-field{display:flex;flex-direction:column;gap:6px}
+  .pub-field label{font-family:'Inter';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:7px}
+  .pub-field label .req{color:var(--magenta);font-weight:700}
+  .pub-field input{font-family:'Inter';font-size:14px;color:var(--ink1);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+  .pub-field input:focus{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.12)}
+  .pub-field.sal input{border-color:var(--magenta)}
+  .pub-hint{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink2);line-height:1.45;background:var(--surface-2);border:1px solid var(--line-2);padding:10px 12px;border-radius:10px}
+  .pub-hint i{font-size:15px;color:var(--magenta);flex:none;margin-top:1px}
+
+  /* ============================================================
+     PART A — confiance / conformité
+     ============================================================ */
+  /* A1 — note de match = aide à la décision, jamais un filtre auto (sobre, neutre) */
+  .compliance-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:14px 0 26px;line-height:1.4}
+  .compliance-line .cl-badge{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--ink2);background:var(--surface-2);border:1px solid var(--line-2);padding:5px 11px;border-radius:var(--r-pill)}
+  .compliance-line .cl-badge i{font-size:14px;color:var(--cyan-deep)}
+  .compliance-line .cl-txt b{color:var(--ink1);font-weight:600}
+  .compliance-line .cl-more{color:var(--cyan-deep);cursor:pointer;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;background:none;border:none;font-size:12px;font-family:'Inter';padding:0}
+  .compliance-line .cl-more:hover{text-decoration-color:var(--cyan-deep)}
+
+  /* A2 — badge SLA de réponse (engagement valorisant) sur la carte recruteur / offres */
+  .sla-pill{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--good);background:var(--good-bg);padding:3px 10px;border-radius:var(--r-pill)}
+  .sla-pill i{font-size:12px}
+  .topbar-r .sla-top{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11px;font-weight:600;color:var(--good);background:var(--good-bg);padding:5px 11px;border-radius:var(--r-pill)}
+  .topbar-r .sla-top i{font-size:14px}
+
+  /* A3 — bandeau intégrations ATS (haut de funnel, ne remplace pas l'ATS) */
+  .ats-strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 22px;margin-bottom:54px;background:var(--surface-2);border:1px solid var(--line-2)}
+  .ats-strip .ats-l{display:flex;align-items:center;gap:11px;min-width:0}
+  .ats-strip .ats-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(63,168,174,.12);color:var(--cyan-deep);font-size:17px;flex:none}
+  .ats-strip .ats-t{font-size:13px;color:var(--ink2);line-height:1.4}
+  .ats-strip .ats-t b{color:var(--ink1);font-weight:600}
+  .ats-logos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .ats-logos .ats-chip{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11.5px;font-weight:500;color:var(--ink2);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:var(--r-pill)}
+  .ats-logos .ats-chip .dt{width:7px;height:7px;border-radius:2px;flex:none}
+  .ats-logos .ats-more{font-family:'Inter';font-size:11px;color:var(--ink3)}
+  @media(max-width:760px){.ats-logos{margin-left:0}}
+
+  /* A4 — contrôle de largeur de fourchette dans le flux publier (≤ ~15 %) */
+  .pub-range-feedback{display:flex;align-items:center;gap:8px;font-size:11.5px;line-height:1.4;margin-top:2px}
+  .pub-range-feedback.ok{color:var(--good)}
+  .pub-range-feedback.warn{color:var(--warn)}
+  .pub-range-feedback i{font-size:14px;flex:none}
+  .pub-field .req-soft{color:var(--ink3);font-weight:500;text-transform:none;letter-spacing:0}
+
+  /* ============================================================
+     PART B — booster / sponsoriser une offre (ROI transparent)
+     ============================================================ */
+  .boost-btn{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:12px;font-weight:600;padding:8px 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--magenta);color:var(--magenta);cursor:pointer;transition:transform .16s var(--spring),background .18s,color .18s}
+  .boost-btn:hover{transform:translateY(-1px);background:var(--magenta);color:#fff}
+  .boost-btn i{font-size:15px}
+  .boost-badge{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--magenta);background:rgba(191,38,125,.10);padding:3px 9px;border-radius:var(--r-pill)}
+  .boost-badge i{font-size:12px}
+  /* contenu du drawer boost */
+  .boost-roi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 4px}
+  .boost-roi .br{padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .boost-roi .br .v{font-family:'Bricolage Grotesque';font-weight:700;font-size:24px;letter-spacing:-.02em;color:var(--cyan-deep);line-height:1}
+  .boost-roi .br .l{font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:6px}
+  .boost-dur{display:flex;gap:8px;flex-wrap:wrap}
+  .boost-dur button{font-family:'Inter';font-size:12.5px;font-weight:500;padding:8px 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;transition:border-color .18s,color .18s}
+  .boost-dur button.on{background:var(--magenta);border-color:transparent;color:#fff}
+  .boost-cost{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:radial-gradient(130% 150% at 100% 0%, rgba(191,38,125,.10), transparent 60%), var(--surface);border:1px solid var(--line)}
+  .boost-cost .bc-l{font-size:12.5px;color:var(--ink2)}
+  .boost-cost .bc-v{font-family:'Bricolage Grotesque';font-weight:700;font-size:22px;color:var(--ink1)}
+
+  /* ============================================================
+     PART C — dashboard de performance des offres (data first-party)
+     ============================================================ */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  @media(max-width:980px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.kpi-grid{grid-template-columns:1fr}}
+  .kpi{padding:18px 20px;display:flex;flex-direction:column;gap:5px}
+  .kpi .k-l{font-family:'Inter';font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:6px}
+  .kpi .k-l i{font-size:13px;color:var(--cyan-deep);opacity:.8}
+  .kpi .k-v{font-family:'Bricolage Grotesque';font-weight:700;font-size:27px;letter-spacing:-.02em;color:var(--ink1);line-height:1.05}
+  .kpi .k-v small{font-size:14px;font-weight:600;color:var(--ink3)}
+  .kpi .k-sub{font-size:11.5px;color:var(--ink2);line-height:1.4}
+  .kpi .k-sub b{color:var(--ink1);font-weight:600}
+  .kpi .k-sub .up{color:var(--good);font-weight:600}
+  .kpi .k-sub .dn{color:var(--warn);font-weight:600}
+  /* la KPI focale (le différenciateur Brief) mérite l'accent unique */
+  .kpi.focal{background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface);box-shadow:var(--shadow-sm)}
+  .kpi.focal .k-v{color:var(--cyan-deep)}
+  /* mini-sparkline inline */
+  .spark{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:4px}
+  .spark span{flex:1;background:var(--cyan);border-radius:2px;opacity:.55;min-height:3px}
+  .spark span:last-child{background:var(--cyan-deep);opacity:1}
+
+  /* vue détail par offre (dans le drawer) : feedback non-applicant + suggestions */
+  .na-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line-2)}
+  .na-row:first-child{border-top:none}
+  .na-row .na-lbl{font-size:13px;color:var(--ink2);flex:none;width:118px}
+  .na-row .na-bar{flex:1;height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+  .na-row .na-bar i{display:block;height:100%;border-radius:4px;background:var(--cyan-deep)}
+  .na-row .na-pct{font-family:'Inter';font-size:12px;font-weight:600;color:var(--ink1);width:38px;text-align:right;flex:none}
+  .sugg{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);margin-bottom:10px}
+  .sugg .s-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(191,38,125,.10);color:var(--magenta);font-size:15px;flex:none}
+  .sugg .s-b{font-size:13px;color:var(--ink2);line-height:1.45}
+  .sugg .s-b b{color:var(--ink1);font-weight:600}
+  .sugg .s-b .gain{color:var(--good);font-weight:600}
+
+  /* lien « voir le détail » sur chaque ligne d'offre */
+  .o-detail-link{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11.5px;font-weight:600;color:var(--cyan-deep);cursor:pointer;background:none;border:none;padding:0;margin-top:9px;transition:gap .18s var(--ease)}
+  .o-detail-link:hover{gap:9px}
+  .o-detail-link i{font-size:14px}
+  .o-detail-link.as-link{text-decoration:none}
+
+  /* ---- Shortlists : groupes de candidats sauvegardés ---- */
+  .sl-group{margin-bottom:46px}
+  .sl-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .sl-head h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;letter-spacing:-.012em;color:var(--ink1)}
+  .sl-head .sl-count{font-family:'Inter';font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--cyan-deep);background:rgba(63,168,174,.12);padding:3px 10px;border-radius:var(--r-pill)}
+  .sl-head .sl-meta{font-size:12px;color:var(--ink3);margin-left:auto}
+
+  /* ---- Messages : liste de fils + panneau conversation ---- */
+  .msg-wrap{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:stretch}
+  @media(max-width:820px){.msg-wrap{grid-template-columns:1fr}}
+  .msg-list{display:flex;flex-direction:column;gap:8px;padding:14px}
+  .msg-thread{display:flex;gap:12px;padding:13px 14px;border-radius:12px;cursor:pointer;transition:background .18s}
+  .msg-thread:hover{background:var(--surface-2)}
+  .msg-thread.on{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--cyan-deep)}
+  .msg-thread .mt-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink3);font-family:'Bricolage Grotesque';font-weight:600;font-size:14px}
+  .msg-thread .mt-b{min-width:0;flex:1}
+  .msg-thread .mt-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .msg-thread .mt-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:13.5px;color:var(--ink1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-thread .mt-time{font-family:'Inter';font-size:10px;color:var(--ink3);flex:none}
+  .msg-thread .mt-prev{font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-thread .mt-prev.unread{color:var(--ink1);font-weight:600}
+  .msg-thread .mt-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan-deep);flex:none;align-self:center}
+  .msg-pane{display:flex;flex-direction:column;min-height:520px}
+  .msg-pane-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line-2)}
+  .msg-pane-head .mp-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink3);font-family:'Bricolage Grotesque';font-weight:600;font-size:14px}
+  .msg-pane-head .mp-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:15px;color:var(--ink1)}
+  .msg-pane-head .mp-sub{font-size:12px;color:var(--ink2);margin-top:1px}
+  .msg-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:22px;overflow:auto}
+  .bub{max-width:74%;padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.5}
+  .bub.them{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink1);border-bottom-left-radius:5px}
+  .bub.me{align-self:flex-end;background:var(--cyan-deep);color:#fff;border-bottom-right-radius:5px}
+  .bub .bt{display:block;font-family:'Inter';font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-top:6px}
+  .msg-sep{align-self:center;font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--surface-2);padding:3px 11px;border-radius:var(--r-pill)}
+  .msg-compose{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line-2)}
+  .msg-compose input{flex:1;border:1px solid var(--line);border-radius:var(--r-pill);padding:11px 16px;font-family:'Inter';font-size:13.5px;color:var(--ink1);outline:none;transition:border-color .18s,box-shadow .18s}
+  .msg-compose input:focus{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.12)}
+  .msg-compose .send{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--cyan-deep);color:#fff;border:none;cursor:pointer;font-size:18px;transition:transform .16s var(--spring)}
+  .msg-compose .send:hover{transform:scale(1.06)}
+  .sla-banner{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--ink2);line-height:1.45;background:var(--good-bg);border:1px solid rgba(44,110,102,.18);padding:11px 15px;border-radius:14px;margin-bottom:22px}
+  .sla-banner i{font-size:18px;color:var(--good);flex:none}
+  .sla-banner b{color:var(--good);font-weight:700}
+
+  /* ---- Crédits : solde focal ---- */
+  .bal-card{padding:26px 30px;margin-bottom:22px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface);box-shadow:var(--shadow-sm)}
+  .bal-card .bal-n{font-family:'Bricolage Grotesque';font-weight:700;font-size:46px;letter-spacing:-.02em;color:var(--cyan-deep);line-height:1}
+  .bal-card .bal-l{font-family:'Inter';font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-top:4px}
+  .bal-card .bal-txt{font-size:13px;color:var(--ink2);line-height:1.5;max-width:42ch}
+  .bal-card .bal-txt b{color:var(--ink1);font-weight:600}
+</style>
+</head>
+<body data-page="14">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_14_Recruteur.html">Brief<span>.</span></a>
+    <!-- NAV RECRUTEUR (distincte du job-seeker) — identique sur les 6 pages -->
+    <nav class="side-nav">
+      <a class="active" data-nav="14" href="Brief_Mockup_14_Recruteur.html"><i class="ph ph-magnifying-glass"></i>Rechercher des talents</a>
+      <a data-nav="14b" href="Brief_Mockup_14b_Recruteur_Offres.html"><i class="ph ph-megaphone"></i>Mes offres</a>
+      <a data-nav="14c" href="Brief_Mockup_14c_Recruteur_Performance.html"><i class="ph ph-chart-line-up"></i>Performance</a>
+      <a data-nav="14d" href="Brief_Mockup_14d_Recruteur_Shortlists.html"><i class="ph ph-bookmark-simple"></i>Mes shortlists</a>
+      <a data-nav="14e" href="Brief_Mockup_14e_Recruteur_Messages.html"><i class="ph ph-chat-circle"></i>Messages</a>
+      <a data-nav="14f" href="Brief_Mockup_14f_Recruteur_Credits.html"><i class="ph ph-coins"></i>Crédits de contact</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" href="#">
+      <span class="av">QO</span>
+      <span class="who"><b>Qonto · Talent</b><i>Espace recruteur</i></span>
+      <i class="ph ph-caret-right" style="color:rgba(243,233,241,.5);font-size:18px;flex-shrink:0"></i>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Recruteur · Rechercher des talents</div>
+      <div class="topbar-r">
+        <span class="sla-top" title="Ton engagement de réponse, visible des candidats"><i class="ph ph-clock-countdown"></i>Répond en 48 h</span>
+        <span class="tier-chip" title="Offres vérifiées Brief" style="color:var(--cyan-deep)"><span class="d" style="color:var(--cyan-deep)">●</span> Recruteur vérifié</span>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_14f_Recruteur_Credits.html" title="Crédits de contact"><i class="ph ph-coins"></i><span class="amt">28</span> <span class="plus">+</span></a>
+        <span class="avatar">QO</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ===== En-tête ===== -->
+      <div class="rec-head reveal">
+        <div class="eyebrow">Sourcing, version honnête</div>
+        <h1 class="page-title">Rencontre la <em>personne</em>, pas le PDF.</h1>
+        <p class="lead">Brief te connecte à des talents en veille active qui ont accepté d'être découverts — avec leur valeur de marché, leurs forces et leur fourchette salariale déjà alignées. Moins de bruit, moins de mismatch, zéro spam de masse.</p>
+        <div class="summary">
+          <span><b><span data-countup="3120">0</span></b> talents en veille active cette semaine</span>
+          <span class="dot"></span>
+          <span><b>100 %</b> opt-in &amp; consentants</span>
+          <span class="dot"></span>
+          <span>Mis à jour il y a 12 min</span>
+        </div>
+      </div>
+
+      <!-- ===== [1] VALUE STRIP — pourquoi Brief plutôt qu'ailleurs ===== -->
+      <section class="vstrip reveal" aria-label="Pourquoi recruter avec Brief">
+        <div class="card vcard">
+          <div class="v-ic"><i class="ph ph-identification-card"></i></div>
+          <div class="v-t">Des profils, pas des CV</div>
+          <div class="v-d">Le « Brief » du candidat : valeur de marché, forces sous-estimées, base de connaissance. <b>First-party</b>, pas un PDF reformaté.</div>
+        </div>
+        <div class="card vcard">
+          <div class="v-ic"><i class="ph ph-radio"></i></div>
+          <div class="v-t">En veille, pas en masse</div>
+          <div class="v-d">Que des candidats <b>à forte intention</b> qui ont choisi d'être visibles. La discrétion des autres est sacrée.</div>
+        </div>
+        <div class="card vcard">
+          <div class="v-ic"><i class="ph ph-scales"></i></div>
+          <div class="v-t">Salaire aligné dès J1</div>
+          <div class="v-d">Chaque profil affiche sa fourchette attendue. Tu contactes <b>en phase</b>, pas après trois échanges perdus.</div>
+        </div>
+        <div class="card vcard">
+          <div class="v-ic"><i class="ph ph-seal-check"></i></div>
+          <div class="v-t">Zéro ghost job</div>
+          <div class="v-d">Offres vérifiées, <b>taux de réponse affiché</b>. Les candidats te font confiance parce que les signaux sont honnêtes.</div>
+        </div>
+      </section>
+
+      <!-- ===== [A3] BANDEAU INTÉGRATIONS ATS — Brief = haut de funnel, ne remplace pas l'ATS ===== -->
+      <div class="ats-strip reveal">
+        <div class="ats-l">
+          <div class="ats-ic"><i class="ph ph-plugs-connected"></i></div>
+          <div class="ats-t"><b>Brief vit en haut de ton funnel.</b> Sourcing &amp; premiers contacts ici ; les profils intéressés partent vers ton ATS en un clic — on ne le remplace pas.</div>
+        </div>
+        <div class="ats-logos">
+          <span class="ats-chip"><span class="dt" style="background:#24a47b"></span>Greenhouse</span>
+          <span class="ats-chip"><span class="dt" style="background:#6d5ae6"></span>Lever</span>
+          <span class="ats-chip"><span class="dt" style="background:#1f6feb"></span>Ashby</span>
+          <span class="ats-chip"><span class="dt" style="background:#e8643c"></span>SmartRecruiters</span>
+          <span class="ats-more">+ 40 via Merge</span>
+        </div>
+      </div>
+
+      <!-- ===== [2] RECHERCHE DE TALENTS ===== -->
+      <section class="sec" id="talents">
+        <div class="sec-head reveal">
+          <h2>Rechercher des talents</h2>
+          <span class="count">3 120 visibles · sur 41 800 en base</span>
+        </div>
+        <p class="sec-sub reveal">Filtre sur l'intention réelle, pas sur des mots-clés froids. Tu ne vois que les talents qui ont accepté d'être découverts pour un poste comme le tien.</p>
+
+        <div class="card talent-search reveal">
+          <div class="ts-bar">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" placeholder="Compétences, métier ou code ROME — ex. « Product discovery + data », M1805…" aria-label="Rechercher des talents">
+            <button class="btn btn-primary ts-go" data-haptic onclick="briefToast('Recherche lancée · 3 120 talents visibles')">Rechercher</button>
+          </div>
+          <div class="ts-filters" role="group" aria-label="Affiner la recherche">
+            <span class="ts-lbl">Affiner</span>
+            <select class="ts-sel" aria-label="Séniorité"><option>Séniorité — toutes</option><option>Confirmé (3–5 ans)</option><option>Senior (5–8 ans)</option><option>Lead / Head</option></select>
+            <select class="ts-sel" aria-label="Localisation"><option>Localisation</option><option>Paris / IDF</option><option>Remote France</option><option>Lyon</option><option>Europe</option></select>
+            <select class="ts-sel" aria-label="Disponibilité / intention"><option>Intention — toutes</option><option>En veille active</option><option>Ouvert à discuter</option><option>Dispo &lt; 1 mois</option></select>
+            <select class="ts-sel" aria-label="Fourchette salariale attendue"><option>Salaire attendu</option><option>≤ 55 k€</option><option>55–70 k€</option><option>70–85 k€</option><option>85 k€ +</option></select>
+            <select class="ts-sel" aria-label="Netteté du profil"><option>Netteté — toutes</option><option>Net &amp; vérifié</option><option>Limpide (complet)</option></select>
+            <button class="ts-toggle on" data-haptic aria-pressed="true" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))"><i class="ph ph-eye-slash" style="font-size:14px"></i>Découvrables uniquement</button>
+          </div>
+        </div>
+
+        <!-- bandeau discrétion : promesse explicite anti-dark-pattern -->
+        <div class="disc-note reveal">
+          <i class="ph ph-lock-key"></i>
+          <span><b>La discrétion candidat est sacrée.</b> Tu ne vois jamais l'employeur actuel d'un talent, ni ceux en mode confidentiel. L'identité n'est révélée qu'au moment où le candidat accepte ton contact — pas de scraping, pas de surveillance.</span>
+        </div>
+
+        <!-- [A1] La note de match = aide à la décision, jamais un filtre/rejet automatique (RGPD Art.22 + AI Act) -->
+        <div class="compliance-line reveal">
+          <span class="cl-badge"><i class="ph ph-scales"></i>Aide à la décision</span>
+          <span class="cl-txt">La note de match <b>éclaire</b> ton choix, elle ne trie ni ne rejette personne à ta place. Décision toujours humaine, score explicable.</span>
+          <button class="cl-more" data-drawer data-drawer-title="Pourquoi la note ne décide jamais à ta place" data-drawer-body="<p class='dr-lead'>Un score qui assiste, jamais qui exclut.</p><h4>Ce que Brief fait</h4><ul><li>Le match <strong>classe par pertinence</strong> et explique ses critères (compétences, intention, salaire) — tu peux les voir.</li><li>Aucun candidat n'est <strong>écarté automatiquement</strong>. Tu décides, profil par profil.</li></ul><h4>Pourquoi c'est important</h4><p>Le screening automatisé en recrutement est classé <strong>« haut risque »</strong> par l'EU AI Act, et le rejet 100 % automatisé est encadré par le <strong>RGPD (Art. 22)</strong> : une décision significative ne peut être prise sans intervention humaine. Brief est conçu dans ce sens — la machine propose, l'humain dispose.</p>" data-drawer-footer="<button class='btn btn-primary' onclick='briefCloseDrawer()'>Compris</button>">Comment ça marche &amp; conformité</button>
+        </div>
+
+        <!-- ===== [3] RÉSULTATS = cartes candidats anonymisées ===== -->
+        <div class="cands" data-cands>
+
+          <div class="card hov cand reveal" id="shortlists">
+            <div class="ring c-ring" style="--p:96;--rc:var(--cyan-deep);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>96</b><span>match</span></div>
+            </div>
+            <div class="c-body">
+              <div class="c-top">
+                <div>
+                  <div class="c-role">Senior Product Manager · Growth</div>
+                  <div class="c-meta">Paris / IDF · 6 ans · Top 12 % du métier</div>
+                </div>
+                <span class="c-anon"><i class="ph ph-eye-slash"></i>Anonyme</span>
+              </div>
+              <div class="c-forces">
+                <div class="f"><i class="ph ph-check-circle"></i><span><b>Discovery + data</b> — combo rare (&lt; 8 % des profils)</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>A piloté l'activation B2B SaaS à grande échelle</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Force sous-estimée : cadrage d'équipe cross-fonctionnelle</span></div>
+              </div>
+              <div class="c-foot">
+                <span class="chip cyan">58–72 k€ attendu</span>
+                <span class="cand-sig"><span class="pdot"></span>En veille active</span>
+                <button class="btn btn-soft" data-haptic style="margin-left:auto" data-drawer data-drawer-title="Contacter ce talent" data-drawer-body="<p class='dr-lead'>Senior PM · Growth — <strong>match 96 %</strong></p><h4>Avant de révéler son identité</h4><p>Ce talent est en <strong>veille active</strong> et a accepté d'être découvert. Son identité et son employeur actuel restent masqués jusqu'à ce qu'il accepte ton message — tu peux écrire en confiance, lui décide.</p><h4>Pourquoi ça matche</h4><ul><li>Duo discovery + data (&lt; 8 % des profils)</li><li>Salaire attendu 58–72 k€ — aligné avec ton offre Growth</li><li>Dispo sous 1 mois</li></ul><h4>Ce que coûte le contact</h4><p><strong>1 crédit de contact.</strong> Débité seulement à l'envoi. Aucun frais si le talent refuse de répondre dans 7 jours.</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic onclick='briefCloseDrawer();briefToast(&quot;Message envoyé · 1 crédit débité&quot;)'>Envoyer le message</button>">Contacter</button>
+                <button class="c-add" data-haptic title="Ajouter à une shortlist" onclick="briefToast('Ajouté à « Growth Q3 » ✦')"><i class="ph ph-bookmark-simple"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov cand reveal">
+            <div class="ring c-ring" style="--p:91;--rc:var(--cyan-deep);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>91</b><span>match</span></div>
+            </div>
+            <div class="c-body">
+              <div class="c-top">
+                <div>
+                  <div class="c-role">Product Manager · Fintech</div>
+                  <div class="c-meta">Remote France · 5 ans · Top 20 %</div>
+                </div>
+                <span class="c-anon"><i class="ph ph-eye-slash"></i>Anonyme</span>
+              </div>
+              <div class="c-forces">
+                <div class="f"><i class="ph ph-check-circle"></i><span>Spécialiste <b>paiements &amp; conformité</b> B2B</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Bilingue FR/EN, a livré en environnement régulé</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Force sous-estimée : pédagogie produit auprès du métier</span></div>
+              </div>
+              <div class="c-foot">
+                <span class="chip cyan">62–74 k€ attendu</span>
+                <span class="cand-sig"><span class="pdot"></span>Ouvert à discuter</span>
+                <button class="btn btn-soft" data-haptic style="margin-left:auto" data-drawer data-drawer-title="Contacter ce talent" data-drawer-body="<p class='dr-lead'>PM · Fintech — <strong>match 91 %</strong></p><h4>Avant de révéler son identité</h4><p>Talent <strong>ouvert à discuter</strong>, identité masquée jusqu'à acceptation. La discrétion vis-à-vis de son employeur actuel est garantie.</p><h4>Pourquoi ça matche</h4><ul><li>Paiements &amp; conformité — pile ton scope</li><li>Salaire attendu 62–74 k€</li><li>Remote-friendly</li></ul><h4>Ce que coûte le contact</h4><p><strong>1 crédit de contact</strong>, débité à l'envoi.</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic onclick='briefCloseDrawer();briefToast(&quot;Message envoyé · 1 crédit débité&quot;)'>Envoyer le message</button>">Contacter</button>
+                <button class="c-add" data-haptic title="Ajouter à une shortlist" onclick="briefToast('Ajouté à « Growth Q3 » ✦')"><i class="ph ph-bookmark-simple"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov cand reveal">
+            <div class="ring c-ring" style="--p:88;--rc:var(--cyan-deep);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>88</b><span>match</span></div>
+            </div>
+            <div class="c-body">
+              <div class="c-top">
+                <div>
+                  <div class="c-role">Lead Product Manager</div>
+                  <div class="c-meta">Paris / IDF · 8 ans · Top 8 %</div>
+                </div>
+                <span class="c-anon"><i class="ph ph-eye-slash"></i>Anonyme</span>
+              </div>
+              <div class="c-forces">
+                <div class="f"><i class="ph ph-check-circle"></i><span>A <b>managé 3 PM</b> sur un produit plateforme</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Vision &amp; arbitrage roadmap à fort enjeu</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Force sous-estimée : mentorat &amp; montée d'équipe</span></div>
+              </div>
+              <div class="c-foot">
+                <span class="chip cyan">75–88 k€ attendu</span>
+                <span class="cand-sig tied"><span class="pdot"></span>En poste · à l'écoute</span>
+                <button class="btn btn-soft" data-haptic style="margin-left:auto" data-drawer data-drawer-title="Contacter ce talent" data-drawer-body="<p class='dr-lead'>Lead PM — <strong>match 88 %</strong></p><h4>Discrétion renforcée</h4><p>Ce talent est <strong>en poste</strong> et n'écoute qu'avec prudence. Brief masque tout signal vers son employeur. Un message respectueux et précis aura plus de réponse — le taux d'acceptation moyen sur ce profil est de 84 %.</p><h4>Pourquoi ça matche</h4><ul><li>Profil lead avec management confirmé</li><li>Salaire attendu 75–88 k€ — cadre ton budget en amont</li></ul><h4>Ce que coûte le contact</h4><p><strong>1 crédit de contact</strong>, débité à l'envoi.</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic onclick='briefCloseDrawer();briefToast(&quot;Message envoyé · 1 crédit débité&quot;)'>Envoyer le message</button>">Contacter</button>
+                <button class="c-add" data-haptic title="Ajouter à une shortlist" onclick="briefToast('Ajouté à « Growth Q3 » ✦')"><i class="ph ph-bookmark-simple"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hov cand reveal">
+            <div class="ring c-ring" style="--p:84;--rc:var(--cyan-deep);--rs:78px;--rw:7;--dash:339">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><b>84</b><span>match</span></div>
+            </div>
+            <div class="c-body">
+              <div class="c-top">
+                <div>
+                  <div class="c-role">Product Manager · Data</div>
+                  <div class="c-meta">Lyon · 4 ans · Top 25 %</div>
+                </div>
+                <span class="c-anon"><i class="ph ph-eye-slash"></i>Anonyme</span>
+              </div>
+              <div class="c-forces">
+                <div class="f"><i class="ph ph-check-circle"></i><span>Produit <b>data-centric</b>, analytics &amp; expérimentation</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Autonome, a structuré une équipe data de zéro</span></div>
+                <div class="f"><i class="ph ph-check-circle"></i><span>Force sous-estimée : vulgarisation auprès des dirigeants</span></div>
+              </div>
+              <div class="c-foot">
+                <span class="chip cyan">55–64 k€ attendu</span>
+                <span class="cand-sig"><span class="pdot"></span>Dispo &lt; 1 mois</span>
+                <button class="btn btn-soft" data-haptic style="margin-left:auto" data-drawer data-drawer-title="Contacter ce talent" data-drawer-body="<p class='dr-lead'>PM · Data — <strong>match 84 %</strong></p><h4>Avant de révéler son identité</h4><p>Talent <strong>disponible sous un mois</strong>, à forte intention. Identité révélée à l'acceptation.</p><h4>Pourquoi ça matche</h4><ul><li>Produit data-centric</li><li>Salaire attendu 55–64 k€</li><li>Mobilité Lyon / remote</li></ul><h4>Ce que coûte le contact</h4><p><strong>1 crédit de contact</strong>, débité à l'envoi.</p>" data-drawer-footer="<button class='btn btn-soft' onclick='briefCloseDrawer()'>Plus tard</button><button class='btn btn-primary' data-haptic onclick='briefCloseDrawer();briefToast(&quot;Message envoyé · 1 crédit débité&quot;)'>Envoyer le message</button>">Contacter</button>
+                <button class="c-add" data-haptic title="Ajouter à une shortlist" onclick="briefToast('Ajouté à « Growth Q3 » ✦')"><i class="ph ph-bookmark-simple"></i></button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="off-head-row reveal" style="margin-top:30px;justify-content:center">
+          <a class="btn btn-soft" data-haptic href="Brief_Mockup_14d_Recruteur_Shortlists.html"><i class="ph ph-bookmark-simple" style="margin-right:7px"></i>Voir mes shortlists</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!--
+================================================================
+ SOURCES — recherche plateformes recruteur best-in-class (juin 2026)
+ (bloc complet répété en page 14f Crédits ; conservé ici sur la page d'accueil recruteur)
+ - LinkedIn Recruiter : échelle massive + InMail, sourcing au volume et froid
+   → « en veille, pas en masse » + profils first-party.
+   https://business.linkedin.com/talent-solutions/recruiter/recruiter-features
+ - Welcome to the Jungle : transparence salariale + profils riches → salaire OBLIGATOIRE côté offre.
+   https://www.welcometothejungle.com/en
+ - Teamtailor + AssessFirst : skills-based / candidate experience → le « Brief » candidat comme signal riche.
+   https://www.teamtailor.com/en-us/
+ - Passive/confidential sourcing : double opt-in 85-90 % de réponse ; agences ghostent ~67 % vs 2 %.
+   https://recruiter.daily.dev/resources/passive-candidates-global-hiring
+ - A1 conformité : recrutement = « haut risque » EU AI Act + RGPD Art.22 (pas de rejet 100 % auto).
+   https://omniteam.ai/en/post/eu-ai-act-recruitment-compliance-guide
+ - A2 SLA anti-ghosting (Ashby intègre des rappels SLA).
+   https://www.jobloo.co/blog/workday-vs-greenhouse-vs-lever-vs-ashby-ghosting/
+ - A3 intégrations ATS (Greenhouse 400+). https://www.greenhouse.com/blog/best-ats-software
+ - A4 amplitude de fourchette ≤15 % (fourchette large dissuade les candidates — HBR).
+================================================================
+-->
+</body>
+</html>

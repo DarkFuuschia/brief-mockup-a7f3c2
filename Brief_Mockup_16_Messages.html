@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Messages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- Phosphor icons (cohérent avec les écrans 01 / 14) -->
+<script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 16 (Messages — côté chercheur, CANDIDAT EN CONTRÔLE)
+     réutilise les tokens, ne redéfinit pas les composants partagés.
+     Accent focal candidat = magenta (« moi »). Discrétion = neutre sobre. -->
+<style>
+  /* ============================================================
+     VARIANTE TYPO — homogène avec les écrans connectés
+     Display : Bricolage Grotesque · Corps : Inter · Labels : Inter 600 uppercase .09em
+     ============================================================ */
+  body{font-family:'Inter',sans-serif}
+  h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif !important;letter-spacing:-.01em;font-weight:600}
+  .page-title{font-family:'Bricolage Grotesque',sans-serif !important;font-weight:700;letter-spacing:-.015em;font-size:clamp(26px,3.2vw,34px);line-height:1.1}
+  .page-title em{font-style:italic;font-weight:600}
+  .eyebrow,.crumb,.sec-head .count,.req-meta .l,.why-lbl,.cand-sig,.thread-anon{
+    font-family:'Inter',sans-serif !important;font-weight:600;text-transform:uppercase;letter-spacing:.09em}
+  .chip{font-family:'Inter',sans-serif !important;text-transform:none !important;letter-spacing:.01em !important;font-weight:500;font-size:11px}
+
+  /* ---- En-tête calme ---- */
+  .msg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+  .msg-head .summary{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+  .msg-head .summary .dot{width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.5}
+  .msg-head .summary b{color:var(--magenta);font-weight:600}
+  /* contrôle « ouvert aux opportunités » — discret, à droite du titre */
+  .open-ctrl{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 9px 8px 16px;box-shadow:var(--shadow-sm)}
+  .open-ctrl .oc-txt{font-size:12.5px;color:var(--ink2);line-height:1.3}
+  .open-ctrl .oc-txt b{color:var(--ink1);font-weight:600;display:block;font-size:13px}
+  .switch{position:relative;width:42px;height:24px;flex:none;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .tr{position:absolute;inset:0;border-radius:var(--r-pill);background:var(--line);transition:background .2s var(--ease)}
+  .switch .kn{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s var(--spring)}
+  .switch input:checked + .tr{background:var(--magenta)}
+  .switch input:checked ~ .kn{transform:translateX(18px)}
+
+  /* ---- Bandeau discrétion (rappel sacré, sobre, non-coloré agressif) ---- */
+  .disc-note{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--ink2);margin-bottom:36px;background:var(--surface-2);border:1px solid var(--line-2);padding:12px 16px;border-radius:14px;line-height:1.45}
+  .disc-note i{font-size:18px;color:var(--ink3);flex:none}
+  .disc-note b{color:var(--ink1);font-weight:600}
+
+  /* ---- Section générique ---- */
+  .sec{margin-bottom:54px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .sec-head h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:21px;letter-spacing:-.012em;color:var(--ink1)}
+  .sec-head .count{font-size:11px;color:var(--ink3)}
+  .sec-sub{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-bottom:22px;max-width:62ch}
+
+  /* ============================================================
+     [2] DEMANDES À ACCEPTER — bloc FOCAL de l'écran (UN seul accent : halo doux)
+     Le candidat décide. Identité recruteur partielle, raison du contact transparente.
+     ============================================================ */
+  .req-stack{display:flex;flex-direction:column;gap:16px}
+  .req{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:start;padding:22px 24px}
+  /* halo focal uniquement sur la 1re demande (le bloc le plus important du jour) */
+  .req.focal{border:1px solid var(--line);box-shadow:var(--shadow-sm);
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.14), transparent 55%), var(--surface)}
+  /* anneau de match — langage du Dashboard (magenta = pertinence pour moi) */
+  .req .r-ring{flex:none}
+  .req .r-ring .ring-c b{font-family:'Bricolage Grotesque';font-weight:600;font-size:17px;color:var(--ink1);line-height:1}
+  .req .r-ring .ring-c span{font-family:'Inter';font-size:8px;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;margin-top:2px}
+  .req .r-body{min-width:0}
+  .req .r-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .req .r-co{font-family:'Bricolage Grotesque';font-weight:600;font-size:16.5px;letter-spacing:-.01em;color:var(--ink1)}
+  .req .r-role{font-size:13.5px;color:var(--ink2);margin-top:3px}
+  .req .r-role b{color:var(--ink1);font-weight:600}
+  /* badge « a dépensé un crédit » — signal de sérieux, anti-mass-outreach */
+  .credit-tag{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--magenta);background:rgba(191,38,125,.10);padding:4px 10px;border-radius:var(--r-pill)}
+  .credit-tag i{font-size:13px}
+  /* le « pourquoi » : poste / fourchette / raison du contact */
+  .req-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+  .req-meta .m{display:flex;flex-direction:column;gap:3px}
+  .req-meta .l{font-size:9.5px;color:var(--ink3)}
+  .req-meta .v{font-size:13.5px;color:var(--ink1);font-weight:600;font-family:'Bricolage Grotesque'}
+  .req-meta .v.sal{color:var(--magenta)}
+  /* raison du contact = citation du recruteur, le « pourquoi toi » */
+  .why{display:flex;gap:10px;font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:14px;padding:12px 15px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);max-width:60ch}
+  .why .why-q{color:var(--magenta);font-family:'Bricolage Grotesque';font-size:20px;line-height:1;flex:none}
+  .why i{font-style:normal}
+  .why i b{color:var(--ink1);font-weight:600}
+  .why-lbl{display:block;font-size:9px;color:var(--ink3);margin-bottom:4px}
+  /* aside : actions candidat — accepter (plein magenta, action de révélation) / décliner (fantôme, sans friction) */
+  .req .r-aside{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:142px}
+  .req .r-aside .btn{white-space:nowrap;justify-content:center}
+  .req .r-conf{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:10.5px;color:var(--ink3);line-height:1.3;margin-top:2px}
+  .req .r-conf i{font-size:13px;color:var(--ink3);flex:none}
+  /* disponibilité / fenêtre SLA mutuelle */
+  .cand-sig{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.07em;color:var(--good);font-weight:600}
+  .cand-sig .pdot{width:7px;height:7px;border-radius:50%;background:var(--good);position:relative}
+  .cand-sig .pdot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--good);opacity:.4;animation:sigPulse 2.4s var(--ease) infinite}
+  @keyframes sigPulse{0%{transform:scale(.6);opacity:.5}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+
+  @media(max-width:880px){
+    .req{grid-template-columns:auto 1fr;gap:16px}
+    .req .r-aside{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;min-width:0}
+    .req .r-aside .btn{flex:1}
+    .req .r-conf{flex-basis:100%}
+  }
+
+  /* ============================================================
+     [3] CONVERSATIONS ACTIVES — liste de fils + panneau (identité révélée post-accept)
+     ============================================================ */
+  .msg-wrap{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:stretch}
+  @media(max-width:860px){.msg-wrap{grid-template-columns:1fr}}
+  .msg-list{display:flex;flex-direction:column;gap:8px;padding:14px}
+  .msg-thread{display:flex;gap:12px;padding:13px 14px;border-radius:12px;cursor:pointer;transition:background .18s;border:none;background:none;text-align:left;width:100%;font:inherit}
+  .msg-thread:hover{background:var(--surface-2)}
+  .msg-thread.on{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--magenta)}
+  .msg-thread .mt-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink3);font-family:'Bricolage Grotesque';font-weight:600;font-size:14px}
+  .msg-thread .mt-b{min-width:0;flex:1}
+  .msg-thread .mt-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .msg-thread .mt-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:13.5px;color:var(--ink1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-thread .mt-time{font-family:'Inter';font-size:10px;color:var(--ink3);flex:none}
+  .msg-thread .mt-prev{font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-thread .mt-prev.unread{color:var(--ink1);font-weight:600}
+  .msg-thread .mt-dot{width:7px;height:7px;border-radius:50%;background:var(--magenta);flex:none;align-self:center}
+
+  .msg-pane{display:flex;flex-direction:column;min-height:520px}
+  .msg-pane-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line-2)}
+  .msg-pane-head .mp-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--magenta));color:#fff;font-family:'Bricolage Grotesque';font-weight:600;font-size:14px}
+  .msg-pane-head .mp-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:15px;color:var(--ink1)}
+  .msg-pane-head .mp-sub{font-size:12px;color:var(--ink2);margin-top:1px}
+  .msg-pane-head .mp-sla{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--good);background:var(--good-bg);padding:5px 11px;border-radius:var(--r-pill);white-space:nowrap}
+  .mp-sla i{font-size:13px}
+  /* identité révélée — petit badge confirmant que MOI j'ai accepté */
+  .reveal-tag{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--cyan-deep);background:rgba(63,168,174,.12);padding:3px 9px;border-radius:var(--r-pill);margin-left:8px;vertical-align:middle}
+  .reveal-tag i{font-size:12px}
+
+  .msg-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:22px;overflow:auto}
+  .bub{max-width:74%;padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.5}
+  /* eux = recruteur (gauche, neutre) ; moi = candidat (droite, magenta « moi ») */
+  .bub.them{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink1);border-bottom-left-radius:5px}
+  .bub.me{align-self:flex-end;background:var(--magenta);color:#fff;border-bottom-right-radius:5px}
+  .bub .bt{display:block;font-family:'Inter';font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-top:6px}
+  .msg-sep{align-self:center;font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--surface-2);padding:3px 11px;border-radius:var(--r-pill)}
+  .msg-compose{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line-2)}
+  .msg-compose input{flex:1;border:1px solid var(--line);border-radius:var(--r-pill);padding:11px 16px;font-family:'Inter';font-size:13.5px;color:var(--ink1);outline:none;transition:border-color .18s,box-shadow .18s}
+  .msg-compose input:focus{border-color:var(--magenta);box-shadow:0 0 0 3px rgba(191,38,125,.12)}
+  .msg-compose .send{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--magenta);color:#fff;border:none;cursor:pointer;font-size:18px;transition:transform .16s var(--spring)}
+  .msg-compose .send:hover{transform:scale(1.06)}
+
+  /* SLA mutuel — bandeau honnête, des deux côtés (sobre, vert confiance) */
+  .sla-banner{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--ink2);line-height:1.45;background:var(--good-bg);border:1px solid rgba(44,110,102,.18);padding:11px 15px;border-radius:14px;margin-bottom:22px}
+  .sla-banner i{font-size:18px;color:var(--good);flex:none}
+  .sla-banner b{color:var(--good);font-weight:700}
+
+  /* ---- état vide soigné (si plus aucune demande) ---- */
+  .empty-min{display:flex;align-items:center;gap:14px;padding:20px 24px;background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--r-card);font-size:13.5px;color:var(--ink2);line-height:1.5}
+  .empty-min i{font-size:22px;color:var(--cyan-deep);flex:none}
+  .empty-min b{color:var(--ink1);font-weight:600}
+</style>
+</head>
+
+<body data-page="16">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Messages</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ============ 1 · EN-TÊTE CALME + CONTRÔLE ============ -->
+      <div class="msg-head reveal">
+        <div>
+          <div class="eyebrow">Messages</div>
+          <h1 class="page-title">Des gens qui te veulent vraiment</h1>
+          <div class="summary">
+            <span><b>2</b> recruteurs aimeraient te parler</span>
+            <span class="dot"></span>
+            <span><b>3</b> conversations en cours</span>
+            <span class="dot"></span>
+            <span>aucune sollicitation non payée ne passe</span>
+          </div>
+        </div>
+        <div class="open-ctrl">
+          <div class="oc-txt"><b>Ouvert aux opportunités</b>visible des recruteurs qui matchent</div>
+          <label class="switch" title="Ouvert aux opportunités">
+            <input type="checkbox" id="openTog" checked>
+            <span class="tr"></span><span class="kn"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- rappel discrétion sacrée, sobre (pas de rouge agressif) -->
+      <div class="disc-note reveal">
+        <i class="ph ph-lock-key"></i>
+        <span><b>Ton identité et ton employeur actuel restent masqués</b> tant que tu n'as pas accepté. Personne dans ton entreprise ne voit rien, jamais. Décliner ne te pénalise pas.</span>
+      </div>
+
+      <!-- ============ 2 · DEMANDES À ACCEPTER (bloc focal) ============ -->
+      <section class="sec">
+        <div class="sec-head">
+          <h2>À accepter</h2>
+          <span class="count">2 · ont matché ton profil et payé pour te joindre</span>
+        </div>
+        <p class="sec-sub">Seuls des recruteurs qui correspondent à ton Brief <b>et qui ont dépensé un crédit</b> pour te contacter apparaissent ici. Tu acceptes, et seulement là ton nom leur est révélé — ou tu déclines, sans un mot et sans conséquence.</p>
+
+        <div class="req-stack">
+
+          <!-- Demande 1 — focal -->
+          <article class="card req focal reveal">
+            <div class="r-ring ring" style="--p:94;--rc:var(--magenta);--rs:62px;--rw:6;--dash:295">
+              <svg viewBox="0 0 62 62"><circle class="track" cx="31" cy="31" r="27"/><circle class="bar" cx="31" cy="31" r="27"/></svg>
+              <div class="ring-c"><b>94</b><span>match</span></div>
+            </div>
+            <div class="r-body">
+              <div class="r-top">
+                <span class="r-co">Qonto</span>
+                <span class="credit-tag"><i class="ph ph-coin-vertical"></i>A dépensé un crédit pour te joindre</span>
+              </div>
+              <div class="r-role"><b>Senior Product Manager</b> · Growth · Paris, hybride</div>
+              <div class="req-meta">
+                <div class="m"><span class="l">Poste</span><span class="v">Senior PM · Growth</span></div>
+                <div class="m"><span class="l">Fourchette</span><span class="v sal">62–78 k€</span></div>
+                <div class="m"><span class="l">Répond en</span><span class="v">48 h</span></div>
+              </div>
+              <div class="why">
+                <span class="why-q">“</span>
+                <div>
+                  <span class="why-lbl">Pourquoi toi</span>
+                  <i>Ton duo <b>product discovery + data</b> colle exactement à notre équipe Growth. C'est rare et c'est précisément ce qu'on cherche — on aimerait beaucoup t'en parler.</i>
+                </div>
+              </div>
+            </div>
+            <div class="r-aside">
+              <button class="btn btn-primary" data-haptic data-accept data-name="Qonto · Talent">Accepter</button>
+              <button class="btn btn-ghost" data-haptic data-decline>Décliner</button>
+              <span class="r-conf"><i class="ph ph-eye-slash"></i>Ton employeur actuel ne voit rien</span>
+            </div>
+          </article>
+
+          <!-- Demande 2 -->
+          <article class="card req reveal">
+            <div class="r-ring ring" style="--p:88;--rc:var(--magenta);--rs:62px;--rw:6;--dash:295">
+              <svg viewBox="0 0 62 62"><circle class="track" cx="31" cy="31" r="27"/><circle class="bar" cx="31" cy="31" r="27"/></svg>
+              <div class="ring-c"><b>88</b><span>match</span></div>
+            </div>
+            <div class="r-body">
+              <div class="r-top">
+                <span class="r-co">Scale-up fintech <span style="font-weight:400;color:var(--ink3);font-size:12px">(nom à l'acceptation)</span></span>
+                <span class="credit-tag"><i class="ph ph-coin-vertical"></i>A dépensé un crédit pour te joindre</span>
+              </div>
+              <div class="r-role"><b>Lead Product Manager</b> · Plateforme · Paris ou full-remote</div>
+              <div class="req-meta">
+                <div class="m"><span class="l">Poste</span><span class="v">Lead PM · Plateforme</span></div>
+                <div class="m"><span class="l">Fourchette</span><span class="v sal">70–85 k€</span></div>
+                <div class="m"><span class="l">Répond en</span><span class="v">48 h</span></div>
+              </div>
+              <div class="why">
+                <span class="why-q">“</span>
+                <div>
+                  <span class="why-lbl">Pourquoi toi</span>
+                  <i>On construit une équipe Product senior et ton profil <b>top 12 %</b> est exactement le niveau qu'on vise. On préfère payer pour te parler que t'inonder de messages.</i>
+                </div>
+              </div>
+            </div>
+            <div class="r-aside">
+              <button class="btn btn-primary" data-haptic data-accept data-name="Pennylane · Talent">Accepter</button>
+              <button class="btn btn-ghost" data-haptic data-decline>Décliner</button>
+              <span class="r-conf"><i class="ph ph-eye-slash"></i>Ton employeur actuel ne voit rien</span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============ 3 · CONVERSATIONS ACTIVES ============ -->
+      <section class="sec">
+        <div class="sec-head">
+          <h2>Conversations en cours</h2>
+          <span class="count">3 · identité révélée après ton oui</span>
+        </div>
+
+        <!-- SLA mutuel : honnête des deux côtés -->
+        <div class="sla-banner reveal">
+          <i class="ph ph-clock-countdown"></i>
+          <span><b>48 h de chaque côté.</b> Le recruteur s'est engagé à te répondre sous 48 h — et tu n'es jamais obligée de répondre plus vite. Pas de relance automatique, pas de pression : la conversation va à ton rythme.</span>
+        </div>
+
+        <div class="card msg-wrap reveal">
+          <!-- liste des fils -->
+          <div class="msg-list" style="border-right:1px solid var(--line-2)">
+            <button class="msg-thread on" data-thread="t1" type="button">
+              <span class="mt-av">LM</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">Léa Martin · Qonto</span><span class="mt-time">2 h</span></div>
+                <div class="mt-prev unread">On peut caler 25 min cette semaine ?</div>
+              </div>
+              <span class="mt-dot"></span>
+            </button>
+            <button class="msg-thread" data-thread="t2" type="button">
+              <span class="mt-av">KB</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">Karim Benali · Alan</span><span class="mt-time">Hier</span></div>
+                <div class="mt-prev">Toi : Le scope a l'air passionnant, merci…</div>
+              </div>
+            </button>
+            <button class="msg-thread" data-thread="t3" type="button">
+              <span class="mt-av">SD</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">Sophie Dubois · PayFit</span><span class="mt-time">3 j</span></div>
+                <div class="mt-prev">Avec plaisir, je reviens vers vous après…</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- panneau conversation -->
+          <div class="msg-pane">
+            <div class="msg-pane-head">
+              <span class="mp-av">LM</span>
+              <div>
+                <div class="mp-name">Léa Martin <span class="reveal-tag"><i class="ph ph-check-circle"></i>Identité révélée — tu as accepté</span></div>
+                <div class="mp-sub">Talent Acquisition @ Qonto · Senior PM Growth · 62–78 k€</div>
+              </div>
+              <span class="mp-sla"><i class="ph ph-clock-countdown"></i>Répond en 48 h</span>
+            </div>
+            <div class="msg-body">
+              <span class="msg-sep">Tu as accepté · il y a 2 jours</span>
+              <div class="bub them">Bonjour Camille, ravie que tu aies accepté ! Ton duo discovery + data colle parfaitement à notre équipe Growth. Fourchette 62–78 k€, hybride Paris. Ouverte à un premier échange ?<span class="bt">Léa · 10h02</span></div>
+              <div class="bub me">Bonjour Léa, merci — le scope Growth m'intéresse vraiment et le salaire correspond à mes attentes. Curieuse d'en savoir plus sur l'équipe.<span class="bt">Toi · 10h41</span></div>
+              <div class="bub them">Super. L'équipe fait 4 PM, scope activation + rétention. On peut caler 25 min cette semaine ? Je t'envoie deux créneaux.<span class="bt">Léa · 11h05</span></div>
+            </div>
+            <div class="msg-compose">
+              <input type="text" placeholder="Réponds à ton rythme…" aria-label="Écrire un message">
+              <button class="send" data-haptic title="Envoyer" onclick="briefToast('Message envoyé ✦')"><i class="ph ph-paper-plane-tilt"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- JS spécifique écran : accepter (révélation + ouverture conversation), décliner (sans friction),
+     bascule de fils, toggle « ouvert aux opportunités ». -->
+<script>
+(function(){
+  // Accepter une demande → la carte se retire en douceur, toast de révélation
+  document.querySelectorAll('[data-accept]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.closest('.req');
+      var name = btn.getAttribute('data-name') || 'le recruteur';
+      if(window.briefToast){ window.briefToast('Accepté · ' + name + ' peut maintenant te voir ✦'); }
+      if(card){
+        card.style.transition='opacity .25s var(--ease-out),transform .25s var(--ease-out)';
+        card.style.opacity='0'; card.style.transform='translateY(-6px)';
+        setTimeout(function(){ card.remove(); refreshReqCount(); }, 240);
+      }
+    });
+  });
+
+  // Décliner → retrait silencieux, message rassurant (non-pénalisant)
+  document.querySelectorAll('[data-decline]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.closest('.req');
+      if(window.briefToast){ window.briefToast('Décliné · personne n’est notifié, aucune pénalité'); }
+      if(card){
+        card.style.transition='opacity .25s var(--ease-out),transform .25s var(--ease-out)';
+        card.style.opacity='0'; card.style.transform='translateY(-6px)';
+        setTimeout(function(){ card.remove(); refreshReqCount(); }, 240);
+      }
+    });
+  });
+
+  // Si plus aucune demande, laisse un état vide calme
+  function refreshReqCount(){
+    var stack = document.querySelector('.req-stack');
+    if(stack && stack.querySelectorAll('.req').length === 0){
+      stack.innerHTML = '<div class="empty-min"><i class="ph ph-check-circle"></i>'
+        + '<span><b>Tout est traité.</b> On te préviendra quand un recruteur qui matche vraiment ton profil dépensera un crédit pour te joindre. Rien d’autre ne passe.</span></div>';
+    }
+  }
+
+  // Bascule de fils (démo statique : le panneau reste, on déplace juste l'état actif + le point non-lu)
+  document.querySelectorAll('.msg-thread').forEach(function(th){
+    th.addEventListener('click', function(){
+      document.querySelectorAll('.msg-thread').forEach(function(t){ t.classList.remove('on'); });
+      th.classList.add('on');
+      var dot = th.querySelector('.mt-dot'); if(dot) dot.remove();
+      var prev = th.querySelector('.mt-prev'); if(prev) prev.classList.remove('unread');
+    });
+  });
+
+  // Toggle « ouvert aux opportunités » → toast de confirmation
+  var tog = document.getElementById('openTog');
+  if(tog){
+    tog.addEventListener('change', function(){
+      if(window.briefToast){
+        window.briefToast(tog.checked
+          ? 'Ouvert aux opportunités · les recruteurs qui matchent peuvent te solliciter'
+          : 'En pause · aucune nouvelle demande ne te parviendra');
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

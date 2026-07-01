@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Préférences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 12 (Préférences) — réutilise les tokens, ne redéfinit pas les composants partagés -->
+<style>
+  /* ---- Layout : sous-nav latérale collante + contenu ---- */
+  .pref-head{margin-bottom:30px}
+  .pref-layout{display:grid;grid-template-columns:212px 1fr;gap:42px;align-items:start}
+
+  /* sous-nav ancres */
+  .subnav{position:sticky;top:90px;display:flex;flex-direction:column;gap:2px}
+  .subnav a{
+    display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:11px;
+    font-size:14px;font-weight:500;color:var(--ink2);
+    transition:background .18s var(--ease),color .18s var(--ease);
+  }
+  .subnav a svg{width:16px;height:16px;flex:none;opacity:.65;transition:opacity .18s}
+  .subnav a:hover{background:var(--cream);color:var(--ink1)}
+  .subnav a:hover svg{opacity:1}
+  .subnav a.on{background:rgba(191,38,125,.08);color:var(--magenta)}
+  .subnav a.on svg{opacity:1;color:var(--magenta)}
+
+  /* sections */
+  .pref-content{min-width:0;display:flex;flex-direction:column;gap:22px}
+  .pref-sec{scroll-margin-top:88px}
+  .sec-head{margin-bottom:16px}
+  .sec-head h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:19px;letter-spacing:-.01em;color:var(--ink1)}
+  .sec-head p{font-size:13.5px;color:var(--ink3);margin-top:3px;max-width:56ch}
+
+  /* rangée de réglage générique */
+  .field{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line-2)}
+  .field:first-child{padding-top:4px}
+  .field:last-child{border-bottom:none;padding-bottom:4px}
+  .field .f-l{min-width:0;flex:1}
+  .field .f-name{font-size:14.5px;font-weight:600;color:var(--ink1);display:flex;align-items:center;gap:8px}
+  .field .f-help{font-size:12.5px;color:var(--ink3);margin-top:3px;line-height:1.5;max-width:46ch}
+  .field .f-ctrl{flex:none;display:flex;align-items:center;gap:10px}
+
+  /* inputs texte / select calmes */
+  .inp{font-family:'Inter',sans-serif;font-size:14px;color:var(--ink1);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:210px;transition:border-color .18s,box-shadow .18s}
+  .inp:focus{outline:none;border-color:var(--magenta);box-shadow:0 0 0 3px rgba(191,38,125,.10)}
+  textarea.inp{resize:vertical;min-height:64px;line-height:1.5;width:100%}
+  select.inp{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238C8676' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;min-width:130px}
+
+  /* toggle switch (trust-preserving) */
+  .sw{position:relative;width:42px;height:25px;flex:none;cursor:pointer}
+  .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .sw .track{position:absolute;inset:0;background:var(--line);border-radius:var(--r-pill);transition:background .2s var(--ease)}
+  .sw .knob{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:transform .22s var(--spring)}
+  .sw input:checked ~ .track{background:var(--magenta)}
+  .sw input:checked ~ .knob{transform:translateX(17px)}
+  .sw input:focus-visible ~ .track{box-shadow:0 0 0 3px rgba(191,38,125,.18)}
+
+  /* choix de canal (segmented mini) */
+  .seg{display:inline-flex;gap:3px;padding:3px;border-radius:var(--r-pill);background:var(--cream)}
+  .seg button{font-family:'Inter',sans-serif;font-weight:600;font-size:12px;color:var(--ink2);padding:5px 11px;border:none;background:transparent;border-radius:var(--r-pill);cursor:pointer;transition:background .16s,color .16s,box-shadow .16s}
+  .seg button.on{background:var(--surface);color:var(--magenta);box-shadow:var(--shadow-sm)}
+
+  /* note trust-preserving (encart calme) */
+  .trust{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:4px}
+  .trust svg{width:18px;height:18px;flex:none;color:var(--good);margin-top:1px}
+  .trust p{font-size:13px;color:var(--ink2);line-height:1.5}
+
+  /* slider seuil */
+  .slider-wrap{display:flex;align-items:center;gap:16px;margin-top:6px}
+  .slider-wrap input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:var(--r-pill);background:var(--line);outline:none}
+  .slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--magenta);cursor:pointer;box-shadow:0 2px 8px -3px rgba(191,38,125,.5);transition:transform .14s var(--spring)}
+  .slider-wrap input[type=range]::-webkit-slider-thumb:active{transform:scale(1.12)}
+  .slider-wrap input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--magenta);cursor:pointer}
+  .slider-val{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:26px;color:var(--ink1);min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+  .slider-val span{font-size:14px;color:var(--ink3);font-family:'Inter',sans-serif;font-weight:500}
+
+  /* pills sélectionnables (signaux, jours, sources) */
+  .pickset{display:flex;flex-wrap:wrap;gap:8px}
+  .pick{font-family:'Inter',sans-serif;font-weight:600;font-size:13px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 14px;cursor:pointer;transition:border-color .16s,color .16s,background .16s;user-select:none}
+  .pick:hover{border-color:var(--magenta);color:var(--magenta)}
+  .pick.on{background:rgba(191,38,125,.08);border-color:rgba(191,38,125,.4);color:var(--magenta)}
+  .pick.on::before{content:"✓ ";font-weight:700}
+
+  .field-block{padding:16px 0;border-bottom:1px solid var(--line-2)}
+  .field-block:last-child{border-bottom:none}
+  .field-block .f-name{font-size:14.5px;font-weight:600;color:var(--ink1);margin-bottom:2px}
+  .field-block .f-help{font-size:12.5px;color:var(--ink3);margin-bottom:12px;line-height:1.5;max-width:52ch}
+
+  /* mode confidentiel — bloc FOCAL : halo doux unique (recette kit [8]) */
+  .priv-focal{
+    position:relative;overflow:hidden;
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.14), transparent 55%), var(--surface);
+    box-shadow:var(--shadow-sm);
+    display:flex;align-items:flex-start;justify-content:space-between;gap:22px;
+  }
+  .priv-focal .pf-l{flex:1;min-width:0}
+  .priv-focal .pf-ic{display:inline-flex;align-items:center;gap:9px;font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan-deep);margin-bottom:10px}
+  .priv-focal .pf-ic svg{width:16px;height:16px}
+  .priv-focal h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18px;color:var(--ink1);margin-bottom:6px}
+  .priv-focal p{font-size:13.5px;color:var(--ink2);line-height:1.55;max-width:48ch}
+
+  /* RGPD — rangées discrètes cliquables avec chevron au survol (pattern macOS) */
+  .gdpr-row{display:flex;align-items:center;gap:14px;padding:14px 4px;border-radius:12px;cursor:pointer;transition:background .16s}
+  .gdpr-row:hover{background:var(--cream)}
+  .gdpr-row .gi{width:34px;height:34px;border-radius:10px;background:var(--cream);display:grid;place-items:center;flex:none;color:var(--ink2)}
+  .gdpr-row:hover .gi{background:var(--surface)}
+  .gdpr-row .gi svg{width:17px;height:17px}
+  .gdpr-row .gb{flex:1;min-width:0}
+  .gdpr-row .gt{font-size:14px;font-weight:600;color:var(--ink1)}
+  .gdpr-row .gt.danger{color:var(--danger)}
+  .gdpr-row .gd{font-size:12.5px;color:var(--ink3);margin-top:2px}
+  .gdpr-row .gchev{flex:none;color:var(--ink3);opacity:0;transform:translateX(-4px);transition:opacity .16s,transform .16s var(--ease-out)}
+  .gdpr-row:hover .gchev{opacity:1;transform:none}
+  .gdpr-row .gchev svg{width:18px;height:18px}
+
+  /* ---- Connecteurs : rangées de connecteur (pattern macOS, rangée entière calme) ---- */
+  .conn-row{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line-2)}
+  .conn-row:first-child{padding-top:6px}
+  .conn-row:last-child{border-bottom:none;padding-bottom:4px}
+  .conn-ic{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--cream);color:var(--ink2)}
+  .conn-ic svg{width:22px;height:22px}
+  .conn-ic.gmail{background:#fce8e6;color:#ea4335}
+  .conn-ic.linkedin{background:#e7f0f8;color:#0a66c2}
+  .conn-ic.gcal{background:#e6f0fe;color:#1a73e8}
+  .conn-ic.ics{background:var(--cream);color:var(--cyan-deep)}
+  .conn-l{flex:1;min-width:0}
+  .conn-name{font-size:14.5px;font-weight:600;color:var(--ink1);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .conn-desc{font-size:12.5px;color:var(--ink3);margin-top:3px;line-height:1.5;max-width:50ch}
+  .conn-sync{font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;font-size:11px;color:var(--ink3);margin-top:5px;display:inline-flex;align-items:center;gap:5px}
+  .conn-sync svg{width:12px;height:12px;opacity:.7}
+  .conn-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+  /* pastille de statut */
+  .conn-status{font-family:'Inter',sans-serif;font-size:10.5px;letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .conn-status::before{content:"";width:6px;height:6px;border-radius:50%;flex:none}
+  .conn-status.ok{color:var(--good);background:var(--good-bg)}
+  .conn-status.ok::before{background:var(--good)}
+  .conn-status.off{color:var(--ink3);background:var(--cream)}
+  .conn-status.off::before{background:var(--line)}
+  .conn-status.soon{color:var(--cyan-deep);background:rgba(137,230,235,.14)}
+  .conn-status.soon::before{background:var(--cyan-deep)}
+  .conn-row .btn{min-width:122px;justify-content:center}
+
+  @media(max-width:920px){
+    .conn-row{flex-wrap:wrap}
+    .conn-r{align-items:flex-start;width:100%;flex-direction:row;justify-content:space-between;margin-left:60px}
+  }
+
+  /* abonnement */
+  .sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .sub-meta{display:flex;flex-direction:column;gap:14px}
+  .sub-line{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px}
+  .sub-line .k{color:var(--ink3)}
+  .sub-line .v{color:var(--ink1);font-weight:500;display:flex;align-items:center;gap:8px}
+  .plan-badge{display:inline-flex;align-items:baseline;gap:8px}
+  .plan-badge b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:27px;color:var(--ink1);letter-spacing:-.01em}
+  .plan-badge .pm{font-size:13px;color:var(--ink3)}
+  .card-mini{display:flex;align-items:center;gap:10px}
+  .card-mini .visa{font-family:'Inter',sans-serif;font-weight:500;font-size:12px;color:#1a1f71;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+  .card-mini .card-num{font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .sub-actions{display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--line);padding-left:26px}
+  .sub-actions .btn{width:100%}
+  .sub-actions .cancel-link{text-align:center;font-size:12.5px;color:var(--ink3);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:none;font-family:'Inter',sans-serif;padding:6px;transition:color .16s}
+  .sub-actions .cancel-link:hover{color:var(--ink2)}
+  .invoice-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+  .invoice-row:last-child{border-bottom:none}
+  .invoice-row .iv-d{color:var(--ink2);font-family:'Inter',sans-serif;font-size:12px}
+  .invoice-row .iv-a{color:var(--ink1);font-variant-numeric:tabular-nums}
+  .invoice-row a{color:var(--magenta);font-size:12.5px;font-weight:600}
+
+  /* saved badge inline (confirmation discrète) */
+  .saved{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:10.5px;letter-spacing:.04em;color:var(--good);background:var(--good-bg);padding:2px 8px;border-radius:var(--r-pill);opacity:0;transform:translateY(-2px);transition:opacity .2s,transform .2s var(--ease-out)}
+  .saved.show{opacity:1;transform:none}
+
+  /* modal pause : choix de durée */
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:6px}
+  .modal-head h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:19px;letter-spacing:-.01em}
+  .modal-head .x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink2);border:none;cursor:pointer;font-size:16px;flex:none;transition:background .18s}
+  .modal-head .x:hover{background:var(--line)}
+  .modal-sub{font-size:13.5px;color:var(--ink2);margin-bottom:18px;line-height:1.55}
+  .dur-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 8px}
+  .dur-opt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;transition:border-color .16s,background .16s}
+  .dur-opt:hover{border-color:rgba(191,38,125,.4)}
+  .dur-opt.on{border-color:var(--magenta);background:rgba(191,38,125,.06)}
+  .dur-opt b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:24px;color:var(--ink1)}
+  .dur-opt span{font-size:12px;color:var(--ink3)}
+  .keep-list{list-style:none;display:flex;flex-direction:column;gap:9px;margin:16px 0 4px}
+  .keep-list li{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:var(--ink2)}
+  .keep-list li svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--good)}
+
+  @media(max-width:920px){
+    .pref-layout{grid-template-columns:1fr;gap:24px}
+    .subnav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px;top:auto}
+    .subnav a{padding:8px 12px}
+    .field{flex-direction:column;align-items:stretch;gap:12px}
+    .field .f-ctrl{justify-content:flex-start}
+    .inp,select.inp{min-width:0;width:100%}
+    .sub-grid{grid-template-columns:1fr;gap:18px}
+    .sub-actions{border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:18px}
+    .priv-focal{flex-direction:column}
+  }
+</style>
+</head>
+<body data-page="12">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Préférences</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <div class="pref-head reveal">
+        <div class="eyebrow">Réglages</div>
+        <h1 class="page-title">Préférences</h1>
+        <p class="lead">Tu décides de ce que Brief regarde, quand il te parle, et ce qu'il garde. On ne change rien dans ton dos.</p>
+      </div>
+
+      <div class="pref-layout">
+
+        <!-- ============ SOUS-NAV LATÉRALE COLLANTE ============ -->
+        <nav class="subnav" aria-label="Sections des préférences">
+          <a href="#s-compte" data-sub="s-compte" class="on"><i class="ph ph-user" style="font-size:16px"></i>Compte</a>
+          <a href="#s-notif" data-sub="s-notif"><i class="ph ph-bell" style="font-size:16px"></i>Notifications</a>
+          <a href="#s-scoring" data-sub="s-scoring"><i class="ph ph-sliders-horizontal" style="font-size:16px"></i>Scoring &amp; offres</a>
+          <a href="#s-freq" data-sub="s-freq"><i class="ph ph-clock" style="font-size:16px"></i>Fréquence</a>
+          <a href="#s-confid" data-sub="s-confid"><i class="ph ph-shield-check" style="font-size:16px"></i>Confidentialité</a>
+          <a href="#s-connect" data-sub="s-connect"><i class="ph ph-plugs-connected" style="font-size:16px"></i>Connecteurs</a>
+          <a href="#s-abo" data-sub="s-abo"><i class="ph ph-credit-card" style="font-size:16px"></i>Abonnement</a>
+        </nav>
+
+        <div class="pref-content">
+
+          <!-- ============ 1 · COMPTE ============ -->
+          <section class="pref-sec" id="s-compte">
+            <article class="card reveal">
+              <div class="sec-head">
+                <h2>Compte</h2>
+                <p>Tes informations de connexion. Visibles par toi seul·e.</p>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Nom</div>
+                  <div class="f-help">Le nom affiché sur ton Brief et tes partages.</div>
+                </div>
+                <div class="f-ctrl"><input class="inp" type="text" value="Camille Laurent" data-save></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Email</div>
+                  <div class="f-help">Sert à te connecter et à recevoir ton résumé. On ne le partage jamais.</div>
+                </div>
+                <div class="f-ctrl"><input class="inp" type="email" value="camille.laurent@email.com" data-save></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Mot de passe</div>
+                  <div class="f-help">Modifié il y a 3 mois. On t'enverra un lien sécurisé par email.</div>
+                </div>
+                <div class="f-ctrl"><button class="btn btn-ghost" data-toast="Lien de changement envoyé par email ✓">Changer</button></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Langue</div>
+                  <div class="f-help">La langue de l'interface et de ton résumé hebdo.</div>
+                </div>
+                <div class="f-ctrl">
+                  <select class="inp" data-save>
+                    <option>Français</option>
+                    <option>English</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ 2 · NOTIFICATIONS ============ -->
+          <section class="pref-sec" id="s-notif">
+            <article class="card reveal">
+              <div class="sec-head">
+                <h2>Notifications</h2>
+                <p>Choisis ce qui mérite de t'interrompre — et par quel canal. Tout est désactivable.</p>
+              </div>
+
+              <!-- chaque type : toggle + microcopy + choix de canal -->
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Nouvelles offres pertinentes <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Quand une offre dépasse ton seuil de pertinence. Le cœur de Brief.</div>
+                  <div class="f-ctrl" style="margin-top:9px">
+                    <span class="small muted">Canal</span>
+                    <div class="seg" data-seg><button class="on" data-save>Email</button><button data-save>Push in-app</button></div>
+                  </div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" checked data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Événements à l'agenda <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Rappels avant tes entretiens et événements ajoutés à ton agenda.</div>
+                  <div class="f-ctrl" style="margin-top:9px">
+                    <span class="small muted">Canal</span>
+                    <div class="seg" data-seg><button data-save>Email</button><button class="on" data-save>Push in-app</button></div>
+                  </div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" checked data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Relances réseau <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Une suggestion douce quand un contact mérite un message — jamais de spam.</div>
+                  <div class="f-ctrl" style="margin-top:9px">
+                    <span class="small muted">Canal</span>
+                    <div class="seg" data-seg><button class="on" data-save>Email</button><button data-save>Push in-app</button></div>
+                  </div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Jalons débloqués <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Quand tu franchis un palier (ex. ton Brief passe à « Limpide »).</div>
+                  <div class="f-ctrl" style="margin-top:9px">
+                    <span class="small muted">Canal</span>
+                    <div class="seg" data-seg><button data-save>Email</button><button class="on" data-save>Push in-app</button></div>
+                  </div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" checked data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Résumé hebdo du marché <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Ton point hebdomadaire : valeur de marché, qui recrute, ce qui bouge pour ton profil.</div>
+                  <div class="f-ctrl" style="margin-top:9px">
+                    <span class="small muted">Canal</span>
+                    <div class="seg" data-seg><button class="on" data-save>Email</button><button data-save>Push in-app</button></div>
+                  </div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" checked data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Emails produit <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Nouveautés et conseils d'usage. Au plus une fois par mois.</div>
+                  <div class="f-ctrl" style="margin-top:9px">
+                    <span class="small muted">Canal</span>
+                    <div class="seg" data-seg><button class="on" data-save>Email</button><button data-save disabled style="opacity:.4;cursor:not-allowed">Push in-app</button></div>
+                  </div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="trust">
+                <i class="ph ph-shield-check" style="font-size:18px;color:var(--good)"></i>
+                <p>On ne t'enverra jamais de notif pour t'« accrocher » — seulement ce qui t'est utile. Pas de badge rouge artificiel, pas de relance culpabilisante.</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ 3 · SCORING & OFFRES ============ -->
+          <section class="pref-sec" id="s-scoring">
+            <article class="card reveal">
+              <div class="sec-head">
+                <h2>Scoring &amp; offres</h2>
+                <p>Plus c'est précis, mieux Brief filtre le bruit. Tu peux tout ajuster à tout moment.</p>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Seuil de pertinence minimum <span class="saved">Enregistré ✓</span></div>
+                <div class="f-help">En dessous de ce score, une offre ne te sera pas remontée. Plus haut = moins d'offres, mais mieux ciblées.</div>
+                <div class="slider-wrap">
+                  <input type="range" min="0" max="100" value="70" id="thr" data-save>
+                  <span class="slider-val"><span id="thrVal">70</span><span> / 100</span></span>
+                </div>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Types de signaux à afficher</div>
+                <div class="f-help">Ce que Brief fait remonter dans ton fil « Découvrir ».</div>
+                <div class="pickset" data-pickset data-save>
+                  <button class="pick on">Offres</button>
+                  <button class="pick on">Événements</button>
+                  <button class="pick on">Actus</button>
+                  <button class="pick on">Personnes</button>
+                </div>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Mots-clés à exclure</div>
+                <div class="f-help">Sépare par des virgules. Toute offre contenant l'un d'eux est écartée.</div>
+                <textarea class="inp" placeholder="ex. ESN, prestation, on-site, stage…" data-save>régie, ESN</textarea>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Localisations</div>
+                <div class="f-help">Où tu cherches. Ajoute « Remote » pour inclure le télétravail intégral.</div>
+                <div class="pickset" data-pickset data-save>
+                  <button class="pick on">Paris</button>
+                  <button class="pick on">Île-de-France</button>
+                  <button class="pick on">Remote (FR)</button>
+                  <button class="pick">Lyon</button>
+                  <button class="pick">Europe</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Fourchette de salaire visée <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Le marché te situe à 58–72 k€. Les offres hors fourchette sont signalées, pas masquées.</div>
+                </div>
+                <div class="f-ctrl">
+                  <input class="inp" type="text" value="60 k€" style="min-width:90px;text-align:center" data-save>
+                  <span class="muted">→</span>
+                  <input class="inp" type="text" value="75 k€" style="min-width:90px;text-align:center" data-save>
+                </div>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Sources préférées</div>
+                <div class="f-help">Brief priorise ces sources, sans s'y limiter.</div>
+                <div class="pickset" data-pickset data-save>
+                  <button class="pick on">Sites carrière</button>
+                  <button class="pick on">LinkedIn</button>
+                  <button class="pick">Welcome to the Jungle</button>
+                  <button class="pick">Cooptation réseau</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ 4 · FRÉQUENCE ============ -->
+          <section class="pref-sec" id="s-freq">
+            <article class="card reveal">
+              <div class="sec-head">
+                <h2>Fréquence</h2>
+                <p>Le rythme de ton résumé. Trouve le tien — tu n'es pas obligé·e d'être branché·e en permanence.</p>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Fréquence du résumé</div>
+                <div class="f-help">À quelle cadence Brief te fait son point. « Temps réel » n'envoie que pour les signaux forts.</div>
+                <div class="pickset" data-pickset data-single data-save>
+                  <button class="pick">Quotidien</button>
+                  <button class="pick on">Hebdo</button>
+                  <button class="pick">Temps réel</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Heure d'envoi <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Quand ton résumé arrive. On évite la nuit pour ne pas te réveiller.</div>
+                </div>
+                <div class="f-ctrl"><input class="inp" type="time" value="08:30" style="min-width:120px" data-save></div>
+              </div>
+
+              <div class="field-block">
+                <div class="f-name">Jours actifs</div>
+                <div class="f-help">Brief reste silencieux les jours décochés. Parfait pour protéger ton week-end.</div>
+                <div class="pickset" data-pickset data-save>
+                  <button class="pick on">Lun</button>
+                  <button class="pick on">Mar</button>
+                  <button class="pick on">Mer</button>
+                  <button class="pick on">Jeu</button>
+                  <button class="pick on">Ven</button>
+                  <button class="pick">Sam</button>
+                  <button class="pick">Dim</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ 5 · CONFIDENTIALITÉ ============ -->
+          <section class="pref-sec" id="s-confid">
+
+            <!-- bloc FOCAL : mode confidentiel (halo doux unique) -->
+            <article class="card priv-focal reveal">
+              <div class="pf-l">
+                <div class="pf-ic">
+                  <i class="ph ph-eye-slash" style="font-size:16px"></i>
+                  Discrétion
+                </div>
+                <h3>Mode confidentiel</h3>
+                <p>Ta recherche reste invisible pour ton employeur actuel et son domaine. Brief masque ton profil aux recruteurs de <b>ton entreprise</b> et n'apparaît dans aucun signal côté employeur. Idéal pour une transition discrète.</p>
+              </div>
+              <div class="f-ctrl"><label class="sw"><input type="checkbox" checked data-save><span class="track"></span><span class="knob"></span></label></div>
+            </article>
+
+            <article class="card reveal" style="margin-top:18px">
+              <div class="field">
+                <div class="f-l">
+                  <div class="f-name">Mesure d'audience <span class="saved">Enregistré ✓</span></div>
+                  <div class="f-help">Nous aide à améliorer Brief via des statistiques anonymisées. Désactivé par défaut — c'est toi qui choisis (opt-in).</div>
+                </div>
+                <div class="f-ctrl"><label class="sw"><input type="checkbox" data-save><span class="track"></span><span class="knob"></span></label></div>
+              </div>
+
+              <div class="field-block" style="border-bottom:none;padding-bottom:4px">
+                <div class="f-name">Tes données (RGPD)</div>
+                <div class="f-help">Deux droits, toujours à portée de clic. Aucune friction volontaire.</div>
+
+                <div class="gdpr-row" data-toast="Export lancé — tu recevras un lien par email ✓">
+                  <span class="gi"><i class="ph ph-download" style="font-size:17px"></i></span>
+                  <div class="gb">
+                    <div class="gt">Exporter mes données</div>
+                    <div class="gd">Article 15 · Reçois une copie complète de tes données au format lisible.</div>
+                  </div>
+                  <span class="gchev"><i class="ph ph-caret-right" style="font-size:18px"></i></span>
+                </div>
+
+                <div class="gdpr-row" data-open="#mDelete">
+                  <span class="gi"><i class="ph ph-trash" style="font-size:17px"></i></span>
+                  <div class="gb">
+                    <div class="gt danger">Supprimer mon compte</div>
+                    <div class="gd">Article 17 · Efface définitivement ton compte et tes données.</div>
+                  </div>
+                  <span class="gchev"><i class="ph ph-caret-right" style="font-size:18px"></i></span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ 6 · CONNECTEURS ============ -->
+          <section class="pref-sec" id="s-connect">
+            <article class="card reveal">
+              <div class="sec-head">
+                <h2>Connecteurs</h2>
+                <p>Branche Brief à tes outils pour qu'il travaille à ta place — sans jamais en lire plus que nécessaire. Tu connectes, tu déconnectes, quand tu veux.</p>
+              </div>
+
+              <!-- Gmail / suivi par email — sous-adressage app+token@ (inbound_email.py) -->
+              <div class="conn-row">
+                <span class="conn-ic gmail"><i class="ph ph-envelope-simple"></i></span>
+                <div class="conn-l">
+                  <div class="conn-name">Suivi par email <span class="chip cyan">Gmail · Outlook</span></div>
+                  <div class="conn-desc">Transfère les retours de recruteurs vers ton adresse Brief : le statut de tes candidatures (réponse, entretien, refus) se met à jour tout seul. Brief lit <b>uniquement</b> les mails que tu transfères, pour en déduire le statut — jamais ta boîte entière, et on ne garde pas le contenu des messages.</div>
+                </div>
+                <div class="conn-r">
+                  <span class="conn-status soon">Bientôt</span>
+                  <button class="btn btn-ghost" data-toast="Tu seras prévenu·e dès l'ouverture du suivi par email ✓">Être prévenu·e</button>
+                </div>
+              </div>
+
+              <!-- LinkedIn — DMA Member Data Portability (linkedin_dma.py) -->
+              <div class="conn-row">
+                <span class="conn-ic linkedin"><i class="ph ph-linkedin-logo"></i></span>
+                <div class="conn-l">
+                  <div class="conn-name">LinkedIn <span class="chip good">Réseau</span></div>
+                  <div class="conn-desc">Importe tes relations (1<sup>er</sup> degré) pour peupler ton réseau, via l'API officielle <b>Member Data Portability</b> — aucun scraping, tu autorises l'accès toi-même. On ne garde que nom, poste et entreprise ; un ré-import ne crée jamais de doublon.</div>
+                  <div class="conn-sync"><i class="ph ph-arrows-clockwise"></i> Dernière synchro · 22 juin 2026, 09:14 — 148 relations importées</div>
+                </div>
+                <div class="conn-r">
+                  <span class="conn-status ok">Connecté</span>
+                  <button class="btn btn-ghost" data-open="#mDisconnectLinkedIn">Déconnecter</button>
+                </div>
+              </div>
+
+              <!-- Google Agenda — OAuth events.insert (google_calendar.py) -->
+              <div class="conn-row">
+                <span class="conn-ic gcal"><i class="ph ph-google-logo"></i></span>
+                <div class="conn-l">
+                  <div class="conn-name">Google Agenda</div>
+                  <div class="conn-desc">Ajoute tes entretiens et les événements repérés à ton agenda en un clic. Brief peut <b>créer</b> des événements, mais ne lit jamais le reste de ton calendrier (accès en écriture seule). Chaque ajout reste une action explicite de ta part.</div>
+                </div>
+                <div class="conn-r">
+                  <span class="conn-status off">Non connecté</span>
+                  <button class="btn btn-primary" data-haptic data-toast="Redirection vers Google… (démo)">Connecter</button>
+                </div>
+              </div>
+
+              <!-- Export .ics — ics_export.py (sans auth, tous clients) -->
+              <div class="conn-row">
+                <span class="conn-ic ics"><i class="ph ph-calendar-plus"></i></span>
+                <div class="conn-l">
+                  <div class="conn-name">Export calendrier (.ics)</div>
+                  <div class="conn-desc">Pas de compte Google ? Télécharge n'importe quel événement au format <b>.ics</b> standard — il s'importe dans Apple Calendar, Outlook ou Google Agenda, sans aucune connexion ni autorisation. Aucun suivi côté Brief.</div>
+                </div>
+                <div class="conn-r">
+                  <span class="conn-status ok">Toujours dispo</span>
+                  <button class="btn btn-ghost" data-toast="L'export .ics est proposé sur chaque fiche événement ✓">En savoir plus</button>
+                </div>
+              </div>
+
+              <div class="trust">
+                <i class="ph ph-shield-check" style="font-size:18px;color:var(--good)"></i>
+                <p>Tes accès sont chiffrés au repos et révocables à tout moment. Déconnecter un service efface ses jetons — tes relations et événements déjà importés, eux, restent à toi.</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ 7 · ABONNEMENT ============ -->
+          <section class="pref-sec" id="s-abo">
+            <article class="card reveal">
+              <div class="sec-head">
+                <h2>Abonnement</h2>
+                <p>Ton plan, ta facturation, et la liberté de faire une pause quand la vie change.</p>
+              </div>
+
+              <div class="sub-grid">
+                <div class="sub-meta">
+                  <div class="sub-line">
+                    <span class="k">Plan actuel</span>
+                    <span class="v"><span class="plan-badge"><b>Premium</b><span class="pm">9,90 € / mois</span></span></span>
+                  </div>
+                  <div class="sub-line">
+                    <span class="k">Prochaine facturation</span>
+                    <span class="v">12 juil. 2026</span>
+                  </div>
+                  <div class="sub-line">
+                    <span class="k">Moyen de paiement</span>
+                    <span class="v"><span class="card-mini"><span class="visa">VISA</span> <span class="card-num">···· 4242</span></span></span>
+                  </div>
+
+                  <div class="field-block" style="border-top:1px solid var(--line-2);margin-top:6px;padding-top:16px">
+                    <div class="f-name" style="margin-bottom:10px">Historique de facturation</div>
+                    <div class="invoice-row"><span class="iv-d">12 juin 2026</span><span class="iv-a">9,90 €</span><a href="#" data-toast="Facture téléchargée ✓">Reçu</a></div>
+                    <div class="invoice-row"><span class="iv-d">12 mai 2026</span><span class="iv-a">9,90 €</span><a href="#" data-toast="Facture téléchargée ✓">Reçu</a></div>
+                    <div class="invoice-row"><span class="iv-d">12 avr. 2026</span><span class="iv-a">9,90 €</span><a href="#" data-toast="Facture téléchargée ✓">Reçu</a></div>
+                  </div>
+                </div>
+
+                <div class="sub-actions">
+                  <button class="btn btn-primary btn-lg" data-open="#mPause" data-haptic>Mettre en pause</button>
+                  <p class="small muted" style="text-align:center;line-height:1.5">Garde tes crédits et ton historique. On te prévient quand ton marché bouge.</p>
+                  <button class="cancel-link" data-open="#mCancel">Résilier mon abonnement</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+        </div><!-- /pref-content -->
+      </div><!-- /pref-layout -->
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODAL · SUPPRESSION COMPTE (RGPD Art. 17) ============ -->
+<div class="modal-bg" id="mDelete">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Supprimer ton compte ?</h3>
+      <button class="x" data-close aria-label="Fermer">✕</button>
+    </div>
+    <p class="modal-sub">Cette action est <b>définitive</b>. Ton Brief, ton historique, tes crédits (47) et tes données seront effacés sous 30 jours, conformément à l'Article 17 du RGPD. On ne peut pas revenir en arrière.</p>
+    <ul class="keep-list">
+      <li><i class="ph ph-check" style="font-size:16px;color:var(--good)"></i>Tu peux d'abord <b>exporter tes données</b> (Article 15) si tu veux en garder une copie.</li>
+    </ul>
+    <div style="display:flex;gap:10px;margin-top:22px">
+      <button class="btn btn-ghost" data-close style="flex:1">Annuler</button>
+      <button class="btn btn-ghost" data-close data-toast="Compte programmé pour suppression" style="flex:1;border-color:rgba(192,57,43,.4);color:var(--danger)">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL · DÉCONNECTER LINKEDIN ============ -->
+<div class="modal-bg" id="mDisconnectLinkedIn">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Déconnecter LinkedIn ?</h3>
+      <button class="x" data-close aria-label="Fermer">✕</button>
+    </div>
+    <p class="modal-sub">Brief n'aura plus accès à tes relations LinkedIn et n'importera plus de nouveaux contacts. Ton autorisation (jeton d'accès) sera <b>effacée</b>.</p>
+    <ul class="keep-list">
+      <li><i class="ph ph-check" style="font-size:16px;color:var(--good)"></i>Les 148 contacts déjà importés <b>restent</b> dans ton réseau — rien n'est supprimé.</li>
+      <li><i class="ph ph-check" style="font-size:16px;color:var(--good)"></i>Tu pourras reconnecter LinkedIn quand tu veux, sans perdre tes fiches.</li>
+    </ul>
+    <div style="display:flex;gap:10px;margin-top:22px">
+      <button class="btn btn-ghost" data-close style="flex:1">Annuler</button>
+      <button class="btn btn-ghost" data-close data-toast="LinkedIn déconnecté ✓" style="flex:1;border-color:rgba(142,27,92,.4);color:var(--magenta-deep)">Déconnecter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL · METTRE EN PAUSE ============ -->
+<div class="modal-bg" id="mPause">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Une pause, pas un adieu</h3>
+      <button class="x" data-close aria-label="Fermer">✕</button>
+    </div>
+    <p class="modal-sub">Tu as trouvé un job — ou tu fais une pause ? Mets ton abonnement en pause <b>1 à 3 mois</b> : tu gardes tes crédits, ton Brief et ton historique, et on te prévient quand ton marché bouge.</p>
+
+    <div class="dur-pick" data-durpick>
+      <button class="dur-opt on"><b>1</b><span>mois</span></button>
+      <button class="dur-opt"><b>2</b><span>mois</span></button>
+      <button class="dur-opt"><b>3</b><span>mois</span></button>
+    </div>
+
+    <ul class="keep-list">
+      <li><i class="ph ph-check" style="font-size:16px;color:var(--good)"></i>Tes 47 crédits restent au chaud, sans expiration.</li>
+      <li><i class="ph ph-check" style="font-size:16px;color:var(--good)"></i>Aucun prélèvement pendant la pause.</li>
+      <li><i class="ph ph-check" style="font-size:16px;color:var(--good)"></i>On te fait signe dès qu'une opportunité forte apparaît.</li>
+    </ul>
+
+    <button class="btn btn-primary btn-lg" data-close data-toast="Abonnement mis en pause ✓" style="width:100%;margin-top:20px">Mettre en pause <span id="pauseDur">1 mois</span></button>
+  </div>
+</div>
+
+<!-- ============ MODAL · RÉSILIER (win-back, propose d'abord la pause) ============ -->
+<div class="modal-bg" id="mCancel">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Avant de partir…</h3>
+      <button class="x" data-close aria-label="Fermer">✕</button>
+    </div>
+    <p class="modal-sub">Et si tu mettais juste en pause ? Tu gardes tout, sans payer — et tu reviens quand tu veux. En résiliant maintenant, tu perdrais :</p>
+
+    <ul class="keep-list">
+      <li><i class="ph ph-x" style="font-size:16px;color:var(--magenta-deep)"></i>Ton suivi de valeur de marché (82/100, Top 12 %).</li>
+      <li><i class="ph ph-x" style="font-size:16px;color:var(--magenta-deep)"></i>Le résumé hebdo et les alertes « qui recrute ton profil ».</li>
+      <li><i class="ph ph-x" style="font-size:16px;color:var(--magenta-deep)"></i>Ton historique de Briefs et ta progression vers « Limpide ».</li>
+    </ul>
+
+    <button class="btn btn-primary btn-lg" data-close data-open="#mPause" style="width:100%;margin-top:20px">Mettre en pause plutôt</button>
+    <div style="text-align:center;margin-top:14px">
+      <button class="cancel-link" data-close data-toast="Abonnement résilié — actif jusqu'au 12 juil.">Résilier quand même</button>
+    </div>
+  </div>
+</div>
+
+<!-- JS spécifique écran 12 : sous-nav ancre (scroll-spy), toggles/segments/pills, confirmation « Enregistré ✓ », pause -->
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- confirmation discrète « Enregistré ✓ » : badge le plus proche + toast léger ---- */
+  function confirmSaved(el){
+    var field = el.closest('.field, .field-block, .priv-focal');
+    var badge = field && field.querySelector('.saved');
+    if(badge){
+      badge.classList.add('show');
+      clearTimeout(badge._t);
+      badge._t = setTimeout(function(){ badge.classList.remove('show'); }, 2200);
+    } else {
+      if(window.briefToast) briefToast('Enregistré ✓');
+    }
+    if(window.briefHaptic) briefHaptic(10);
+  }
+
+  /* tout contrôle marqué [data-save] confirme au changement/clic */
+  document.querySelectorAll('input[data-save], select[data-save], textarea[data-save]').forEach(function(el){
+    var ev = (el.type==='checkbox'||el.tagName==='SELECT') ? 'change' : 'input';
+    var deb;
+    el.addEventListener(ev, function(){
+      clearTimeout(deb);
+      deb = setTimeout(function(){ confirmSaved(el); }, ev==='input'?500:0);
+    });
+  });
+
+  /* ---- segments canal (email / push) ---- */
+  document.querySelectorAll('[data-seg]').forEach(function(seg){
+    seg.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(){
+        if(b.disabled) return;
+        seg.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        confirmSaved(seg);
+      });
+    });
+  });
+
+  /* ---- pills sélectionnables (multi par défaut, mono si [data-single]) ---- */
+  document.querySelectorAll('[data-pickset]').forEach(function(set){
+    var single = set.hasAttribute('data-single');
+    set.querySelectorAll('.pick').forEach(function(p){
+      p.addEventListener('click', function(){
+        if(single){ set.querySelectorAll('.pick').forEach(function(x){ x.classList.remove('on'); }); p.classList.add('on'); }
+        else { p.classList.toggle('on'); }
+        confirmSaved(set);
+      });
+    });
+  });
+
+  /* ---- slider seuil : valeur live ---- */
+  var thr = document.getElementById('thr'), thrVal = document.getElementById('thrVal');
+  if(thr && thrVal){ thr.addEventListener('input', function(){ thrVal.textContent = thr.value; }); }
+
+  /* ---- boutons à toast simple (pas un réglage) ---- */
+  document.querySelectorAll('[data-toast]').forEach(function(b){
+    b.addEventListener('click', function(){ if(window.briefToast) briefToast(b.getAttribute('data-toast')); });
+  });
+
+  /* ---- modal pause : durée choisie reportée sur le bouton ---- */
+  var durPick = document.querySelector('[data-durpick]'), pauseDur = document.getElementById('pauseDur');
+  if(durPick){
+    durPick.querySelectorAll('.dur-opt').forEach(function(o){
+      o.addEventListener('click', function(){
+        durPick.querySelectorAll('.dur-opt').forEach(function(x){ x.classList.remove('on'); });
+        o.classList.add('on');
+        var n = o.querySelector('b').textContent;
+        if(pauseDur) pauseDur.textContent = n + (n==='1'?' mois':' mois');
+        if(window.briefHaptic) briefHaptic(10);
+      });
+    });
+  }
+
+  /* ---- sous-nav : scroll-spy + scroll doux (un seul accent à la fois) ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.subnav a[data-sub]'));
+  var secs = links.map(function(l){ return document.getElementById(l.dataset.sub); });
+
+  links.forEach(function(l){
+    l.addEventListener('click', function(){ if(window.briefHaptic) briefHaptic(8); });
+  });
+
+  function setActive(id){
+    links.forEach(function(l){ l.classList.toggle('on', l.dataset.sub===id); });
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting) setActive(e.target.id); });
+    }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+    secs.forEach(function(s){ if(s) io.observe(s); });
+  }
+})();
+</script>
+
+</body>
+</html>

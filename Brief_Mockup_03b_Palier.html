@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Mon palier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<style>
+  /* ============================================================
+     ÉCRAN 03b · MON PALIER — programme de fidélité réhabillé en
+     PALIERS MÉTAL (engagement cumulé à vie, capital qui ne baisse jamais).
+     Réutilise les tokens shared.css. Les composants tier/badge/ref-card
+     sont COPIÉS de l'écran 04 et RÉHABILLÉS en métal (magenta/rainbow → métal).
+     Vocabulaire : palier (engagement, ici) ≠ netteté (écran 04) ≠ solde (écran 06).
+     Discipline de retenue [8] : un seul accent de profondeur (la carte statut).
+     ============================================================ */
+
+  /* ---- Palette MÉTAL (brossé / mat, premium — pas kitsch, pas de rainbow) ---- */
+  :root{
+    --m-bronze:#A6754A;  --m-bronze-bg:rgba(166,117,74,.10);
+    --m-argent:#9AA3A8;  --m-argent-bg:rgba(154,163,168,.13);
+    --m-or:var(--gold);  --m-or-bg:rgba(200,137,59,.12);   /* #C8893B */
+    --m-platine:#B8BDC2; --m-platine-bg:rgba(184,189,194,.14);
+  }
+
+  /* ====== CARTE STATUT FOCALE — le SEUL accent de profondeur de l'écran ======
+     Recette halo [8] adaptée au métal courant (or), jamais empilée. */
+  .status-card{position:relative;border-radius:22px;padding:34px 36px 30px;
+    background:radial-gradient(130% 150% at 100% 0%, rgba(200,137,59,.12), transparent 55%), var(--surface);
+    box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+  .status-top{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+
+  /* emblème métal OR : disque MONOCHROME teinté + fin liseré métal (mat, brossé).
+     Pas une tuile pleine, pas de rainbow. */
+  .emblem{position:relative;flex-shrink:0;width:104px;height:104px;
+    --mc:var(--m-or);--mc-lt:color-mix(in srgb,var(--mc) 44%,#fff);--mc-dk:color-mix(in srgb,var(--mc) 58%,#000);
+    display:flex;align-items:center;justify-content:center;
+    clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    background:linear-gradient(125deg,transparent 22%,rgba(150,180,255,.18) 38%,rgba(210,150,255,.16) 50%,rgba(255,170,200,.15) 62%,rgba(150,230,200,.16) 76%,transparent 90%),radial-gradient(92% 82% at 32% 22%,rgba(255,255,255,.62),transparent 55%),conic-gradient(from 215deg at 50% 48%,var(--mc-lt) 0deg,var(--mc) 58deg,var(--mc-dk) 132deg,var(--mc) 200deg,var(--mc-lt) 262deg,var(--mc) 322deg,var(--mc-lt) 360deg);
+    box-shadow:inset 0 2px 5px rgba(255,255,255,.6), inset 0 -9px 18px rgba(0,0,0,.24);
+    filter:drop-shadow(0 10px 20px rgba(120,80,30,.24))}
+  .emblem .gem{font-family:'Bricolage Grotesque',sans-serif;font-size:38px;line-height:1;color:var(--mc-dk);
+    text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.18)}
+  .status-id{flex:1;min-width:220px}
+  .status-id .kick{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--m-or);
+    display:inline-flex;align-items:center;gap:8px;margin-bottom:8px}
+  .status-id h1{font-size:clamp(26px,3.4vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.05}
+  .status-id h1 b{color:var(--m-or);font-weight:600}
+  .status-id .rank{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink3);margin-top:6px}
+
+  /* frise des paliers — COPIÉE de .tier-row/.tier-step (04), réhabillée métal.
+     done → métal franchi (or), cur → palier courant (anneau or), next → à venir. */
+  .tier-row{display:flex;align-items:center;gap:0;margin:30px 4px 4px}
+  .tier-step{flex:1;text-align:center;position:relative;padding-top:26px}
+  .tier-step .dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--line);border:3px solid var(--bg)}
+  .tier-step::before{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:var(--line)}
+  .tier-step:first-child::before{display:none}
+  .tier-step .tn{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:600;color:var(--ink2)}
+  .tier-step .tp{font-size:11px;color:var(--ink3)}
+  /* paliers franchis = teintés du métal correspondant (mat) */
+  .tier-step.done .dot{background:var(--m-bronze)}
+  .tier-step.done .tn{color:var(--ink1)}
+  .tier-step.t-argent.done .dot{background:var(--m-argent)}
+  .tier-step.done::before{background:linear-gradient(90deg,var(--m-bronze),var(--m-argent))}
+  .tier-step.t-argent.done::before{background:linear-gradient(90deg,var(--m-argent),var(--m-or))}
+  /* palier COURANT = OR, l'unique accent de la frise */
+  .tier-step.cur .dot{background:var(--m-or);box-shadow:0 0 0 5px var(--m-or-bg)}
+  .tier-step.cur .tn{color:var(--m-or)}
+  .tier-step.cur::before{background:linear-gradient(90deg,var(--m-argent),var(--m-or))}
+  /* palier à venir (Platine) = neutre clair */
+  .tier-step.next .dot{background:var(--bg);border:3px solid var(--bg);box-shadow:inset 0 0 0 2px var(--m-platine)}
+
+  /* jauge de progression vers Platine — COPIÉE de .tier-prog/.tier-bar (04), réhabillée
+     en dégradé métal argent→or (plus de cyan→magenta). */
+  .tier-prog{margin:26px 4px 0;padding-top:24px;border-top:1px solid var(--line-2)}
+  .tier-prog-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:11px}
+  .tier-prog-head .tph-l{font-size:13.5px;color:var(--ink2)}
+  .tier-prog-head .tph-l b{color:var(--ink1);font-weight:600}
+  .tier-prog-head .tph-r{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink3)}
+  .tier-prog-head .tph-r b{color:var(--m-or);font-weight:500}
+  .tier-bar{position:relative;height:9px;border-radius:var(--r-pill);background:var(--line-2);overflow:hidden}
+  .tier-bar i{position:absolute;inset:0 auto 0 0;width:var(--tp,68%);border-radius:var(--r-pill);
+    background:linear-gradient(90deg,var(--m-argent),var(--m-or));transform-origin:left;animation:tierFill 1s var(--spring) both}
+  @keyframes tierFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+  /* ====== CARTE « PROCHAIN PALIER » — COPIÉE de .next-tier (04).
+     Bloc secondaire : PAS de halo (le focal, c'est la carte statut). Liseré métal platine
+     fin et mat à la place du rainbow. ====== */
+  .next-tier{margin-top:24px;border-radius:var(--r-card);padding:22px 24px;display:flex;align-items:center;gap:22px;
+    background:var(--surface);border:1px solid var(--line)}
+  .next-tier .nt-emblem{flex-shrink:0;width:62px;height:62px;position:relative;
+    --mc:var(--m-platine);--mc-lt:color-mix(in srgb,var(--mc) 46%,#fff);--mc-dk:color-mix(in srgb,var(--mc) 55%,#000);
+    display:flex;align-items:center;justify-content:center;
+    clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    background:linear-gradient(125deg,transparent 22%,rgba(150,180,255,.16) 38%,rgba(210,150,255,.15) 50%,rgba(255,170,200,.14) 62%,rgba(150,230,200,.15) 76%,transparent 90%),radial-gradient(92% 82% at 32% 22%,rgba(255,255,255,.6),transparent 55%),conic-gradient(from 215deg at 50% 48%,var(--mc-lt) 0deg,var(--mc) 58deg,var(--mc-dk) 132deg,var(--mc) 200deg,var(--mc-lt) 262deg,var(--mc) 322deg,var(--mc-lt) 360deg);
+    box-shadow:inset 0 1px 3px rgba(255,255,255,.6), inset 0 -6px 12px rgba(0,0,0,.2);
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.2));
+    font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:600;color:var(--mc-dk)}
+  .next-tier .nt-body{flex:1;min-width:0}
+  .next-tier .nt-eb{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--ink3);margin-bottom:5px}
+  .next-tier .nt-t{font-family:'Bricolage Grotesque',sans-serif;font-size:18.5px;font-weight:600;color:var(--ink1);line-height:1.15}
+  .next-tier .nt-t b{color:var(--ink1);font-weight:600}
+  .next-tier .nt-rewards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .next-tier .nt-r{display:inline-flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink1);
+    padding:6px 13px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line)}
+  .next-tier .nt-r .ph{font-size:14px;color:var(--m-platine)}
+  .next-tier .nt-r b{font-weight:500}
+  @media(max-width:640px){.next-tier{flex-direction:column;text-align:center}.next-tier .nt-rewards{justify-content:center}}
+
+  /* ====== « CE QUI FAIT MONTER TON CAPITAL » — liste claire (rangées plates) ====== */
+  .cap-card{padding:8px 4px}
+  .cap-row{display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+  .cap-row:last-child{border-bottom:none}
+  .cap-ico{flex-shrink:0;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:var(--m-or-bg);color:var(--m-or)}
+  .cap-ico .ph{font-size:19px}
+  .cap-body{flex:1;min-width:0}
+  .cap-body b{font-size:14.5px;font-weight:600;color:var(--ink1)}
+  .cap-body span{display:block;font-size:12.5px;color:var(--ink3);margin-top:1px}
+  .cap-gain{flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--m-or);
+    padding:5px 12px;border-radius:var(--r-pill);background:var(--m-or-bg);white-space:nowrap}
+  .cap-note{display:flex;align-items:center;gap:9px;margin:14px 20px 8px;font-size:12.5px;color:var(--ink3)}
+  .cap-note .ph{font-size:15px;color:var(--m-or)}
+
+  /* ====== RÉCAP DES 4 PALIERS — COPIÉ de .tier-perks (04), plat/secondaire, sans halo.
+     Réhabillé : l'accent du palier courant passe en OR (métal). ====== */
+  .tier-perks{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:0;padding:6px 0}
+  @media(max-width:640px){.tier-perks{grid-template-columns:repeat(2,1fr);gap:18px}}
+  .perk{text-align:center;padding:8px 14px;position:relative;opacity:.66}
+  .perk.cur{opacity:1}
+  .perk + .perk::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line-2)}
+  @media(max-width:640px){.perk + .perk::before{display:none}}
+  .perk .pgem{font-size:17px;line-height:1;margin-bottom:8px}
+  .perk.t-bronze  .pgem{color:var(--m-bronze)}
+  .perk.t-argent  .pgem{color:var(--m-argent)}
+  .perk.t-or      .pgem{color:var(--m-or)}
+  .perk.t-platine .pgem{color:var(--m-platine)}
+  .perk .pt{font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px;font-weight:600;color:var(--ink2)}
+  .perk.cur .pt{color:var(--m-or)}
+  .perk .pc{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink1);margin-top:5px;font-weight:500}
+  .perk.cur .pc{color:var(--m-or)}
+  .perk .pd{font-size:11px;color:var(--ink3);margin-top:5px;line-height:1.4}
+
+  /* ====== SECTION HEADS (repris de 04) ====== */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:46px 0 18px}
+  .sec-head h2{font-size:20px;font-weight:600}
+  .sec-head .hint{font-family:'Inter';font-size:12px;color:var(--ink3)}
+
+  /* ====== MÉDAILLES / JALONS — COPIÉ VERBATIM de 04 (PNG Canva détourés) ====== */
+  .grid.g3{gap:16px}
+  .badge{padding:22px 14px 20px;gap:11px;border-radius:18px;overflow:visible}
+  .badge .ico{position:relative;width:96px;height:96px;display:inline-block;background:none;box-shadow:none}
+  .badge .ico img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .3s var(--spring);filter:drop-shadow(0 8px 14px rgba(28,26,21,.16))}
+  .badge.unlocked:hover .ico img{transform:translateY(-3px) rotate(-3deg) scale(1.03)}
+  .badge.locked .ico img{filter:grayscale(.82) opacity(.5)}
+  .badge.locked .ico::after{content:"🔒";position:absolute;right:2px;bottom:4px;font-size:13px;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--surface);box-shadow:0 3px 8px -3px rgba(0,0,0,.35)}
+  .badge .bd b{color:var(--ink2)}
+  .badge.locked .cond{font-family:'Inter';font-size:10px;color:var(--ink3);margin-top:2px;line-height:1.4}
+
+  /* ====== PARRAINAGE — COPIÉ de .ref-card (04).
+     Dégradé violet/magenta = l'accent UNIQUE de CETTE carte (carte récompense),
+     conservé tel quel : c'est une carte secondaire distincte, pas le focal métal. ====== */
+  .ref-card{position:relative;border-radius:var(--r-card);overflow:hidden;color:#fff;padding:30px 30px 28px;background:linear-gradient(140deg,var(--purple-2),var(--purple) 55%,var(--magenta-deep))}
+  .ref-card .eyebrow{color:var(--cyan)}
+  .ref-card .eyebrow::before{background:var(--cyan)}
+  .ref-card h2{color:#fff;font-size:23px;font-weight:600}
+  .ref-card .rsub{color:rgba(243,233,241,.82);font-size:14.5px;max-width:48ch;margin-top:8px}
+  .ref-faces{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0 20px;position:relative;z-index:1}
+  .ref-face{flex:1;min-width:150px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px}
+  .ref-face .rf-n{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:600;color:#fff;display:flex;align-items:baseline;gap:6px}
+  .ref-face .rf-n small{font-size:12px;font-family:'Inter',sans-serif;color:var(--cyan)}
+  .ref-face .rf-l{font-size:12.5px;color:rgba(243,233,241,.78);margin-top:2px}
+  .ref-field{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .ref-input{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border-radius:12px;padding:11px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink1)}
+  .ref-input .ph{font-size:15px;color:var(--magenta);flex-shrink:0}
+  .ref-input span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn.btn-cyan{background:var(--cyan);color:var(--purple)}
+  .btn.btn-cyan:hover{transform:translateY(-1px)}
+
+  /* ====== PIED DE RÉASSURANCE (acquis pour toujours, aucune décote) ====== */
+  .reassure{display:flex;align-items:center;gap:12px;margin-top:28px;padding:16px 20px;border-radius:14px;
+    background:var(--surface-2);border:1px solid var(--line)}
+  .reassure .ph{flex-shrink:0;font-size:20px;color:var(--m-or)}
+  .reassure p{font-size:13px;color:var(--ink2);line-height:1.5}
+  .reassure p b{color:var(--ink1);font-weight:600}
+</style>
+</head>
+<body data-page="03b">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Mon palier</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier d'engagement"><span class="d" style="color:var(--gold)">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ============================================================ -->
+      <!-- 1 · INTRO                                                     -->
+      <!-- ============================================================ -->
+      <section class="reveal" style="margin-bottom:24px">
+        <div class="eyebrow" style="color:var(--gold)">Mon palier</div>
+        <h1 class="page-title serif">Ton palier · <span style="color:var(--gold)">Or</span></h1>
+        <p class="lead">Ton engagement avec Brief, gravé dans le métal — il ne fait que monter, jamais de décote.</p>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 2 · CARTE STATUT FOCALE (l'unique accent de profondeur)       -->
+      <!-- ============================================================ -->
+      <section class="status-card reveal">
+        <div class="status-top">
+          <div class="emblem breathe" aria-hidden="true"><span class="gem serif">◆</span></div>
+          <div class="status-id">
+            <div class="kick">Palier d'engagement · à vie</div>
+            <h1 class="serif">Tu es <b>Or</b></h1>
+            <div class="rank">3ᵉ palier sur 4 · capital acquis pour toujours</div>
+          </div>
+        </div>
+
+        <!-- frise Bronze ● ─ Argent ● ─ Or ◉ ─ Platine ○ -->
+        <div class="tier-row">
+          <div class="tier-step t-bronze done"><span class="dot"></span><div class="tn serif">Bronze</div><div class="tp">Franchi</div></div>
+          <div class="tier-step t-argent done"><span class="dot"></span><div class="tn serif">Argent</div><div class="tp">Franchi</div></div>
+          <div class="tier-step t-or cur"><span class="dot"></span><div class="tn serif">Or</div><div class="tp">Tu es ici</div></div>
+          <div class="tier-step t-platine next" data-tierup="Platine" title="Simuler le passage Platine" style="cursor:pointer"><span class="dot"></span><div class="tn serif">Platine</div><div class="tp">Dernier palier</div></div>
+        </div>
+
+        <!-- jauge de progression vers Platine -->
+        <div class="tier-prog">
+          <div class="tier-prog-head">
+            <span class="tph-l">Encore <b>3 candidatures suivies</b> et tu passes <b>Platine</b></span>
+            <span class="tph-r"><b>82</b> % vers Platine</span>
+          </div>
+          <div class="tier-bar" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Progression d'engagement vers le palier Platine"><i style="--tp:82%"></i></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 3 · CARTE « PROCHAIN PALIER » (secondaire, sans halo)         -->
+      <!-- ============================================================ -->
+      <section class="next-tier reveal" data-tierup="Platine" title="Simuler le passage Platine" style="cursor:pointer;margin-top:18px">
+        <div class="nt-emblem serif">◆</div>
+        <div class="nt-body">
+          <div class="nt-eb">Prochain palier</div>
+          <div class="nt-t serif">À <b>Platine</b>, tu atteins le sommet — l'engagement le plus reconnu de Brief</div>
+          <div class="nt-rewards">
+            <span class="nt-r"><i class="ph ph-coins"></i><b>+45 crédits</b>/mois</span>
+            <span class="nt-r"><i class="ph ph-graduation-cap"></i><b>Coaching négo</b> prioritaire</span>
+            <span class="nt-r"><i class="ph ph-seal-check"></i><b>Statut acquis</b> à vie</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 4 · CE QUI FAIT MONTER TON CAPITAL                            -->
+      <!-- ============================================================ -->
+      <div class="sec-head reveal">
+        <h2 class="serif">Ce qui fait monter ton capital</h2>
+        <span class="hint">Chaque geste compte — et reste acquis.</span>
+      </div>
+      <section class="card cap-card reveal" style="padding:8px 4px">
+        <div class="cap-row">
+          <span class="cap-ico"><i class="ph ph-paper-plane-tilt"></i></span>
+          <div class="cap-body"><b>Candidature suivie</b><span>Tu postules et tu tiens le suivi jusqu'au bout.</span></div>
+          <span class="cap-gain">+3 / candidature</span>
+        </div>
+        <div class="cap-row">
+          <span class="cap-ico"><i class="ph ph-check-circle"></i></span>
+          <div class="cap-body"><b>Brief porté à 100 %</b><span>Ton Brief devient limpide, complet et signé.</span></div>
+          <span class="cap-gain">+25</span>
+        </div>
+        <div class="cap-row">
+          <span class="cap-ico"><i class="ph ph-flag-banner"></i></span>
+          <div class="cap-body"><b>Jalon entretien / offre</b><span>Un entretien décroché, une offre reçue — un cap franchi.</span></div>
+          <span class="cap-gain">+10 / jalon</span>
+        </div>
+        <div class="cap-row">
+          <span class="cap-ico"><i class="ph ph-users-three"></i></span>
+          <div class="cap-body"><b>Parrainage validé</b><span>Un proche crée son Brief grâce à toi.</span></div>
+          <span class="cap-gain">+15 / filleul</span>
+        </div>
+        <div class="cap-row">
+          <span class="cap-ico"><i class="ph ph-hourglass-medium"></i></span>
+          <div class="cap-body"><b>Ancienneté</b><span>Le temps passé avec Brief compte, doucement mais sûrement.</span></div>
+          <span class="cap-gain">+2 / mois</span>
+        </div>
+        <div class="cap-note">
+          <i class="ph ph-lock-key"></i>
+          <span>Ton capital ne se dépense jamais et ne redescend jamais.</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 5 · RÉCAP DES 4 PALIERS (plat, secondaire, sans halo)         -->
+      <!-- ============================================================ -->
+      <div class="sec-head reveal">
+        <h2 class="serif">Les 4 paliers</h2>
+        <span class="hint">Perks cumulatifs — tu gardes tout ce que tu débloques.</span>
+      </div>
+      <section class="card reveal" style="padding:14px 8px">
+        <div class="tier-perks">
+          <div class="perk t-bronze"><div class="pgem serif">◆</div><div class="pt serif">Bronze</div><div class="pc">+5 / mois</div><div class="pd">Crédits bonus + jalons débloqués.</div></div>
+          <div class="perk t-argent"><div class="pgem serif">◆</div><div class="pt serif">Argent</div><div class="pc">+12 / mois</div><div class="pd">+ partage de Brief boosté.</div></div>
+          <div class="perk t-or cur"><div class="pgem serif">◆</div><div class="pt serif">Or · actuel</div><div class="pc">+25 / mois</div><div class="pd">+ accès anticipé aux nouveautés.</div></div>
+          <div class="perk t-platine"><div class="pgem serif">◆</div><div class="pt serif">Platine</div><div class="pc">+45 / mois</div><div class="pd">+ coaching négo prioritaire, à vie.</div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 6 · TES JALONS (badges — markup COPIÉ de 04)                  -->
+      <!-- ============================================================ -->
+      <div class="sec-head reveal">
+        <h2 class="serif">Tes jalons</h2>
+        <span class="hint">Des marqueurs de progrès — pas de course.</span>
+      </div>
+      <div class="grid g3 reveal">
+
+        <div class="badge unlocked" data-celebrate>
+          <span class="ribbon">Débloqué</span>
+          <span class="ico"><img src="medal-01-rapport.png" alt="Médaille Premier rapport"></span>
+          <div class="bt serif">Premier rapport</div>
+          <div class="bd">Ton Brief existe — la première version est là.</div>
+        </div>
+        <div class="badge unlocked" data-celebrate>
+          <span class="ribbon">Débloqué</span>
+          <span class="ico"><img src="medal-02-candidatures.png" alt="Médaille 10 candidatures"></span>
+          <div class="bt serif">10 candidatures</div>
+          <div class="bd">Tu en as <b>12</b> envoyées. Le mouvement est lancé.</div>
+        </div>
+        <div class="badge unlocked" data-celebrate>
+          <span class="ribbon">Débloqué</span>
+          <span class="ico"><img src="medal-03-entretien.png" alt="Médaille 1er entretien"></span>
+          <div class="bt serif">1er entretien</div>
+          <div class="bd">Premier entretien décroché — ton Brief travaille pour toi.</div>
+        </div>
+
+        <div class="badge locked" data-unlock title="Clique pour simuler le déblocage">
+          <span class="ico"><img src="medal-04-offre.png" alt="Médaille 1re offre"></span>
+          <div class="bt serif">1re offre</div>
+          <div class="bd">À débloquer</div>
+          <div class="cond">Reçois une proposition d'embauche</div>
+        </div>
+        <div class="badge locked" data-unlock title="Clique pour simuler le déblocage">
+          <span class="ico"><img src="medal-05-profil.png" alt="Médaille Profil 100%"></span>
+          <div class="bt serif">Profil 100 %</div>
+          <div class="bd">À débloquer</div>
+          <div class="cond">Atteins une netteté de 100 %</div>
+        </div>
+        <div class="badge locked" data-unlock title="Clique pour simuler le déblocage">
+          <span class="ico"><img src="medal-06-mentor.png" alt="Médaille Mentor"></span>
+          <div class="bt serif">Mentor · 1 / 3</div>
+          <div class="bd">À débloquer</div>
+          <div class="cond">Parraine 3 personnes qui créent leur Brief</div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 7 · PARRAINAGE double-face (COPIÉ de 04)                      -->
+      <!-- ============================================================ -->
+      <section class="ref-card reveal" style="margin-top:46px">
+        <div class="eyebrow">Parrainage</div>
+        <h2 class="serif">+20 pour toi <span style="opacity:.65">ET</span> pour lui</h2>
+        <p class="rsub">Un proche clarifie sa carrière, vous gagnez tous les deux. Aucune limite, aucun piège — juste deux Briefs qui se précisent ensemble. Et chaque filleul validé fait monter ton palier.</p>
+        <div class="ref-faces">
+          <div class="ref-face"><div class="rf-n tnum">+20 <small>crédits</small></div><div class="rf-l">Pour toi, dès qu'il crée son Brief</div></div>
+          <div class="ref-face"><div class="rf-n tnum">+20 <small>crédits</small></div><div class="rf-l">Pour lui, sur son compte à l'arrivée</div></div>
+        </div>
+        <div class="ref-field">
+          <div class="ref-input">
+            <i class="ph ph-link"></i>
+            <span>app.brief.fr/r/camille-l</span>
+          </div>
+          <button class="btn btn-cyan" data-copy="https://app.brief.fr/r/camille-l" data-haptic>
+            <i class="ph ph-copy" style="font-size:16px"></i>
+            Copier mon lien
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 8 · PIED DE RÉASSURANCE                                       -->
+      <!-- ============================================================ -->
+      <div class="reassure reveal">
+        <i class="ph ph-shield-check"></i>
+        <p><b>Acquis pour toujours.</b> Ton palier ne redescend jamais — aucune décote, aucune perte de capital, jamais.</p>
+      </div>
+
+    </main>
+  </div>
+</div>
+</body>
+</html>

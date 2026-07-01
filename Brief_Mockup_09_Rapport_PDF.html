@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Rapport de valeur de marché — Camille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#BF267D; --magenta-deep:#8E1B5C; --purple:#450E45; --cyan:#89E6EB; --cyan-deep:#3FA8AE; --cream:#F5F4F2;
+  --ink1:#1C1A17; --ink2:#5A544B; --ink3:#8C8676; --line:#EAE6DF; --good:#2C6E66; --warn:#C8893B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E8E5DF;font-family:'Inter',system-ui,sans-serif;color:var(--ink1);-webkit-font-smoothing:antialiased;padding:36px 14px 60px}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;letter-spacing:-.015em;line-height:1.12}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:-.01em}
+
+/* action bar (écran seulement) */
+.actions{position:fixed;top:18px;right:18px;display:flex;gap:10px;z-index:50}
+.actions a,.actions button{font-family:'Inter',sans-serif;font-size:12.5px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;text-decoration:none;box-shadow:0 8px 22px -14px rgba(0,0,0,.4)}
+.actions .dl{background:var(--magenta);color:#fff;border-color:var(--magenta);font-weight:600}
+
+/* page A4 */
+.page{max-width:780px;margin:0 auto 22px;background:#fff;border-radius:6px;box-shadow:0 22px 60px -34px rgba(28,26,21,.45);padding:54px 56px;position:relative}
+.page-cap{position:absolute;top:22px;right:56px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.foot-line{position:absolute;bottom:22px;left:56px;right:56px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.04em;color:var(--ink3);border-top:1px solid var(--line);padding-top:8px}
+
+/* cover */
+.cover .brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:24px;letter-spacing:-.02em}
+.cover .brand span{color:var(--magenta)}
+.cover .eyebrow{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--magenta);margin:60px 0 14px}
+.cover h1{font-size:40px;letter-spacing:-.025em;max-width:14ch;margin-bottom:18px}
+.cover .who{font-size:17px;color:var(--ink2);margin-bottom:46px}
+.cover .who b{color:var(--ink1)}
+.cover .hero-score{display:flex;align-items:center;gap:26px;padding:30px;border-radius:18px;background:var(--cream);border:1px solid var(--line)}
+.cover .hero-score .big{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:64px;color:var(--magenta);line-height:.9}
+.cover .hero-score .big small{font-size:26px;color:var(--ink3)}
+.cover .hero-score .pill{display:inline-block;font-size:13px;font-weight:600;padding:6px 14px;border-radius:100px;background:rgba(191,38,125,.10);color:var(--magenta);margin-bottom:8px}
+.cover .hero-score .ht{font-size:14.5px;color:var(--ink2);max-width:34ch}
+.cover .date{margin-top:40px;font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;font-size:12px;color:var(--ink3)}
+
+.sec-eyebrow{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.sec-eyebrow .n{width:24px;height:24px;border-radius:7px;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+h2.sec{font-size:27px;margin-bottom:14px;letter-spacing:-.02em}
+p{font-size:14.5px;line-height:1.65;color:var(--ink2);margin-bottom:14px;max-width:64ch}
+p b{color:var(--ink1)}
+.lead{font-size:16.5px;color:var(--ink1)}
+
+/* salary gauge */
+.sal{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:26px;margin:18px 0}
+.sal .range{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:30px;margin-bottom:6px}
+.sal .gauge{height:12px;border-radius:100px;background:linear-gradient(90deg,#E7DFD2,var(--cyan),var(--magenta));position:relative;margin:26px 0 8px}
+.sal .gauge .you{position:absolute;top:-7px;width:4px;height:26px;border-radius:3px;background:var(--ink1);left:18%}
+.sal .gauge .mk{position:absolute;top:-7px;width:4px;height:26px;border-radius:3px;background:rgba(28,26,21,.3);left:62%}
+.sal .lbls{display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:10.5px;color:var(--ink3)}
+.sal .verdict{margin-top:18px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--warn)}
+.sal .verdict .b{font-family:'Bricolage Grotesque',sans-serif;font-size:22px}
+
+/* rarity */
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:18px 0}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--magenta)}
+
+/* companies */
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.comp .c{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:12px}
+.comp .c .lg{width:34px;height:34px;border-radius:9px;background:rgba(191,38,125,.08);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.comp .c .cn{font-weight:600;font-size:14px}
+.comp .c .cs{font-size:11.5px;color:var(--ink3)}
+.comp .c .sig{margin-left:auto;font-family:'Inter',sans-serif;font-size:9.5px;padding:3px 8px;border-radius:6px;background:rgba(44,110,102,.12);color:var(--good)}
+.more{font-size:13px;color:var(--ink3);text-align:center;margin-top:6px;font-style:italic}
+
+/* forces */
+.force{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
+.force:first-of-type{border-top:none}
+.force .nn{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:27px;color:var(--magenta);line-height:1;width:42px;flex-shrink:0}
+.force h3{font-size:17px;margin-bottom:4px}
+.force p{margin-bottom:0;font-size:13.5px}
+
+/* action plan */
+.step{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+.step .ic{width:30px;height:30px;border-radius:9px;background:rgba(191,38,125,.10);color:var(--magenta);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Inter',sans-serif;font-size:13px;font-weight:600}
+.step .st b{color:var(--ink1)}
+.step .st{font-size:14px;color:var(--ink2)}
+.cta-final{margin-top:24px;background:var(--purple);color:#fff;border-radius:16px;padding:26px;text-align:center}
+.cta-final h3{color:#fff;font-size:22px;margin-bottom:8px}
+.cta-final p{color:rgba(243,233,241,.85);max-width:46ch;margin:0 auto 16px}
+.cta-final .b{display:inline-block;background:var(--magenta);color:#fff;font-weight:600;padding:13px 26px;border-radius:12px;text-decoration:none}
+
+.src{font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;font-size:11.5px;color:var(--ink3);background:var(--cream);border-radius:10px;padding:12px 14px;margin-top:8px}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;padding:0}
+  .actions{display:none}
+  .page{box-shadow:none;margin:0;max-width:none;border-radius:0;padding:0 0 10mm;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+  .page-cap{right:0} .foot-line{left:0;right:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:560px){.page{padding:34px 22px}.comp{grid-template-columns:1fr}.cover h1{font-size:34px}.cover .hero-score{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+
+<div class="actions">
+  <a class="back" href="Brief_Mockup_08_Email.html">← Email</a>
+  <button class="dl" onclick="window.print()">⬇ Enregistrer en PDF</button>
+</div>
+
+<!-- COUVERTURE -->
+<section class="page cover">
+  <div class="brand">Brief<span>.</span></div>
+  <div class="eyebrow">Rapport de valeur de marché</div>
+  <h1>Ce que tu vaux, vraiment.</h1>
+  <div class="who"><b>Camille</b> · Product Manager · 6 ans d'expérience · Île-de-France</div>
+  <div class="hero-score">
+    <div class="big">82<small>/100</small></div>
+    <div>
+      <span class="pill">Top 12 % de ton métier</span>
+      <div class="ht">Ta valeur de marché est solide — et tu es probablement <b>sous-valorisée</b> par ton poste actuel. Ce rapport te dit où, de combien, et quoi faire.</div>
+    </div>
+  </div>
+  <div class="date">Généré le 25 juin 2026 · confidentiel · pour toi uniquement</div>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>Camille</span></div>
+</section>
+
+<!-- 1 · VALEUR -->
+<section class="page">
+  <div class="page-cap">01 · Ta valeur</div>
+  <div class="sec-eyebrow"><span class="n">1</span> Ta valeur de marché</div>
+  <h2 class="sec">82/100 — tu es dans le top 12 %.</h2>
+  <p class="lead">Ton score combine la demande pour ton profil, la rareté de tes compétences et ton niveau d'expérience, comparés à l'ensemble des Product Managers en France.</p>
+  <p>Concrètement : sur 100 profils comparables, <b>environ 12 se situent au-dessus de toi</b>. C'est une position de force pour négocier — à condition de la rendre visible. La plupart des candidats sous-estiment ce chiffre, et acceptent des offres en dessous de leur valeur.</p>
+  <p><b>La tendance joue pour toi :</b> ta valeur a progressé de <b>+6 points sur 30 jours</b>, portée par la demande croissante sur la combinaison « product discovery + données ».</p>
+  <div class="src">Méthode : score calculé à partir de 1 240 offres réelles (France Travail), des référentiels INSEE 2025 et de la fréquence des compétences sur le marché. Aucune donnée personnelle utilisée.</div>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>01</span></div>
+</section>
+
+<!-- 2 · SALAIRE -->
+<section class="page">
+  <div class="page-cap">02 · Salaire</div>
+  <div class="sec-eyebrow"><span class="n">2</span> Ta valeur salariale</div>
+  <h2 class="sec">Tu es sous-payée d'environ 14 %.</h2>
+  <p>Pour ton métier, ton expérience et ta région, la fourchette de marché observée est :</p>
+  <div class="sal">
+    <div class="range">58 000 — 72 000 €<span style="font-size:15px;color:var(--ink3);font-family:'Inter',sans-serif;font-weight:400"> brut / an</span></div>
+    <div class="gauge"><span class="you" title="toi"></span><span class="mk" title="médiane"></span></div>
+    <div class="lbls"><span>50 k€</span><span>◆ toi (~58 k€)</span><span>médiane 67 k€</span><span>80 k€</span></div>
+    <div class="verdict"><span class="b">−9 k€</span> d'écart estimé avec la médiane du marché (~14 %).</div>
+  </div>
+  <p><b>Comment le lire :</b> tu te situes en bas de ta fourchette de marché. Un PM de ton niveau avec ta combinaison de compétences se négocie plutôt autour de <b>67-72 k€</b>. L'écart vient surtout d'une valorisation interne figée — pas d'un manque de valeur.</p>
+  <p><b>Note d'honnêteté :</b> les annonces ne publient le salaire que dans ~38 % des cas, surtout pour les cadres. Le réel est donc souvent <b>supérieur</b> à la fourchette affichée — ta marge de négociation est probablement plus haute encore.</p>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>02</span></div>
+</section>
+
+<!-- 3 · RARETÉ -->
+<section class="page">
+  <div class="page-cap">03 · Rareté</div>
+  <div class="sec-eyebrow"><span class="n">3</span> Ta rareté</div>
+  <h2 class="sec">Ta combinaison est dans le top 8 %.</h2>
+  <p>La rareté, c'est ce qui te rend difficile à remplacer — donc ce qui se paie. Ta combinaison <b>« product discovery + données (SQL/analytics) »</b> n'apparaît que chez <b>moins de 8 % des profils PM</b> du marché.</p>
+  <div class="dots" id="dots"></div>
+  <p class="mono" style="font-size:12px;color:var(--ink3)">▮ 8 profils sur 100 ont ta combinaison · 92 ne l'ont pas</p>
+  <p>C'est ton meilleur levier de négociation : tu n'es pas « un PM de plus », tu es un PM <b>qui décide avec la donnée</b> — exactement ce que recherchent les scale-ups qui veulent dé-risquer leurs paris produit.</p>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>03</span></div>
+</section>
+
+<!-- 4 · QUI RECRUTE -->
+<section class="page">
+  <div class="page-cap">04 · Qui recrute</div>
+  <div class="sec-eyebrow"><span class="n">4</span> Qui recrute ton profil</div>
+  <h2 class="sec">47 entreprises cherchent exactement ton profil.</h2>
+  <p>Sur les 1 240 entreprises qui recrutent des PM ce mois-ci en Île-de-France, <b>47 correspondent précisément</b> à ton niveau, ton secteur et tes compétences. Un échantillon :</p>
+  <div class="comp">
+    <div class="c"><span class="lg">D</span><div><div class="cn">Doctolib</div><div class="cs">HealthTech · Senior PM</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">Q</span><div><div class="cn">Qonto</div><div class="cs">Fintech · PM Data</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">A</span><div><div class="cn">Alan</div><div class="cs">InsurTech · PM</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">P</span><div><div class="cn">PayFit</div><div class="cs">HR SaaS · Senior PM</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">S</span><div><div class="cn">Spendesk</div><div class="cs">Fintech · PM Growth</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">P</span><div><div class="cn">Pennylane</div><div class="cs">FinTech · PM</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">B</span><div><div class="cn">BlaBlaCar</div><div class="cs">Marketplace · Senior PM</div></div><span class="sig">Recrute</span></div>
+    <div class="c"><span class="lg">S</span><div><div class="cn">Swile</div><div class="cs">FinTech · PM Data</div></div><span class="sig">Recrute</span></div>
+  </div>
+  <p class="more">… + 39 autres entreprises dans ton rapport en ligne, mises à jour chaque jour.</p>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>04</span></div>
+</section>
+
+<!-- 5 · FORCES -->
+<section class="page">
+  <div class="page-cap">05 · Tes forces</div>
+  <div class="sec-eyebrow"><span class="n">5</span> Tes 3 forces sous-estimées</div>
+  <h2 class="sec">Ce que tu oublies de mettre en avant.</h2>
+  <div class="force"><span class="nn">1</span><div><h3>Décision pilotée par la donnée</h3><p>Tu ne « penses » pas le produit, tu le <b>mesures</b>. En entretien, transforme ça en preuve : une décision où ta lecture des données a changé la roadmap.</p></div></div>
+  <div class="force"><span class="nn">2</span><div><h3>Discovery rigoureuse</h3><p>Ta capacité à invalider une idée avant de coûter cher est rare et chère. Les scale-ups paient pour réduire le risque produit — c'est exactement ça.</p></div></div>
+  <div class="force"><span class="nn">3</span><div><h3>Traduction métier ↔ tech</h3><p>6 ans à faire le pont entre les équipes : un multiplicateur silencieux que tu ne valorises pas dans tes candidatures. Nomme-le.</p></div></div>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>05</span></div>
+</section>
+
+<!-- 6 · PLAN -->
+<section class="page">
+  <div class="page-cap">06 · Plan d'action</div>
+  <div class="sec-eyebrow"><span class="n">6</span> Ton plan d'action</div>
+  <h2 class="sec">Trois mouvements pour être vue à ta juste valeur.</h2>
+  <div class="step"><span class="ic">1</span><div class="st"><b>Repositionne ton pitch</b> sur « PM qui décide avec la donnée » (pas « PM généraliste »). Ça te sort de la comparaison de masse et justifie le haut de fourchette.</div></div>
+  <div class="step"><span class="ic">2</span><div class="st"><b>Vise le bon segment</b> : les 47 entreprises ci-dessus cherchent précisément ton profil. Cibler juste vaut mieux que postuler partout.</div></div>
+  <div class="step"><span class="ic">3</span><div class="st"><b>Négocie avec des chiffres</b> : tu pars de ~58 k€, le marché est à 67-72 k€. Demander +12-18 % n'est pas audacieux, c'est un rattrapage documenté.</div></div>
+  <div class="cta-final">
+    <h3>Brief fait ces 3 mouvements avec toi.</h3>
+    <p>Suivi des 47 entreprises au jour le jour, prépa d'entretien sur-mesure, coaching de négociation — en toute discrétion vis-à-vis de ton employeur actuel.</p>
+    <a class="b" href="#">Essayer Brief gratuitement</a>
+  </div>
+  <div class="src" style="margin-top:18px">Sources : France Travail (offres) · INSEE 2025 (salaires) · base de fréquence des compétences Brief. Couverture salaire des annonces : 38 %. Aucune donnée personnelle n'a été nécessaire pour produire ce rapport. Brief · FUUSHIA · Paris.</div>
+  <div class="foot-line"><span>BRIEF · RAPPORT DE VALEUR</span><span>06</span></div>
+</section>
+
+<script>
+(function(){
+  // remplit la viz de rareté : 8 points actifs sur 100
+  var d=document.getElementById('dots'); if(d){ var on={}; [3,11,17,24,38,52,69,86].forEach(function(i){on[i]=1});
+    for(var i=0;i<100;i++){ var s=document.createElement('i'); if(on[i]) s.className='on'; d.appendChild(s); } }
+})();
+</script>
+</body>
+</html>

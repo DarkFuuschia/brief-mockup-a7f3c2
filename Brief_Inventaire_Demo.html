@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Inventaire des fonctionnalités &amp; projection revenu — démo investisseur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<style>
+  body{background:var(--bg)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+  /* ---------- en-tête ---------- */
+  .doc-head{padding:60px 0 8px}
+  .doc-brand{font-family:'Bricolage Grotesque';font-weight:600;font-size:23px;letter-spacing:-.02em;margin-bottom:22px}
+  .doc-brand span{color:var(--magenta)}
+  .doc-head h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch;font-weight:500;letter-spacing:-.025em}
+  .doc-head h1 em{font-style:italic;color:var(--magenta)}
+  .doc-head .lead{margin-top:18px;font-size:18px}
+  .doc-meta{margin-top:22px;display:flex;gap:9px;flex-wrap:wrap}
+  .doc-meta .chip{font-size:11.5px;padding:6px 12px}
+
+  /* ---------- légende statuts ---------- */
+  .legend{margin-top:26px;display:flex;gap:18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 20px;align-items:center}
+  .legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+  .st{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap}
+  .st.prod{background:var(--good-bg);color:var(--good)}
+  .st.new{background:rgba(191,38,125,.10);color:var(--magenta)}
+  .st.redesign{background:var(--cream);color:var(--brown)}
+
+  /* ---------- compteurs ---------- */
+  .totals{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+  .tcard .n{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:500;letter-spacing:-.02em;color:var(--ink1)}
+  .tcard .n.mag{color:var(--magenta)} .tcard .n.good{color:var(--good)} .tcard .n.brown{color:var(--brown)}
+  .tcard .l{font-size:12.5px;color:var(--ink3);margin-top:4px;line-height:1.4}
+
+  /* ---------- sections ---------- */
+  .sec-lab{font-family:'Inter';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:54px 0 6px;display:flex;align-items:center;gap:12px}
+  .sec-lab::after{content:"";flex:1;height:1px;background:var(--line)}
+  .sec-lab .pin{font-family:'JetBrains Mono',monospace;color:var(--magenta);font-size:12px}
+  .ens-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:8px 0 4px;flex-wrap:wrap}
+  .ens-head h2{font-size:26px;font-weight:600}
+  .ens-head .sub{font-size:14px;color:var(--ink2);max-width:62ch;margin-top:5px}
+  .ens-tally{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink3);white-space:nowrap}
+  .ens-tally b{color:var(--magenta)}
+
+  /* ---------- table de features ---------- */
+  .feat-table{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .frow{display:grid;grid-template-columns:200px 1fr 116px;gap:16px;padding:15px 22px;border-top:1px solid var(--line-2);align-items:start}
+  .frow:first-child{border-top:none}
+  .frow:hover{background:var(--surface-2)}
+  .frow .fname{font-weight:600;font-size:14.5px;color:var(--ink1);line-height:1.35}
+  .frow .fname .scr{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink3);font-weight:400;margin-top:3px;letter-spacing:.02em}
+  .frow .fdesc{font-size:13.5px;color:var(--ink2);line-height:1.5}
+  .frow .fdesc .why{display:block;margin-top:6px;font-size:12.5px;color:var(--magenta-deep);background:rgba(191,38,125,.06);border-left:2px solid var(--magenta);padding:5px 10px;border-radius:0 7px 7px 0}
+  .frow .fdesc .why b{color:var(--magenta-deep)}
+  .frow .fstat{display:flex;justify-content:flex-end}
+  @media(max-width:820px){
+    .frow{grid-template-columns:1fr;gap:7px}
+    .frow .fstat{justify-content:flex-start}
+    .totals{grid-template-columns:repeat(2,1fr)}
+  }
+
+  /* ---------- modèle revenu ---------- */
+  .model{margin-top:20px}
+  .mblock{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:18px}
+  .mblock h3{font-size:19px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+  .mblock h3 .ph{color:var(--magenta);font-size:20px}
+  .mblock .mintro{font-size:14px;color:var(--ink2);max-width:74ch;margin-bottom:16px}
+  .illus{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:7px;background:var(--warn-bg);color:var(--warn);vertical-align:middle;margin-left:8px}
+
+  table.kpi{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}
+  table.kpi th,table.kpi td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+  table.kpi th{font-family:'Inter';font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+  table.kpi td.num,table.kpi th.num{text-align:right;font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+  table.kpi tr:last-child td{border-bottom:none}
+  table.kpi td .hint{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+  table.kpi tr.tot td{border-top:2px solid var(--line);font-weight:600;color:var(--ink1)}
+  table.kpi td.mag{color:var(--magenta);font-weight:600}
+  table.kpi td.good{color:var(--good);font-weight:600}
+
+  .calc{background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;padding:16px 20px;margin:14px 0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink2);line-height:1.85}
+  .calc .step{display:block}
+  .calc .res{color:var(--magenta);font-weight:500}
+  .calc .lbl{color:var(--ink3)}
+
+  .scengrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .scen{border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .scen.bas{background:var(--surface-2)}
+  .scen.base{background:linear-gradient(135deg,#fff,#FCF6FA);border-color:#F0D8E6}
+  .scen .stag{font-family:'Inter';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+  .scen.base .stag{color:var(--magenta)}
+  .scen .big{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:500;letter-spacing:-.02em;color:var(--ink1)}
+  .scen.base .big{color:var(--magenta)}
+  .scen .bl{font-size:12.5px;color:var(--ink3);margin-top:3px}
+  .scen ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:7px}
+  .scen li{position:relative;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.45}
+  .scen li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+  .scen.base li::before{background:var(--magenta)}
+  @media(max-width:820px){.scengrid{grid-template-columns:1fr}}
+
+  .caveats{background:#FFF9F2;border:1px solid var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 14px 14px 0;padding:20px 24px;margin-top:18px}
+  .caveats h4{font-size:15px;margin-bottom:10px;color:var(--ink1);display:flex;align-items:center;gap:8px}
+  .caveats h4 .ph{color:var(--warn)}
+  .caveats ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .caveats li{position:relative;padding-left:20px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+  .caveats li::before{content:"\\203A";position:absolute;left:4px;top:0;color:var(--warn);font-weight:700}
+  .caveats li b{color:var(--ink1)}
+
+  .measure{margin-top:16px;background:var(--good-bg);border:1px solid rgba(44,110,102,.2);border-radius:14px;padding:18px 22px}
+  .measure h4{font-size:14px;color:var(--good);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .measure .ph{color:var(--good)}
+  .measure p{font-size:13.5px;color:var(--ink2);line-height:1.6}
+  .measure code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--surface);padding:1px 6px;border-radius:5px;color:var(--good)}
+
+  /* ---------- synthèse ---------- */
+  .synth{margin-top:22px;background:var(--purple);color:#F3E9F1;border-radius:22px;padding:38px 40px;overflow:hidden;position:relative}
+  .synth::before{content:"";position:absolute;top:-60px;right:-40px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(191,38,125,.4),transparent 70%);pointer-events:none}
+  .synth h2{color:#fff;font-size:26px;margin-bottom:6px}
+  .synth .seyebrow{font-family:'Inter';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+  .synth-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+  .synth-grid .sc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px 20px}
+  .synth-grid .sc .n{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:#fff}
+  .synth-grid .sc .n.cy{color:var(--cyan)}
+  .synth-grid .sc .l{font-size:11.5px;color:rgba(243,233,241,.7);margin-top:4px;line-height:1.4}
+  .synth .msg{position:relative;font-size:15.5px;line-height:1.7;color:rgba(243,233,241,.92);max-width:80ch}
+  .synth .msg b{color:#fff}
+  .synth .msg .cy{color:var(--cyan)}
+  .synth .verdict{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap}
+  .synth .vbox{flex:1;min-width:230px;background:rgba(255,255,255,.05);border-radius:12px;padding:16px 18px}
+  .synth .vbox .vt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+  .synth .vbox.green .vt{color:var(--cyan)}
+  .synth .vbox.amber .vt{color:#E8B978}
+  .synth .vbox p{font-size:13.5px;line-height:1.55;color:rgba(243,233,241,.88)}
+  @media(max-width:820px){.synth-grid{grid-template-columns:repeat(2,1fr)}}
+
+  .docfoot{padding:34px 0 60px;color:var(--ink3);font-size:12.5px;text-align:center;line-height:1.7}
+  .docfoot b{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ EN-TÊTE ============ -->
+  <header class="doc-head">
+    <div class="doc-brand">Brief<span>.</span></div>
+    <div class="eyebrow">Démo investisseur · inventaire &amp; projection conservatrice</div>
+    <h1>Toutes les fonctionnalités des mockups, leur <em>statut prod</em>, et une projection revenu prudente.</h1>
+    <p class="lead">Ce document inventorie les 4 ensembles de maquettes Brief — lead magnet, app candidat, console admin, profil recruteur — distingue ce qui <b>existe déjà en production</b> de ce qui est <b>nouveau</b>, et déroule un modèle KPI&nbsp;→&nbsp;revenu sur 12 mois en scénarios <b>bas</b> et <b>base</b> uniquement. Chiffres assumés comme hypothèses à valider, pas comme promesses.</p>
+    <div class="doc-meta">
+      <span class="chip mag">Persona&nbsp;: Camille Laurent</span>
+      <span class="chip cyan">Design system marque</span>
+      <span class="chip">Source&nbsp;: mockups v3 + grounding repo PharmaSearch</span>
+      <span class="chip good">Posture&nbsp;: conservatrice</span>
+    </div>
+
+    <div class="legend">
+      <span class="lg"><span class="st prod">✅ Existe en prod</span> implémenté &amp; live dans le moteur actuel</span>
+      <span class="lg"><span class="st new">🆕 Nouveau</span> absent du code prod — à construire</span>
+      <span class="lg"><span class="st redesign">♻️ Re-design</span> ré-habillage d'un existant prod</span>
+    </div>
+
+    <div class="totals">
+      <div class="tcard"><div class="n">64</div><div class="l">fonctionnalités inventoriées sur les 4 ensembles</div></div>
+      <div class="tcard"><div class="n good">19</div><div class="l">existent déjà en production (moteur réel)</div></div>
+      <div class="tcard"><div class="n mag">44</div><div class="l">nouvelles — à construire (dont tout le recruteur &amp; le paiement)</div></div>
+      <div class="tcard"><div class="n brown">1</div><div class="l">re-design d'un existant prod</div></div>
+    </div>
+  </header>
+
+  <!-- ============ ENSEMBLE 1 — LEAD MAGNET ============ -->
+  <div class="sec-lab"><span class="pin">01</span> Ensemble · Lead magnet (acquisition, pré-inscription)</div>
+  <div class="ens-head">
+    <div>
+      <h2>Tunnel quiz sans PII → résultat teasé → email → PDF</h2>
+      <div class="sub">Quiz anonyme 100 % cliquable (07) → rapport de valeur floutté avec email-gate (05) → email transactionnel (08) → rapport PDF imprimable (09). Le moteur de scoring existe ; le tunnel d'acquisition lui-même est entièrement à construire.</div>
+    </div>
+    <div class="ens-tally">12 features · dont <b>8 nouvelles</b></div>
+  </div>
+  <div class="feat-table">
+    <div class="frow"><div class="fname">Quiz catégoriel sans PII<span class="scr">07 · Saisie</span></div><div class="fdesc">7 questions cliquables (cartes/chips, multi-select), 0 CV, 0 email, 100 % anonyme.<span class="why"><b>Pourquoi&nbsp;:</b> supprime la friction &amp; la peur RGPD à l'entrée — maximise le taux de complétion du haut de funnel.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Scoring de valeur (LLM + marché)<span class="scr">07 → 05 · cœur</span></div><div class="fdesc">Score /100, percentile, fourchette salariale, rareté, entreprises qui recrutent — calculés sur les feeds &amp; le scoring existants.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Écran « analyse visible »<span class="scr">07 · interstitiel</span></div><div class="fdesc">Animation « on croise les chiffres » (compteurs, sources) qui matérialise la valeur perçue avant le payoff.<span class="why"><b>Pourquoi&nbsp;:</b> labor illusion — donne du poids au résultat &amp; soutient la conversion vers l'email-gate.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Résultat teasé (curiosity gap)<span class="scr">05 · Résultat</span></div><div class="fdesc">Hook révélé (score, « 1 240 entreprises »), payoff floutté (salaire réel, sous-paiement, 3 forces, 47 entreprises).<span class="why"><b>Pourquoi&nbsp;:</b> information gap — convertit la curiosité en adresse email (l'actif d'acquisition).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Email-gate<span class="scr">05 · déverrouillage</span></div><div class="fdesc">Email + prénom débloquent le rapport, animation de reveal séquencée.<span class="why"><b>Pourquoi&nbsp;:</b> capture l'email — point de bascule visiteur → lead activable.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Carte de partage social<span class="scr">05 · viralité</span></div><div class="fdesc">Carte score partageable (LinkedIn / WhatsApp / lien privé) sans révéler la recherche active.<span class="why"><b>Pourquoi&nbsp;:</b> alimente le K-factor viral (~0,17, modeste) — réduit le CAC à la marge.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Bannière confidentialité<span class="scr">05 · trust</span></div><div class="fdesc">« Ta recherche reste 100 % privée » — réassurance shield avant la saisie email.</div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Email transactionnel + pitch<span class="scr">08 · Email</span></div><div class="fdesc">Snapshot du rapport + pitch « fais grimper ta valeur avec Brief » + CTA « Essayer gratuitement ».<span class="why"><b>Pourquoi&nbsp;:</b> 1re boucle d'activation lead → free user.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Séquence lifecycle / emails<span class="scr">08 · envoi</span></div><div class="fdesc">L'envoi &amp; les séquences (J+10/J+20…) reposent sur l'infrastructure lifecycle déjà en prod.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Rapport PDF A4 (6 sections)<span class="scr">09 · PDF</span></div><div class="fdesc">Document imprimable : valeur, salaire réel + sous-paiement, rareté, 47 entreprises, 3 forces, plan d'action.<span class="why"><b>Pourquoi&nbsp;:</b> artefact premium qui justifie l'email &amp; ancre la promesse de marque.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Extraction CV / salaire<span class="scr">09 · données</span></div><div class="fdesc">Le calcul du salaire réel &amp; de la rareté s'appuie sur l'extraction &amp; le scoring existants (ROME 4.0, INSEE/France Travail).</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Sources marché multi-feeds<span class="scr">05/09 · données</span></div><div class="fdesc">« Qui recrute » &amp; couverture issus des feeds France Travail, LBB, LinkedIn, APEC, WTTJ, HelloWork, Adzuna.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+  </div>
+
+  <!-- ============ ENSEMBLE 2 — APP CANDIDAT ============ -->
+  <div class="sec-lab"><span class="pin">02</span> Ensemble · App Brief (candidat, B2C)</div>
+  <div class="ens-head">
+    <div>
+      <h2>Découvrir, Mon Brief, profil, paliers, crédits, candidatures, réseau, messages, préférences, mobile</h2>
+      <div class="sub">Le moteur produit (feed multi-sources, scoring, suivi candidatures, CRM réseau, RGPD, préférences) existe. La couche d'engagement/rétention (Mon Brief, paliers, cap du jour), la monétisation Stripe, l'inbox candidat &amp; le mobile sont nouveaux.</div>
+    </div>
+    <div class="ens-tally">26 features · dont <b>15 nouvelles</b></div>
+  </div>
+  <div class="feat-table">
+    <div class="frow"><div class="fname">Feed de veille multi-type<span class="scr">01 · Découvrir</span></div><div class="fdesc">Feed curaté (offres, événements, actus, personnes) avec filtres par type, score de match, drawer détail.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Filtres offres + live count<span class="scr">01 · Découvrir</span></div><div class="fdesc">Filtres avancés (match %, contrat, salaire min, séniorité) avec compteur de résultats dynamique.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Cap du jour (DAU)<span class="scr">01 · Découvrir</span></div><div class="fdesc">Sélection quotidienne plafonnée de signaux prioritaires — rituel d'ouverture quotidienne.<span class="why"><b>Pourquoi&nbsp;:</b> levier de fréquence d'activité &amp; de rétention quotidienne (habit loop borné, anti-burnout).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Calendrier d'événements<span class="scr">01 · Découvrir</span></div><div class="fdesc">Vue calendaire (salons, confs) avec navigation, légende, détail au clic.<span class="why"><b>Pourquoi&nbsp;:</b> élargit l'utilité au-delà de l'offre — augmente les sessions hors candidature active.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Feedback bounce « pas pour moi »<span class="scr">01 · Découvrir</span></div><div class="fdesc">Skip d'offre avec raison discrète + micro-crédit (+1, plafonné/jour).<span class="why"><b>Pourquoi&nbsp;:</b> casse le ghosting silencieux, récolte un signal first-party (revendable au recruteur) &amp; crédite l'effort.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Artefact « Mon Brief » (netteté)<span class="scr">04 · Mon Brief</span></div><div class="fdesc">Page-artefact flou→net (score, salaire, rareté, 3 forces) qui se précise à mesure qu'on complète le profil.<span class="why"><b>Pourquoi&nbsp;:</b> pièce maîtresse d'engagement — endowed progress + goal-gradient ; transforme la complétude en progression visible (effet réel mais plafonné).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Cockpit (sparkline, pipeline)<span class="scr">04 · Mon Brief</span></div><div class="fdesc">Courbe de valeur 6 mois + pipeline d'entretiens (candidatures→offres) agrégé.</div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Actions contextuelles entretien/négo<span class="scr">04 · Mon Brief</span></div><div class="fdesc">« Préparer un entretien » / « Coacher ma négo » en actions ancrées au Brief.<span class="why"><b>Pourquoi&nbsp;:</b> surface premium activable → support à la conversion payante.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Profil + base de connaissance<span class="scr">03 · Profil</span></div><div class="fdesc">Headline, critères, corpus profond (expériences, formation, certifs, Q&amp;A), ton de Brief.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">RGPD Art. 15/17/21<span class="scr">03/12 · RGPD</span></div><div class="fdesc">Export de données, suppression, opposition — implémentés et conformes.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Onboarding conversationnel<span class="scr">03 · Profil</span></div><div class="fdesc">Complétion guidée du profil — existant prod, ré-exposé via les nudges « +X crédits ».</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Paliers métal (Bronze→Platine)<span class="scr">03b · Palier</span></div><div class="fdesc">Loyalty tier sur engagement cumulé à vie, sans décote, perks additifs + jalons/badges.<span class="why"><b>Pourquoi&nbsp;:</b> renforce la rétention long terme (sunk-cost positif, statut acquis) — gamification = zéro en prod aujourd'hui.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Badges / jalons (médailles)<span class="scr">03b · Palier</span></div><div class="fdesc">Médailles débloquables (1er rapport, candidatures, entretien, offre…) avec célébration.<span class="why"><b>Pourquoi&nbsp;:</b> jalonne le parcours &amp; crée des moments de victoire — soutien marginal à la rétention.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Parrainage double-face<span class="scr">03b/06 · viral</span></div><div class="fdesc">Lien unique, +20/+20 crédits, stats d'invitations.<span class="why"><b>Pourquoi&nbsp;:</b> ouvre une boucle virale (K~0,17, prudent) — réduit légèrement le CAC.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Solde &amp; historique de crédits<span class="scr">06 · Crédits</span></div><div class="fdesc">Solde, journal des crédits gagnés/dépensés — ledger de crédits.<span class="why"><b>Pourquoi&nbsp;:</b> brique de monétisation (0 ligne en prod, price_cents NULL) — prérequis de tout revenu B2C.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Recharge + abonnement (Stripe)<span class="scr">06 · Crédits</span></div><div class="fdesc">Packs ponctuels, abonnement Seeker 9,90 € / Cadre 19–24 €, modal checkout.<span class="why"><b>Pourquoi&nbsp;:</b> le revenu B2C lui-même — entièrement à activer (Stripe = 0 ligne aujourd'hui).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Gagner des crédits (pub/parrain/profil)<span class="scr">06 · Crédits</span></div><div class="fdesc">Pub vidéo (+2), parrainage (+20), complétion profil (+30).<span class="why"><b>Pourquoi&nbsp;:</b> monétisation non-payante (adtech) + boucle d'engagement crédité.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Suivi candidatures (kanban)<span class="scr">10 · Candidatures</span></div><div class="fdesc">Kanban 6 statuts (Postulé→Offre), drawer détail, sélecteur de statut.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">MAJ auto par email entrant<span class="scr">10 · Candidatures</span></div><div class="fdesc">Le statut se met à jour seul depuis les réponses reçues par email (inbound).</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Célébration jalon / halo réponse<span class="scr">10 · Candidatures</span></div><div class="fdesc">Médaille « 1er entretien » + halo arc-en-ciel au passage en « Réponse reçue ».<span class="why"><b>Pourquoi&nbsp;:</b> ritualise les moments forts du parcours — rétention émotionnelle (couche visuelle nouvelle sur un suivi existant).</span></div><div class="fstat"><span class="st redesign">♻️ Re-design</span></div></div>
+    <div class="frow"><div class="fname">Mini-CRM réseau<span class="scr">11 · Réseau</span></div><div class="fdesc">Contacts (rôle@boîte, dernière interaction, note, tags) + nudge « à recontacter ».</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Inbox Messages candidat<span class="scr">16 · Messages</span></div><div class="fdesc">Demandes entrantes recruteur (match + fourchette + « pourquoi toi »), accept/décline, identité masquée, SLA 48 h.<span class="why"><b>Pourquoi&nbsp;:</b> candidat aux commandes, zéro spam — pendant de la boucle de revenu recruteur (chaque demande = 1 crédit de contact dépensé).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Préférences (7 sections)<span class="scr">12 · Préférences</span></div><div class="fdesc">Compte, notifs, scoring, fréquence, confidentialité, connecteurs, abonnement — sans dark pattern.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Connecteurs (LinkedIn/Agenda/email/ICS)<span class="scr">12 · Préférences</span></div><div class="fdesc">LinkedIn DMA, Google Agenda, suivi email entrant, export .ics.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Pause d'abonnement + win-back<span class="scr">12 · Préférences</span></div><div class="fdesc">Mise en pause mise en avant, résiliation via offre de rétention.<span class="why"><b>Pourquoi&nbsp;:</b> réduit le churn volontaire (pause &gt; départ) — dépend de l'activation Stripe.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Widget &amp; push mobile<span class="scr">13 · iPhone</span></div><div class="fdesc">Widget « Mon Brief » (anneau netteté + cap du jour) + push « Ton cap du jour » / « X a répondu ».<span class="why"><b>Pourquoi&nbsp;:</b> présence calme hors-app — réactive les dormants (rétention) sans badges rouges.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+  </div>
+
+  <!-- ============ ENSEMBLE 3 — ADMIN ============ -->
+  <div class="sec-lab"><span class="pin">03</span> Ensemble · Console admin (ops interne)</div>
+  <div class="ens-head">
+    <div>
+      <h2>Vue d'ensemble, segments, orchestration de rétention, observabilité</h2>
+      <div class="sub">L'admin prod est <b>observationnel</b> (santé, funnel, métriques, anomalies, beta-feedback, séquences lifecycle). La couche d'<b>orchestration</b> active (feature-flags, ciblage, A/B, ramp, kill-switch) est nouvelle.</div>
+    </div>
+    <div class="ens-tally">10 features · dont <b>5 nouvelles</b></div>
+  </div>
+  <div class="feat-table">
+    <div class="frow"><div class="fname">Vue d'ensemble + funnel<span class="scr">15 · Overview</span></div><div class="fdesc">DAU, comptes, payants, funnel quiz→email→free→payant — sur FunnelDaily existant.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Métriques rétention / churn<span class="scr">15 · Overview</span></div><div class="fdesc">Cartes M1/M3, churn volontaire, deltas 7 j — sur MetricsDaily existant.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Anomalies actionnables<span class="scr">15 · Overview</span></div><div class="fdesc">Détection d'anomalie (ex. M3 baisse sur segment) + CTA — existant prod.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Observabilité LLM (budget/modèles)<span class="scr">15 · LLM</span></div><div class="fdesc">Jauge de cap budget, répartition Haiku/Sonnet, sparklines — cap LLM existant.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Monitoring sources / runs<span class="scr">15 · Monitoring</span></div><div class="fdesc">Statut des sources, ticks des 24 derniers runs, status page — observabilité existante.</div><div class="fstat"><span class="st prod">✅ Existe en prod</span></div></div>
+    <div class="frow"><div class="fname">Utilisateurs &amp; segments par filtres<span class="scr">15 · Segments</span></div><div class="fdesc">Table dense, bulk-select, segments sauvegardés (palier, netteté, plan, source).<span class="why"><b>Pourquoi&nbsp;:</b> prérequis du ciblage des mécaniques — passe l'admin d'observation à action.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Console mécaniques (feature-flags)<span class="scr">15 · Mécaniques</span></div><div class="fdesc">Toggle on/off par mécanique (crédits, paliers, badges, parrainage, cap, push) avec état.<span class="why"><b>Pourquoi&nbsp;:</b> permet d'activer la rétention progressivement &amp; de la mesurer — l'admin prod ne fait pas ça.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Ciblage / ramp / A-B<span class="scr">15 · Mécaniques</span></div><div class="fdesc">Ciblage par user/segment, montée en charge progressive, tests A/B avec variante gagnante.<span class="why"><b>Pourquoi&nbsp;:</b> condition d'une rétention pilotée par la donnée (vs. au doigt mouillé).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Kill-switch + audit<span class="scr">15 · Mécaniques</span></div><div class="fdesc">Coupure d'urgence globale + journal d'audit horodaté des actions admin.<span class="why"><b>Pourquoi&nbsp;:</b> garde-fou de gouvernance pour déployer la gamification sans risque produit.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Offres/jour par utilisateur<span class="scr">15 · Offres</span></div><div class="fdesc">KPI de volume d'offres servies par user/jour — observabilité (extension nouvelle de l'existant).<span class="why"><b>Pourquoi&nbsp;:</b> surveille la qualité d'expérience &amp; le coût marginal par user.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+  </div>
+
+  <!-- ============ ENSEMBLE 4 — RECRUTEUR ============ -->
+  <div class="sec-lab"><span class="pin">04</span> Ensemble · Profil recruteur (B2B2C — le vrai moteur de revenu)</div>
+  <div class="ens-head">
+    <div>
+      <h2>Rechercher des talents, offres + booster, performance, shortlists, messages, crédits de contact</h2>
+      <div class="sub">App recruteur dédiée 6 pages. <b>Entièrement absente du code prod</b> — mais c'est le levier de revenu défendable&nbsp;: crédits de contact, booster d'offre, abonnement recruteur, le tout adossé aux données first-party &amp; au scoring déjà construits côté candidat.</div>
+    </div>
+    <div class="ens-tally">16 features · dont <b>16 nouvelles</b></div>
+  </div>
+  <div class="feat-table">
+    <div class="frow"><div class="fname">Recherche de talents + filtres<span class="scr">14 · Rechercher</span></div><div class="fdesc">Recherche (compétences, métier, ROME) + filtres (séniorité, localisation, intention, salaire, netteté).<span class="why"><b>Pourquoi&nbsp;:</b> porte d'entrée du sourcing — monétise les données first-party opt-in côté candidat.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Cartes candidats anonymisées<span class="scr">14 · Rechercher</span></div><div class="fdesc">Ring de match, forces, fourchette, signal de dispo — jamais l'employeur actuel.<span class="why"><b>Pourquoi&nbsp;:</b> discrétion sacrée = la confiance candidat qui rend l'inventaire vendable.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Compliance match (RGPD/AI Act)<span class="scr">14 · Rechercher</span></div><div class="fdesc">« Aide à la décision, jamais de tri auto » + modal Art. 22 / EU AI Act.<span class="why"><b>Pourquoi&nbsp;:</b> dé-risque l'offre B2B (achat entreprise) — argument de vente &amp; de conformité.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Drawer « Contacter » (1 crédit)<span class="scr">14 · Rechercher</span></div><div class="fdesc">Confirmation de contact avec coût explicite (1 crédit), raison du match.<span class="why"><b>Pourquoi&nbsp;:</b> <b>l'unité de revenu cœur</b> — le crédit de contact, facturé à l'intention qualifiée.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Intégrations ATS (haut de funnel)<span class="scr">14 · Rechercher</span></div><div class="fdesc">Greenhouse/Lever/Ashby/SmartRecruiters (+Merge) — ne remplace pas l'ATS.<span class="why"><b>Pourquoi&nbsp;:</b> baisse la barrière d'adoption entreprise — Brief alimente, n'évince pas l'outil en place.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Publication offre à fourchette obligatoire<span class="scr">14b · Offres</span></div><div class="fdesc">Salaire obligatoire, amplitude ≤15 % (anti-ghost-job), badge « Vérifiée ».<span class="why"><b>Pourquoi&nbsp;:</b> différenciateur de marque (transparence salariale) — qualité d'offre = confiance candidat.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Booster d'offre<span class="scr">14b · Offres</span></div><div class="fdesc">Boost ciblé matchants en veille (3/7/14 j), ROI affiché, consomme des crédits.<span class="why"><b>Pourquoi&nbsp;:</b> <b>2ᵉ ligne de revenu recruteur</b> — upsell récurrent à fort ARPU, ROI transparent.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Métriques d'offre<span class="scr">14b · Offres</span></div><div class="fdesc">Vues matchantes, candidatures, forte intention, taux de réponse par offre.</div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Dashboard performance<span class="scr">14c · Performance</span></div><div class="fdesc">KPI agrégés (vues matchantes, candidatures, bounce, qualité match, temps de réponse).</div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Matchants non postulés<span class="scr">14c · Performance</span></div><div class="fdesc">Compte des talents matchants qui n'ont pas postulé (focal).<span class="why"><b>Pourquoi&nbsp;:</b> insight unique que seul Brief possède (intention first-party) — cœur de la valeur B2B.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Feedback non-applicant agrégé<span class="scr">14c · Performance</span></div><div class="fdesc">« Pourquoi ils n'ont pas postulé » (salaire bas, périmètre flou, télétravail…) + suggestions ROI.<span class="why"><b>Pourquoi&nbsp;:</b> transforme le bounce candidat (feature 01) en conseil actionnable vendu au recruteur — boucle de revenu fermée.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Shortlists réutilisables<span class="scr">14d · Shortlists</span></div><div class="fdesc">Groupes de candidats sauvegardés, anonymisés jusqu'à acceptation.<span class="why"><b>Pourquoi&nbsp;:</b> augmente la rétention recruteur &amp; la récurrence des crédits de contact.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Messages recruteur<span class="scr">14e · Messages</span></div><div class="fdesc">Conversations avec talents, identité révélée à l'acceptation, SLA 48 h affiché.<span class="why"><b>Pourquoi&nbsp;:</b> ferme la boucle « crédit dépensé → conversation » &amp; matérialise l'anti-ghosting mutuel.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Crédits de contact (solde/packs)<span class="scr">14f · Crédits</span></div><div class="fdesc">Solde, pack 5 €/crédit, remboursé si pas de réponse sous 7 j.<span class="why"><b>Pourquoi&nbsp;:</b> tarification à l'usage transparente — aligne le prix sur la valeur (un contact = une intention).</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Abonnement recruteur<span class="scr">14f · Crédits</span></div><div class="fdesc">149 €/mois sans engagement&nbsp;: 40 crédits/mois, offres illimitées, matching, shortlists, messagerie.<span class="why"><b>Pourquoi&nbsp;:</b> <b>3ᵉ ligne &amp; revenu récurrent prévisible</b> — l'ARPU recruteur fait l'essentiel de la projection.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+    <div class="frow"><div class="fname">Recruteur vérifié + SLA public<span class="scr">14x · transverse</span></div><div class="fdesc">Badge « Recruteur vérifié » + « Répond en 48 h » affiché au candidat (anti-ghosting bilatéral).<span class="why"><b>Pourquoi&nbsp;:</b> qualité de marketplace — protège l'actif candidat sur la durée.</span></div><div class="fstat"><span class="st new">🆕 Nouveau</span></div></div>
+  </div>
+
+  <!-- ============ B. MODÈLE KPI → REVENU ============ -->
+  <div class="sec-lab"><span class="pin">B</span> Modèle KPI → revenu sur 12 mois — scénarios bas &amp; base</div>
+
+  <div class="model">
+
+    <!-- B.1 baseline -->
+    <div class="mblock">
+      <h3><i class="ph ph-ruler"></i> 1 · Baseline <span class="illus">illustratif — hypothèses à valider</span></h3>
+      <p class="mintro">Aucun de ces chiffres n'est mesuré aujourd'hui (Stripe = 0 ligne, conversion/reach non instrumentés). Ils sont posés prudemment pour rendre l'arithmétique vérifiable, pas pour prédire. On part d'une base modeste cohérente avec une early-stage B2C.</p>
+      <table class="kpi">
+        <thead><tr><th>Hypothèse de départ</th><th class="num">Valeur prudente</th><th>Justification / ancrage</th></tr></thead>
+        <tbody>
+          <tr><td>Utilisateurs actifs mensuels (MAU) — point de départ</td><td class="num">10 000</td><td>Base illustrative ; à substituer par le réel.</td></tr>
+          <tr><td>Conversion email-gate (visiteur quiz → email)</td><td class="num">10–15 %</td><td>Réaliste (pas 30 %). On retient 12 % en base.</td></tr>
+          <tr><td>Conversion free → payant B2C</td><td class="num">2,0 %</td><td>Prudent pour un freemium B2C job-seeker.</td></tr>
+          <tr><td>ARPU payant B2C (mensuel)</td><td class="num">11 €</td><td>Mix Seeker 9,90 € / Cadre 19–24 €, pondéré bas.</td></tr>
+          <tr><td>Churn mensuel payant (départ)</td><td class="num">9,0 %</td><td>Élevé (besoin épisodique « j'ai trouvé un job »).</td></tr>
+          <tr><td>Contribution nette / payant B2C</td><td class="num">−4 € à +2 €</td><td>Mince/négative après CAC &amp; coût LLM.</td></tr>
+          <tr><td>LTV B2C</td><td class="num">20–40 €</td><td>≈ ARPU ÷ churn, plombée par le churn élevé.</td></tr>
+          <tr><td>CAC payant B2C</td><td class="num">30–45 €</td><td>&gt; LTV au pire → unit economics fragile en B2C seul.</td></tr>
+          <tr><td>K-factor viral (partage + parrainage)</td><td class="num">0,17</td><td>Sous 1 → pas de boucle auto-entretenue ; aide à la marge.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- B.2 levier churn -->
+    <div class="mblock">
+      <h3><i class="ph ph-trend-down"></i> 2 · Levier #1 — rétention / churn (effet plafonné)</h3>
+      <p class="mintro">Hypothèse : un <b>sous-ensemble</b> de features d'engagement (Mon Brief/netteté, cap du jour, paliers métal, feedback bounce crédité) réduit le churn mensuel payant de <b>quelques points seulement</b>. Mécanismes cités sans surpromesse — <b>endowed progress</b> (le Brief démarre déjà « esquissé ») et <b>goal-gradient</b> (la netteté à compléter tire vers l'avant). L'effet est réel mais <b>plafonné</b> et <b>non cumulatif feature par feature</b> (on ne somme pas les contributions — on plafonne l'effet combiné).</p>
+      <table class="kpi">
+        <thead><tr><th>Étape</th><th class="num">Bas</th><th class="num">Base</th><th>Note (sans double-comptage)</th></tr></thead>
+        <tbody>
+          <tr><td>Churn mensuel de départ</td><td class="num">9,0 %</td><td class="num">9,0 %</td><td>Baseline commune.</td></tr>
+          <tr><td>Réduction de churn (effet combiné plafonné)</td><td class="num">−0,7 pt</td><td class="num">−1,5 pt</td><td>Plancher d'effet ; on ne crédite PAS chaque feature séparément.</td></tr>
+          <tr><td>Churn après engagement</td><td class="num mag">8,3 %</td><td class="num mag">7,5 %</td><td>Reste élevé volontairement.</td></tr>
+          <tr><td>Durée de vie payant (1/churn)</td><td class="num">~12,0 mois</td><td class="num">~13,3 mois</td><td>vs ~11,1 mois au départ.</td></tr>
+          <tr><td>Gain de durée de vie</td><td class="num good">+0,9 mois</td><td class="num good">+2,2 mois</td><td>Le levier, exprimé en mois de vie gagnés.</td></tr>
+        </tbody>
+      </table>
+      <div class="calc">
+        <span class="step"><span class="lbl">// LTV incrémentale par payant (ARPU 11 € × gain de durée de vie)</span></span>
+        <span class="step">Bas&nbsp;&nbsp;: 11 € × 0,9 mois = <span class="res">≈ 9,9 € de LTV en plus / payant</span></span>
+        <span class="step">Base : 11 € × 2,2 mois = <span class="res">≈ 24,2 € de LTV en plus / payant</span></span>
+      </div>
+    </div>
+
+    <!-- B.3 levier fréquence -->
+    <div class="mblock">
+      <h3><i class="ph ph-pulse"></i> 2bis · Levier #2 — fréquence d'activité (effet indirect, non re-compté)</h3>
+      <p class="mintro">Le <b>cap du jour</b> + le <b>widget/push</b> visent la fréquence d'ouverture (DAU/MAU). On ne lui attribue <b>aucun revenu direct supplémentaire</b> pour éviter le double-comptage : son effet est déjà <b>capté dans la réduction de churn ci-dessus</b> (une app ouverte plus souvent churne moins). On le mentionne comme <b>mécanisme</b>, pas comme deuxième source de revenu additionnée.</p>
+    </div>
+
+    <!-- B.4 brique recruteur -->
+    <div class="mblock">
+      <h3><i class="ph ph-buildings"></i> 3 · Brique revenu recruteur — le vrai levier <span class="illus">adoption prudente</span></h3>
+      <p class="mintro">C'est ici qu'est le revenu défendable. Adoption volontairement basse (early B2B, cycle de vente non prouvé). Trois lignes : abonnement recruteur, crédits de contact à l'usage, booster d'offre.</p>
+      <table class="kpi">
+        <thead><tr><th>Hypothèse recruteur</th><th class="num">Bas</th><th class="num">Base</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>Comptes recruteurs payants (fin M12)</td><td class="num">25</td><td class="num">60</td><td>Adoption prudente, vente directe.</td></tr>
+          <tr><td>Abonnement recruteur (149 €/mois)</td><td class="num">40 %</td><td class="num">55 %</td><td>Part des comptes en abo (reste = à l'usage).</td></tr>
+          <tr><td>ARPU recruteur mensuel (abo + crédits + boost)</td><td class="num">110 €</td><td class="num">165 €</td><td>Pondéré bas (abonnés + payeurs à l'usage).</td></tr>
+          <tr><td>Mois actifs moyens sur 12 mois (rampe)</td><td class="num">5,5</td><td class="num">6,5</td><td>Comptes acquis progressivement, pas dès M1.</td></tr>
+        </tbody>
+      </table>
+      <div class="calc">
+        <span class="step"><span class="lbl">// Revenu recruteur 12 mois = comptes × ARPU mensuel × mois actifs moyens</span></span>
+        <span class="step">Bas&nbsp;&nbsp;: 25 × 110 € × 5,5 = <span class="res">≈ 15 100 €</span></span>
+        <span class="step">Base : 60 × 165 € × 6,5 = <span class="res">≈ 64 400 €</span></span>
+      </div>
+    </div>
+
+    <!-- B.5 arithmétique consolidée -->
+    <div class="mblock">
+      <h3><i class="ph ph-calculator"></i> 4 · Arithmétique consolidée — cohorte payante B2C + recruteur</h3>
+      <p class="mintro">On déroule la cohorte de nouveaux payants B2C sur 12 mois, on lui applique l'ARPU &amp; la durée de vie améliorée, puis on additionne (une seule fois) le revenu incrémental d'engagement et la brique recruteur. Aucun chiffre n'est compté deux fois.</p>
+      <table class="kpi">
+        <thead><tr><th>Ligne</th><th class="num">Bas</th><th class="num">Base</th><th>Détail</th></tr></thead>
+        <tbody>
+          <tr><td>Nouveaux payants B2C / an</td><td class="num">2 400</td><td class="num">3 000</td><td>MAU 10 k × 2 % × cohortes (rampe ~12–15/an équiv.).</td></tr>
+          <tr><td>Revenu B2C « base » (ARPU × durée de vie de départ)</td><td class="num">~293 k€</td><td class="num">~366 k€</td><td>Brut avant coûts — <b>ne reflète PAS la contribution</b>.</td></tr>
+          <tr><td>Contribution nette B2C (après CAC + LLM)</td><td class="num good">≈ −5 à 0 k€</td><td class="num good">≈ 0 à +6 k€</td><td>Mince/négative — c'est le point honnête.</td></tr>
+          <tr><td>Revenu incrémental d'engagement (rétention)</td><td class="num">+9,9 € × 2 400<br>≈ 24 k€</td><td class="num">+24,2 € × 3 000<br>≈ 73 k€</td><td>LTV en plus × cohorte payante.</td></tr>
+          <tr><td>Revenu recruteur (B2B2C)</td><td class="num mag">≈ 15 k€</td><td class="num mag">≈ 64 k€</td><td>Le vrai moteur.</td></tr>
+          <tr class="tot"><td>Revenu incrémental net défendable sur 12 mois</td><td class="num">≈ 19–24 k€</td><td class="num">≈ 95–105 k€</td><td>Engagement + recruteur (B2C ≈ neutre).</td></tr>
+        </tbody>
+      </table>
+      <div class="scengrid">
+        <div class="scen bas">
+          <div class="stag">Scénario BAS</div>
+          <div class="big">≈ 20 k€</div>
+          <div class="bl">revenu incrémental net défendable / 12 mois</div>
+          <ul>
+            <li>B2C contribution ≈ nulle ou légèrement négative.</li>
+            <li>Engagement : ~24 k€ de LTV gagnée (churn −0,7 pt).</li>
+            <li>Recruteur : ~15 k€ (25 comptes, rampe lente).</li>
+            <li>Le mockup vaut surtout comme <b>preuve de wedge</b>.</li>
+          </ul>
+        </div>
+        <div class="scen base">
+          <div class="stag">Scénario BASE</div>
+          <div class="big">≈ 100 k€</div>
+          <div class="bl">revenu incrémental net défendable / 12 mois</div>
+          <ul>
+            <li>B2C contribution faiblement positive.</li>
+            <li>Engagement : ~73 k€ de LTV gagnée (churn −1,5 pt).</li>
+            <li>Recruteur : ~64 k€ (60 comptes, ARPU 165 €).</li>
+            <li>Cohérent avec l'ARR B2C qui plafonne ~42–84 k€.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="mintro" style="margin-top:16px"><b>Lecture :</b> dans les deux scénarios, le <b class="mono">recruteur</b> + le gain de <b class="mono">rétention</b> portent l'essentiel du revenu défendable ; le <b>B2C seul reste mince</b>. Pas de scénario « haut » présenté volontairement.</p>
+    </div>
+
+    <!-- B.6 caveats -->
+    <div class="caveats">
+      <h4><i class="ph ph-warning"></i> Caveats explicites — à lire avant tout chiffre</h4>
+      <ul>
+        <li><b>Contribution B2C mince :</b> par payant elle va de −4 € à +2 €. Le B2C seul ne finance pas l'entreprise ; il sert de wedge d'acquisition &amp; de générateur de données first-party.</li>
+        <li><b>Tout dépend de l'activation de Stripe :</b> 0 ligne de paiement en prod aujourd'hui (price_cents NULL). Sans la brique paiement + ledger de crédits, le revenu modélisé est <b>0</b>.</li>
+        <li><b>Conversion &amp; reach non mesurés :</b> 12 % d'email-gate, 2 % free→payant, K=0,17 sont des hypothèses, pas des observations. L'incertitude est large.</li>
+        <li><b>Effet rétention plafonné &amp; non cumulé :</b> on ne crédite pas chaque feature séparément ; endowed progress / goal-gradient sont des effets réels mais bornés.</li>
+        <li><b>Recruteur = cycle de vente non prouvé :</b> 25–60 comptes payants à M12 est une hypothèse d'amorçage, pas un pipeline qualifié.</li>
+        <li><b>Projection = hypothèses à valider, pas une promesse.</b> À traiter comme un cadre d'instrumentation, pas comme un forecast engageant.</li>
+      </ul>
+    </div>
+
+    <!-- B.7 à mesurer -->
+    <div class="measure">
+      <h4><i class="ph ph-target"></i> Ce qu'il faudrait mesurer pour confirmer</h4>
+      <p>Instrumenter, dans l'ordre&nbsp;: <code>taux email-gate</code> réel sur le tunnel quiz, <code>conversion free→payant</code> une fois Stripe activé, <code>churn mensuel payant</code> avant/après activation des mécaniques (via l'A/B de l'admin), <code>K-factor</code> réel du parrainage, et côté B2B le <code>nombre de comptes recruteurs payants</code> + <code>ARPU recruteur</code> + <code>taux de réponse aux contacts</code>. Tant que ces six métriques ne sont pas observées, la projection reste illustrative.</p>
+    </div>
+
+  </div>
+
+  <!-- ============ C. SYNTHÈSE ============ -->
+  <div class="sec-lab"><span class="pin">C</span> Synthèse — un écran</div>
+  <div class="synth">
+    <div class="seyebrow">Ce que la démo prouve, honnêtement</div>
+    <h2>Le mockup démontre le wedge &amp; ouvre un levier recruteur crédible. Le B2C seul reste mince.</h2>
+    <div class="synth-grid">
+      <div class="sc"><div class="n">64</div><div class="l">fonctionnalités inventoriées (4 ensembles)</div></div>
+      <div class="sc"><div class="n cy">19</div><div class="l">déjà en production — le moteur défendable</div></div>
+      <div class="sc"><div class="n">44</div><div class="l">nouvelles à construire (recruteur, paiement, rétention)</div></div>
+      <div class="sc"><div class="n cy">≈ 20–100 k€</div><div class="l">revenu incrémental net / 12 mois (bas → base)</div></div>
+    </div>
+    <p class="msg">La valeur <b>défendable</b> n'est pas la projection&nbsp;: c'est le <b class="cy">moteur prod déjà construit</b> (feeds multi-sources, scoring LLM + ROME 4.0, suivi candidatures avec MAJ auto par email, CRM réseau, RGPD complet, admin observationnel) et les <b class="cy">données first-party opt-in</b> qu'il génère. Les mockups montrent comment <b>capitaliser</b> dessus&nbsp;: une couche d'engagement qui grappille quelques points de rétention, et surtout une <b>boucle de revenu recruteur</b> (crédits de contact + booster + abonnement) que seule l'intention first-party de Brief rend possible — « matchants non postulés » &amp; feedback non-applicant sont des insights que personne d'autre n'a.</p>
+    <div class="verdict">
+      <div class="vbox green">
+        <div class="vt">✓ Le pari défendable</div>
+        <p>Moteur prod existant + données first-party + tunnel d'acquisition. Le recruteur monétise un actif déjà construit, pas une promesse.</p>
+      </div>
+      <div class="vbox amber">
+        <div class="vt">! L'honnêteté</div>
+        <p>B2C contribution mince, Stripe à activer (0 ligne), conversions non mesurées. La projection est un cadre à instrumenter — pas un forecast engageant.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="docfoot">
+    Brief · inventaire des fonctionnalités &amp; projection conservatrice · persona Camille Laurent · design system marque · 2026<br>
+    <b>Statuts</b> ancrés sur le grounding prod (repo PharmaSearch). <b>Chiffres</b> illustratifs, prudents, à valider — aucun engagement de résultat.
+  </div>
+
+</div>
+</body>
+</html>

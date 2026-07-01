@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Mon Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<style>
+  /* styles spécifiques écran 04 — réutilise les tokens, ne redéfinit rien de shared.css */
+
+  /* ====== L'ARTEFACT « MON BRIEF » : la carte-dossier signature ====== */
+  /* Retenue partout SAUF ici : l'artefact est le bloc FOCAL → liseré dégradé (l'objet qu'on polit) + ombre douce. Un seul accent fort, justifié. */
+  .brief-doc{position:relative;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .brief-doc::before{content:"";position:absolute;inset:0;border-radius:22px;padding:1.5px;background:linear-gradient(135deg,var(--cyan),var(--magenta) 55%,var(--purple-2));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .brief-inner{padding:30px 32px 26px}
+
+  /* en-tête de l'artefact */
+  .doc-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line-2)}
+  .doc-id{flex:1;min-width:200px}
+  .doc-id .kicker{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--magenta);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .doc-id h1{font-size:clamp(26px,3.4vw,34px);font-weight:600;letter-spacing:-.025em;margin:8px 0 4px}
+  .doc-id .by{font-size:12px;color:var(--ink3);font-family:'JetBrains Mono',monospace}
+  .net-pill{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:11px;padding:3px 9px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+  .net-pill .d{color:var(--magenta)}
+  .ring.r-doc{--rs:118px;--rw:9px;--dash:339}
+  .ring.r-doc .ring-c .pct{font-family:'Bricolage Grotesque',sans-serif;font-size:27px;font-weight:600;color:var(--ink1);line-height:1}
+  .ring.r-doc .ring-c .pct small{font-size:15px;color:var(--ink3)}
+  .ring.r-doc .ring-c .lbl{font-family:'Inter',sans-serif;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:3px}
+  /* netteté : explication à la demande (hover / tap / focus) — remplace l'ancienne frise */
+  .r-doc{cursor:help;outline:none;position:relative;z-index:3}
+  .r-doc:hover,.r-doc:focus-within{z-index:50}
+  .r-doc .net-tip{position:absolute;top:calc(100% + 13px);left:0;width:256px;max-width:74vw;z-index:25;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:14px 16px 15px;
+    font-family:'Inter',sans-serif;font-size:12.5px;line-height:1.55;color:var(--ink2);
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(7px) scale(.97);transform-origin:24px -8px;transition:opacity .18s var(--ease),transform .24s var(--spring)}
+  .r-doc:hover .net-tip,.r-doc:focus-visible .net-tip{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+  .r-doc .net-tip::before{content:"";position:absolute;top:-6px;left:30px;width:11px;height:11px;background:var(--surface);border-left:1px solid var(--line);border-top:1px solid var(--line);border-top-left-radius:3px;transform:rotate(45deg)}
+  .r-doc .net-tip b{color:var(--ink1);font-weight:600}
+  .r-doc .net-tip .tip-steps{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.01em;color:var(--ink3);margin-top:11px;padding-top:11px;border-top:1px solid var(--line-2)}
+  .r-doc .net-tip .tip-steps .on{color:var(--magenta);font-weight:600}
+  .r-doc .net-tip .tip-next{display:block;margin-top:9px;color:var(--ink2)}
+  .r-doc .net-tip .tip-next b{color:var(--magenta);font-weight:600}
+
+  /* zone NETTE / FLOUE : libellé de section interne */
+  .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  @media(max-width:720px){.doc-grid{grid-template-columns:1fr}}
+  .cell{position:relative;border-radius:16px;padding:18px 18px 16px;background:var(--surface);border:1px solid var(--line)}
+  .cell .cell-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .cell .cell-t{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--ink3)}
+  .net-tag{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:10px;color:var(--good);background:var(--good-bg);padding:3px 9px;border-radius:var(--r-pill)}
+  .cell.span2{grid-column:1 / -1}
+
+  /* gros chiffres « imprimés » */
+  .stat-row{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .stat-big{font-family:'Bricolage Grotesque',sans-serif;font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:.95;color:var(--ink1)}
+  .stat-big small{font-size:20px;color:var(--ink3);font-weight:500}
+  .stat-side{font-size:13px;color:var(--ink2);max-width:26ch;flex:1;min-width:160px}
+
+  /* salaire + provenance */
+  .sal-big{font-family:'Bricolage Grotesque',sans-serif;font-size:31px;font-weight:600;letter-spacing:-.02em;color:var(--ink1)}
+  .prov{margin-top:12px;border-top:1px dashed var(--line);padding-top:11px;display:flex;flex-direction:column;gap:6px}
+  .prov-line{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:-.01em;color:var(--ink3)}
+  .prov-line .ph{font-size:13px;color:var(--cyan-deep);flex-shrink:0}
+  .cover-bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:2px}
+  .cover-bar i{display:block;height:100%;width:38%;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--magenta))}
+
+  /* 3 forces */
+  .forces{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+  .force{display:flex;align-items:flex-start;gap:11px}
+  .force .fn{width:24px;height:24px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;background:rgba(191,38,125,.09);color:var(--magenta)}
+  .force b{font-size:14px;font-weight:600;color:var(--ink1)}
+  .force span{display:block;font-size:12px;color:var(--ink3);margin-top:1px}
+
+  /* cockpit : sparkline + pipeline */
+  .spark-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .spark-val{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:600;color:var(--ink1);line-height:1}
+  .spark svg{display:block}
+  .pipe{display:flex;align-items:center;gap:6px}
+  .pipe .step{flex:1;text-align:center}
+  .pipe .step .pn{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:600;color:var(--ink1)}
+  .pipe .step.zero .pn{color:var(--ink3)}
+  .pipe .step .pl{font-family:'Inter',sans-serif;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:2px}
+  .pipe .arr{color:var(--line);flex-shrink:0;font-size:14px;margin-top:-12px}
+
+  /* ====== ZONES FLOUES « à préciser » ====== */
+  .cell.blur{border-style:dashed;border-color:var(--line);background:var(--surface-2)}
+  .blur-content{filter:blur(5px);opacity:.55;user-select:none;pointer-events:none}
+  .blur-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:14px}
+  .blur-over .lock{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(28,26,21,.05);color:var(--ink3)}
+  .blur-over .lock .ph{font-size:17px}
+  .blur-over .bo-t{font-size:13.5px;font-weight:600;color:var(--ink2)}
+  .blur-cta{font-family:'Inter',sans-serif;font-size:12px;color:var(--magenta);display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--r-pill);border:1px solid rgba(191,38,125,.3);background:rgba(191,38,125,.05);transition:transform .16s var(--spring),background .18s,border-color .18s}
+  .blur-cta:hover{transform:translateY(-1px);background:rgba(191,38,125,.1);border-color:var(--magenta)}
+
+  /* actions contextuelles + pied de l'artefact */
+  .doc-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .doc-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .doc-foot .narr{font-size:13px;color:var(--ink3);max-width:46ch;font-style:italic}
+  .share-link{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--magenta);display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:transform .16s var(--spring),border-color .18s,box-shadow .18s}
+  .share-link:hover{transform:translateY(-1px);border-color:var(--magenta);box-shadow:var(--shadow-sm)}
+  .share-link .ph{font-size:15px}
+
+  /* ====== TIER / BADGES / PARRAINAGE ====== */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:46px 0 18px}
+  .sec-head h2{font-size:20px;font-weight:600}
+  .sec-head .hint{font-family:'Inter';font-size:12px;color:var(--ink3)}
+
+  .tier-card{padding:28px 28px 26px}
+  .tier-card .tier-row{margin:6px 4px 4px}
+  .tier-step.next .dot{background:var(--bg);border-color:var(--magenta);box-shadow:0 0 0 4px rgba(191,38,125,.12)}
+  .tier-step.next .tn{color:var(--magenta)}
+
+  /* ── jauge de progression vers le palier ultime ── */
+  .tier-prog{margin:22px 4px 0;padding-top:22px;border-top:1px solid var(--line-2)}
+  .tier-prog-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:11px}
+  .tier-prog-head .tph-l{font-size:13.5px;color:var(--ink2)}
+  .tier-prog-head .tph-l b{color:var(--ink1);font-weight:600}
+  .tier-prog-head .tph-r{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink3)}
+  .tier-prog-head .tph-r b{color:var(--magenta);font-weight:500}
+  .tier-bar{position:relative;height:9px;border-radius:var(--r-pill);background:var(--line-2);overflow:hidden}
+  .tier-bar i{position:absolute;inset:0 auto 0 0;width:var(--tp,68%);border-radius:var(--r-pill);background:linear-gradient(90deg,var(--cyan),var(--magenta));transform-origin:left;animation:tierFill 1s var(--spring) both}
+  @keyframes tierFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+  /* ── carte « prochain palier » : l'accent focal UNIQUE du bloc ── */
+  .next-tier{margin-top:24px;border-radius:var(--r-card);padding:22px 24px;display:flex;align-items:center;gap:22px;
+    background:radial-gradient(120% 160% at 100% 0%, rgba(137,230,235,.16), transparent 56%), var(--surface);
+    box-shadow:var(--shadow-sm)}
+  .next-tier .nt-emblem{flex-shrink:0;width:62px;height:62px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+    background:var(--surface);font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:600;color:var(--magenta)}
+  .next-tier .nt-emblem::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:var(--rainbow);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .next-tier .nt-body{flex:1;min-width:0}
+  .next-tier .nt-eb{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--ink3);margin-bottom:5px}
+  .next-tier .nt-t{font-family:'Bricolage Grotesque',sans-serif;font-size:18.5px;font-weight:600;color:var(--ink1);line-height:1.15}
+  .next-tier .nt-t b{color:var(--magenta);font-weight:600}
+  .next-tier .nt-rewards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .next-tier .nt-r{display:inline-flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink1);
+    padding:6px 13px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line)}
+  .next-tier .nt-r .ph{font-size:14px;color:var(--magenta)}
+  .next-tier .nt-r b{font-weight:500}
+  @media(max-width:640px){.next-tier{flex-direction:column;text-align:center}.next-tier .nt-rewards{justify-content:center}}
+
+  /* ── récap des paliers (secondaire, plat) ── */
+  .tier-perks{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;padding-top:22px;border-top:1px solid var(--line-2)}
+  @media(max-width:640px){.tier-perks{grid-template-columns:repeat(2,1fr);gap:16px}}
+  .perk{text-align:center;padding:0 12px;position:relative;opacity:.62}
+  .perk.cur,.perk.next{opacity:1}
+  .perk + .perk::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--line-2)}
+  @media(max-width:640px){.perk + .perk::before{display:none}}
+  .perk .pt{font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px;font-weight:600;color:var(--ink3)}
+  .perk.cur .pt{color:var(--magenta)}
+  .perk.next .pt{color:var(--ink1)}
+  .perk .pc{font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink2);margin-top:5px;font-weight:500}
+  .perk.cur .pc{color:var(--magenta)}
+  .perk .pd{font-size:11px;color:var(--ink3);margin-top:4px;line-height:1.4}
+
+  /* (styles jalons/médailles + parrainage retirés : la fidélité a déménagé vers « Mon palier ») */
+
+  /* ====== COACHMARK première visite (dismissible) ====== */
+  .coachmark{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px;padding:15px 18px;border-radius:14px;
+    border:1px solid var(--line);background:var(--surface-2);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+  .coachmark.dismissing{opacity:0;transform:translateY(-6px);pointer-events:none}
+  .coachmark .cm-ico{flex-shrink:0;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:rgba(191,38,125,.09);color:var(--magenta)}
+  .coachmark .cm-ico .ph{font-size:18px}
+  .coachmark .cm-body{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--ink2)}
+  .coachmark .cm-body b{color:var(--ink1);font-weight:600}
+  .coachmark .cm-x{flex-shrink:0;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    color:var(--ink3);cursor:pointer;transition:background .15s,color .15s}
+  .coachmark .cm-x:hover{background:var(--line-2);color:var(--ink1)}
+
+  /* mini earn-credits */
+  .earn-strip{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .earn-strip .ei{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(200,137,59,.13);color:var(--gold)}
+  .earn-strip .et{flex:1;min-width:220px}
+  .earn-strip .et b{font-size:15px;font-weight:600}
+  .earn-strip .et span{display:block;font-size:13px;color:var(--ink3);margin-top:1px}
+</style>
+</head>
+<body data-page="04">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Mon Brief</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- intro -->
+      <section class="reveal" style="margin-bottom:22px">
+        <div class="eyebrow">Ta pièce maîtresse</div>
+        <h1 class="page-title serif">Ta valeur de marché, en une page.</h1>
+        <p class="lead">Sache où tu vaux — et prouve-le. Ta valeur, ta direction, ta négociation, réunies sur un seul document partageable. <span style="color:var(--ink3)">Au départ floue, elle devient nette à mesure que tu la précises.</span></p>
+      </section>
+
+      <!-- coachmark première visite : onboarding par l'action, dismissible -->
+      <div class="coachmark reveal" id="firstVisit">
+        <span class="cm-ico"><i class="ph ph-hand-waving"></i></span>
+        <div class="cm-body"><b>Première fois ?</b> Ton Brief part flou. Ajoute une info → il devient net. Plus il est net, mieux on te voit. Repère les zones <b>« à préciser »</b> ci-dessous.</div>
+        <span class="cm-x" id="firstVisitX" data-haptic title="J'ai compris" role="button" aria-label="Fermer"><i class="ph ph-x"></i></span>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 1 · L'ARTEFACT « MON BRIEF » — pièce maîtresse (flou → net)   -->
+      <!-- ============================================================ -->
+      <section class="brief-doc reveal">
+        <div class="brief-inner">
+
+          <!-- en-tête de l'artefact : Netteté 70 % + ◆ Net -->
+          <div class="doc-top">
+            <div class="ring r-doc breathe" style="--p:70;--rc:var(--magenta)" tabindex="0" role="img" aria-label="Netteté 70 %, niveau Net — survole ou touche pour le détail">
+              <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+              <div class="ring-c"><span class="pct">70<small>%</small></span><span class="lbl">Netteté</span></div>
+              <div class="net-tip" role="tooltip">
+                Ton Brief est <b>Net</b> (70 %) — déjà lisible et présentable. Plus tu le complètes, plus il devient <b>limpide</b>.
+                <span class="tip-steps">Flou › Esquisse › <span class="on">Net</span> › Limpide</span>
+                <span class="tip-next">Encore <b>2 infos « à préciser »</b> et il atteint 100 % — complet &amp; partageable.</span>
+              </div>
+            </div>
+            <div class="doc-id">
+              <div class="kicker">Brief personnel <span class="net-pill"><span class="d">◆</span> Net</span></div>
+              <h1 class="serif">Camille Laurent</h1>
+              <div class="by">Product Manager · 6 ans · Paris / Île-de-France</div>
+            </div>
+          </div>
+
+          <!-- ====== ZONES NETTES (imprimées, signées) ====== -->
+          <div class="doc-grid">
+
+            <!-- score + top % -->
+            <div class="cell">
+              <div class="cell-h"><span class="cell-t">Valeur de marché</span><span class="net-tag">✓ Net</span></div>
+              <div class="stat-row">
+                <div class="stat-big tnum">82<small>/100</small></div>
+                <div class="stat-side">Tu te situes dans le <b style="color:var(--magenta)">Top 12 %</b> de ton métier sur ta zone.</div>
+              </div>
+            </div>
+
+            <!-- rareté -->
+            <div class="cell">
+              <div class="cell-h"><span class="cell-t">Rareté du profil</span><span class="net-tag">✓ Net</span></div>
+              <div class="stat-row">
+                <div class="stat-big tnum">8<small>%</small></div>
+                <div class="stat-side">Ton couple <b style="color:var(--ink1)">« Product discovery + data »</b> existe chez moins de 8 % des profils.</div>
+              </div>
+            </div>
+
+            <!-- salaire + provenance (ex-Reflet) -->
+            <div class="cell span2">
+              <div class="cell-h"><span class="cell-t">Fourchette de rémunération</span><span class="net-tag">✓ Net</span></div>
+              <div class="stat-row" style="justify-content:space-between;align-items:flex-start">
+                <div style="min-width:200px">
+                  <div class="sal-big tnum">58 – 72 k€ <span style="font-size:14px;color:var(--ink3);font-family:'Inter',sans-serif">brut / an</span></div>
+                  <div style="margin-top:10px"><span class="chip warn">⚠ Probablement sous-payée · ~14 % sous le marché</span></div>
+                </div>
+                <div style="flex:1;min-width:240px">
+                  <div class="prov">
+                    <div class="prov-line"><i class="ph ph-list" style="font-size:13px"></i> Base INSEE 2025 · grille des métiers du produit</div>
+                    <div class="prov-line"><i class="ph ph-magnifying-glass" style="font-size:13px"></i> 1 240 offres France Travail · France entière</div>
+                    <div class="prov-line"><i class="ph ph-clock" style="font-size:13px"></i> Couverture des données · 38 %</div>
+                    <div class="cover-bar"><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 forces sous-estimées -->
+            <div class="cell span2">
+              <div class="cell-h"><span class="cell-t">3 forces que tu sous-estimes</span><span class="net-tag">✓ Net</span></div>
+              <div class="forces">
+                <div class="force"><span class="fn">1</span><div><b>Cadrage discovery rigoureux</b><span>Tu transformes l'incertitude en décisions — recherché, rarement nommé sur un CV.</span></div></div>
+                <div class="force"><span class="fn">2</span><div><b>Lecture data autonome</b><span>Tu n'attends pas l'équipe analytics : un atout de levier salarial concret.</span></div></div>
+                <div class="force"><span class="fn">3</span><div><b>Alignement des parties prenantes</b><span>6 ans à faire converger design, tech et business — un profil « senior » qui s'ignore.</span></div></div>
+              </div>
+            </div>
+
+            <!-- cockpit : sparkline valeur -->
+            <div class="cell">
+              <div class="cell-h"><span class="cell-t">Valeur · 6 derniers mois</span><span class="net-tag">✓ Net</span></div>
+              <div class="spark-wrap">
+                <div class="spark-val tnum">82</div>
+                <div class="spark" aria-hidden="true">
+                  <svg width="150" height="46" viewBox="0 0 150 46" fill="none">
+                    <polyline points="2,38 28,34 54,30 80,24 106,18 148,8" stroke="var(--magenta)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="148" cy="8" r="3.4" fill="var(--magenta)"/>
+                  </svg>
+                </div>
+                <span class="chip good">▲ +6 pts</span>
+              </div>
+            </div>
+
+            <!-- cockpit : mini-pipeline d'entretiens -->
+            <div class="cell">
+              <div class="cell-h"><span class="cell-t">Pipeline d'entretiens</span><span class="net-tag">✓ Net</span></div>
+              <div class="pipe">
+                <div class="step"><div class="pn tnum">12</div><div class="pl">Candid.</div></div>
+                <span class="arr">→</span>
+                <div class="step"><div class="pn tnum">2</div><div class="pl">Entretiens</div></div>
+                <span class="arr">→</span>
+                <div class="step zero"><div class="pn tnum">0</div><div class="pl">Finale</div></div>
+                <span class="arr">→</span>
+                <div class="step zero"><div class="pn tnum">0</div><div class="pl">Offre</div></div>
+              </div>
+            </div>
+
+            <!-- ====== ZONES FLOUES « à préciser » ====== -->
+            <div class="cell blur">
+              <div class="cell-h"><span class="cell-t">Direction de carrière</span></div>
+              <div class="blur-content">
+                <div class="stat-big">Lead Product</div>
+                <div class="stat-side">Trajectoire cible sur 18 mois — entreprises et postes alignés.</div>
+              </div>
+              <div class="blur-over">
+                <span class="lock"><i class="ph ph-lock-simple"></i></span>
+                <span class="bo-t">À préciser</span>
+                <a class="blur-cta" data-haptic href="Brief_Mockup_03_Profil.html">+8 % de netteté →</a>
+              </div>
+            </div>
+
+            <div class="cell blur">
+              <div class="cell-h"><span class="cell-t">Prétentions salariales</span></div>
+              <div class="blur-content">
+                <div class="sal-big">— k€</div>
+                <div class="stat-side">Ton ancrage de négociation, calibré sur ta fourchette marché.</div>
+              </div>
+              <div class="blur-over">
+                <span class="lock"><i class="ph ph-lock-simple"></i></span>
+                <span class="bo-t">À préciser</span>
+                <a class="blur-cta" data-haptic href="Brief_Mockup_03_Profil.html">+18 % de netteté →</a>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ====== ACTIONS CONTEXTUELLES (ex-CTA du Reflet) ====== -->
+          <div class="doc-actions">
+            <a class="btn btn-primary" data-haptic href="Brief_Mockup_10_Candidatures.html">
+              <i class="ph ph-arrow-right" style="font-size:17px"></i>
+              Préparer un entretien
+            </a>
+            <a class="btn btn-ghost" data-haptic href="#">
+              <i class="ph ph-currency-circle-dollar" style="font-size:17px"></i>
+              Coacher ma négociation
+            </a>
+          </div>
+
+          <!-- pied : partage + microcopy narrative -->
+          <div class="doc-foot">
+            <p class="narr">Encore <b style="font-style:normal;color:var(--magenta)">2 infos</b> et ta netteté atteint <b style="font-style:normal;color:var(--ink1)">100 %</b> : ton Brief devient limpide, complet et partageable.</p>
+            <span class="share-link" data-copy="https://app.brief.fr/b/camille-laurent" title="Copier le lien de partage">
+              <i class="ph ph-share-network"></i>
+              Partager mon Brief
+            </span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- (Parcours de netteté replié : l'explication Flou→Limpide vit désormais en tooltip sur l'anneau de l'artefact, à la demande. Les zones « à préciser » restent l'action.) -->
+
+      <!-- (La fidélité — jalons/médailles + parrainage — a déménagé vers « Mon palier » : Brief_Mockup_03b_Palier.html.
+            Ici on garde la netteté du Brief, pas le programme de fidélité métal.) -->
+
+      <!-- ============================================================ -->
+      <!-- 3 · MINI EARN-CREDITS → écran 06                            -->
+      <!-- ============================================================ -->
+      <section class="card hov reveal" style="margin-top:18px">
+        <div class="earn-strip">
+          <span class="ei"><i class="ph ph-sparkle" style="font-size:22px"></i></span>
+          <div class="et">
+            <b>Encore besoin de crédits ?</b>
+            <span>Précise ton profil, partage ton Brief, invite un proche — chaque geste en rapporte.</span>
+          </div>
+          <a class="btn btn-soft" data-haptic href="Brief_Mockup_06_Credits.html">Gagner des crédits →</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script>
+  /* coachmark première visite : dismissible, mémorisé localement (démo) */
+  (function(){
+    var cm = document.getElementById('firstVisit');
+    if(!cm) return;
+    try{ if(localStorage.getItem('brief_fv_dismissed')==='1'){ cm.remove(); return; } }catch(e){}
+    var x = document.getElementById('firstVisitX');
+    function dismiss(){
+      cm.classList.add('dismissing');
+      try{ localStorage.setItem('brief_fv_dismissed','1'); }catch(e){}
+      setTimeout(function(){ cm.remove(); }, 220);
+    }
+    x.addEventListener('click', dismiss);
+  })();
+</script>
+</body>
+</html>

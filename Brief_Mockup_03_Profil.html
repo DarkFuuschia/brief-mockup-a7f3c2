@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Mon profil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<style>
+  /* ====== styles spécifiques — écran « Mon profil » (réutilise les tokens) ====== */
+
+  .profil-intro{margin-bottom:30px}
+
+  /* ---------- En-tête ombrelle : ring + lien explicite vers Mon Brief ---------- */
+  /* Bloc FOCAL de l'écran : halo doux + barre dégradée cyan→magenta (l'accent d'origine « ton input → ton Brief »). */
+  .umbrella{position:relative;overflow:hidden;
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.14), transparent 55%), var(--surface);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);
+    padding:30px 32px}
+  .umbrella::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--cyan),var(--magenta))}
+  .umb-top{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center}
+  .umb-ring .ring-c b{font-family:'Bricolage Grotesque',sans-serif;font-size:31px;font-weight:600;line-height:1;color:var(--ink1)}
+  .umb-ring .ring-c small{font-family:'Inter',sans-serif;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);margin-top:4px}
+  .umb-txt h1{font-size:clamp(24px,3vw,30px);line-height:1.1;margin-bottom:7px}
+  .umb-txt .lead{font-size:15.5px}
+  .umb-txt .steps{font-family:'Inter';font-size:11px;letter-spacing:.04em;color:var(--magenta);background:rgba(191,38,125,.08);padding:4px 11px;border-radius:var(--r-pill);display:inline-block;margin-top:12px}
+
+  /* lien visuel input→output vers Mon Brief */
+  /* rangée cliquable plate ; l'accent est le bouton « go » magenta, pas un fond dégradé */
+  .link-brief{display:flex;align-items:center;gap:16px;margin-top:24px;padding:15px 18px;border-radius:16px;
+    background:var(--surface-2);border:1px solid var(--line);
+    transition:transform .2s var(--ease),border-color .2s}
+  .link-brief:hover{transform:translateY(-2px);border-color:rgba(191,38,125,.35)}
+  .link-brief .io{display:flex;align-items:center;gap:9px;flex-shrink:0}
+  .link-brief .io .node{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+  .link-brief .io .node.out{background:rgba(191,38,125,.10);border-color:rgba(191,38,125,.3);color:var(--magenta)}
+  .link-brief .io .arrow{color:var(--magenta);font-size:15px}
+  .link-brief .lb-txt{flex:1;min-width:0}
+  .link-brief .lb-txt b{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:600;display:block;line-height:1.2}
+  .link-brief .lb-txt b .hl{color:var(--magenta)}
+  .link-brief .lb-txt span{font-size:12.5px;color:var(--ink2)}
+  .link-brief .go{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--magenta);transition:background .18s,transform .18s var(--spring)}
+  .link-brief:hover .go{background:var(--magenta);color:#fff;transform:translateX(3px)}
+
+  /* accès discret « Mon palier » (le palier métal se consulte depuis l'identité) */
+  .link-tier{display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px 16px;border-radius:14px;
+    background:var(--surface);border:1px solid var(--line);
+    transition:transform .2s var(--ease),border-color .2s}
+  .link-tier:hover{transform:translateY(-1px);border-color:rgba(200,137,59,.4)}
+  .link-tier .lt-d{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;color:var(--gold);flex-shrink:0}
+  .link-tier .lt-txt{flex:1;min-width:0;font-size:13.5px;color:var(--ink2)}
+  .link-tier .lt-txt b{color:var(--ink1);font-weight:600}
+  .link-tier .lt-go{flex-shrink:0;font-size:13px;color:var(--ink3);transition:transform .18s var(--spring)}
+  .link-tier:hover .lt-go{transform:translateX(3px);color:var(--gold)}
+
+  /* ---------- Bandeau de couche ---------- */
+  .layer-head{margin:42px 0 18px}
+  .layer-head .layer-kicker{display:flex;align-items:center;gap:11px;margin-bottom:7px}
+  .layer-num{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--magenta);color:#fff;flex-shrink:0}
+  .layer-head.deep .layer-num{background:var(--purple)}
+  .layer-head h2{font-size:21px;line-height:1.1}
+  .layer-head .layer-sub{font-size:14px;color:var(--ink2);margin-top:5px;max-width:64ch}
+  .layer-head .layer-sub .hl{color:var(--magenta);font-weight:500}
+
+  .earn-strip{display:inline-flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:11.5px;color:var(--magenta);background:rgba(191,38,125,.07);border:1px solid rgba(191,38,125,.18);padding:5px 12px;border-radius:var(--r-pill);margin-top:12px}
+  .earn-strip .ph{font-size:13px;color:var(--gold)}
+
+  /* ---------- Champs « L'essentiel » ---------- */
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field-grid .full{grid-column:1/-1}
+  .field{padding:16px 17px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:border-color .2s var(--ease)}
+  .field:hover{border-color:rgba(191,38,125,.3)}
+  .field .flabel{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.01em;color:var(--ink3);display:flex;align-items:center;gap:7px;margin-bottom:9px}
+  .field .flabel .req{color:var(--magenta)}
+  .field .fval{font-size:16px;color:var(--ink1);font-weight:500;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .field .fval .edit{margin-left:auto;font-family:'Inter',sans-serif;font-size:11px;color:var(--magenta);cursor:pointer;flex-shrink:0;opacity:0;transition:opacity .18s}
+  .field:hover .fval .edit{opacity:1}
+  .field .fsub{font-size:12.5px;color:var(--ink2);margin-top:4px}
+  .chiprow{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+  .chip.add{background:transparent;border:1px dashed rgba(191,38,125,.4);color:var(--magenta);cursor:pointer;transition:background .18s}
+  .chip.add:hover{background:rgba(191,38,125,.08)}
+
+  /* champ à compléter (nudge earn) */
+  .field.todo{border-style:dashed;background:var(--surface-2);border-color:rgba(191,38,125,.32)}
+  .field.todo .fval{color:var(--ink3);font-weight:400;font-style:italic}
+  .field .earn-cta{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-family:'Inter',sans-serif;font-size:11.5px;padding:7px 13px;border-radius:var(--r-pill);background:rgba(191,38,125,.08);color:var(--magenta);border:1px dashed rgba(191,38,125,.4);cursor:pointer;transition:background .18s,transform .14s var(--spring)}
+  .field .earn-cta:hover{background:rgba(191,38,125,.15)}
+  .field .earn-cta:active{transform:scale(.96)}
+  .field .earn-cta .ph{font-size:13px;color:var(--gold)}
+  .field .earn-cta b{font-weight:600}
+
+  /* ---------- Couche B : encart distinct « Ma base de connaissance » ---------- */
+  .kb-panel{background:var(--surface-2);
+    border:1px solid var(--line);border-radius:22px;padding:8px 8px 14px}
+  .kb-banner{display:flex;align-items:flex-start;gap:16px;padding:22px 22px 20px}
+  /* picto monochrome teinté (1 couleur, trait fin) — plus de tuile dégradée pleine */
+  .kb-banner .kb-ico{width:48px;height:48px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(69,14,69,.07);color:var(--purple)}
+  .kb-banner .kb-ico .ph{font-size:24px;color:var(--purple)}
+  .kb-banner .kb-meta{flex:1;min-width:0}
+  .kb-banner .kb-meta h2{font-size:19.5px;line-height:1.1}
+  .kb-banner .kb-meta p{font-size:13.5px;color:var(--ink2);margin-top:6px;max-width:62ch}
+  .kb-banner .kb-meta p .hl{color:var(--magenta);font-weight:500}
+  .kb-banner .kb-prog{flex-shrink:0;text-align:right}
+  .kb-banner .kb-prog .pct{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:600;color:var(--ink1);line-height:1}
+  .kb-banner .kb-prog .pl{font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+  .kb-banner .kb-prog .track{width:120px;height:5px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+  .kb-banner .kb-prog .track i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--magenta))}
+
+  /* accordéon blocs KB (détails natifs) */
+  .kb-block{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 8px 10px;overflow:hidden;transition:border-color .2s}
+  .kb-block[open]{border-color:rgba(191,38,125,.28);box-shadow:var(--shadow-sm)}
+  .kb-block summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;transition:background .15s}
+  .kb-block summary::-webkit-details-marker{display:none}
+  .kb-block summary:hover{background:var(--surface-2)}
+  .kb-block .bk-ico{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--cream)}
+  .kb-block .bk-ico .ph{font-size:19px;color:var(--ink2)}
+  .kb-block .bk-meta{flex:1;min-width:0}
+  .kb-block .bk-meta .bt{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}
+  .kb-block .bk-meta .bd{font-size:12.5px;color:var(--ink2);margin-top:2px}
+  .kb-block .bk-state{flex-shrink:0;display:flex;align-items:center;gap:12px}
+  .kb-block .bk-pct{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink3)}
+  .kb-block .bk-pct.full{color:var(--good)}
+  .kb-block .chev{font-size:18px;color:var(--ink3);transition:transform .25s var(--ease);flex-shrink:0}
+  .kb-block[open] .chev{transform:rotate(90deg)}
+  .kb-block .bk-body{padding:2px 18px 20px;border-top:1px solid var(--line-2)}
+  .kb-block .bk-body{margin-top:0;padding-top:16px}
+
+  /* contenus internes des blocs */
+  .xp{display:flex;gap:14px;padding:13px 0}
+  .xp + .xp{border-top:1px solid var(--line-2)}
+  .xp .xp-logo{width:40px;height:40px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--cyan-deep),var(--magenta))}
+  .xp .xp-body{flex:1;min-width:0}
+  .xp .xp-role{font-size:14.5px;font-weight:600;color:var(--ink1)}
+  .xp .xp-co{font-size:13px;color:var(--ink2)}
+  .xp .xp-dates{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink3);margin-top:2px}
+  .xp .xp-note{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.5}
+  .add-row{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-family:'Inter',sans-serif;font-size:12px;color:var(--magenta);cursor:pointer;padding:8px 14px;border-radius:var(--r-pill);border:1px dashed rgba(191,38,125,.4);transition:background .18s}
+  .add-row:hover{background:rgba(191,38,125,.08)}
+  .add-row .ph{font-size:13px}
+
+  .qa{padding:12px 0}
+  .qa + .qa{border-top:1px solid var(--line-2)}
+  .qa .q{font-size:13.5px;font-weight:600;color:var(--ink1);display:flex;gap:8px}
+  .qa .q::before{content:"Q";font-family:'Inter',sans-serif;font-size:11px;color:var(--magenta);background:rgba(191,38,125,.10);width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .qa .a{font-size:13px;color:var(--ink2);margin-top:6px;padding-left:28px;line-height:1.5}
+  .qa.empty .a{color:var(--ink3);font-style:italic}
+
+  .fact{display:flex;align-items:center;gap:11px;padding:11px 0;font-size:14px}
+  .fact + .fact{border-top:1px solid var(--line-2)}
+  .fact .ph{font-size:16px;color:var(--good);flex-shrink:0}
+
+  .cert{display:flex;align-items:center;gap:11px;padding:11px 0}
+  .cert + .cert{border-top:1px solid var(--line-2)}
+  .cert .ct-ico{width:34px;height:34px;border-radius:10px;background:var(--cream);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+  .cert .ct-body{flex:1}
+  .cert .ct-n{font-size:14px;font-weight:600;color:var(--ink1)}
+  .cert .ct-o{font-size:12.5px;color:var(--ink2)}
+
+  /* sélecteur de ton de Brief */
+  .tone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  .tone{padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);cursor:pointer;text-align:left;transition:border-color .18s,background .18s,transform .14s var(--spring)}
+  .tone:hover{border-color:rgba(191,38,125,.35)}
+  .tone:active{transform:scale(.98)}
+  .tone.on{border-color:var(--magenta);background:rgba(191,38,125,.05);box-shadow:0 0 0 3px rgba(191,38,125,.08)}
+  .tone .tn{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .tone .tn .dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .tone.on .tn .dot{background:var(--magenta)}
+  .tone .td{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.45}
+
+  /* ---------- RGPD ---------- */
+  .rgpd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 8px 4px;padding:16px 18px;border-top:1px dashed var(--line)}
+  .rgpd .rg-txt{font-size:12.5px;color:var(--ink3);max-width:46ch}
+  .rgpd .rg-txt b{color:var(--ink2);font-weight:600;display:block;font-size:13px;margin-bottom:2px}
+  .rgpd-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .rgpd-btn{display:inline-flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-size:11.5px;padding:8px 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;transition:border-color .18s,color .18s}
+  .rgpd-btn .ph{font-size:14px}
+  .rgpd-btn.export:hover{border-color:var(--cyan-deep);color:var(--cyan-deep)}
+  .rgpd-btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+  /* ---------- Save-bar glassmorphism ---------- */
+  .savebar{position:fixed;left:var(--side-w);right:0;bottom:0;z-index:50;
+    background:rgba(252,248,251,.78);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+    border-top:1px solid var(--line);box-shadow:0 -8px 24px -22px rgba(28,26,21,.20);
+    animation:sbUp .4s var(--spring) backwards}
+  @keyframes sbUp{from{transform:translateY(100%)}to{transform:none}}
+  .savebar-in{max-width:1080px;margin:0 auto;padding:13px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .savebar .sb-state{display:flex;align-items:center;gap:11px;font-size:13.5px;color:var(--ink2)}
+  .savebar .sb-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex-shrink:0;animation:pulseWarn 2s var(--ease) infinite}
+  @keyframes pulseWarn{0%,100%{box-shadow:0 0 0 0 rgba(200,137,59,0)}50%{box-shadow:0 0 0 5px rgba(200,137,59,.22)}}
+  .savebar .sb-state b{color:var(--ink1);font-weight:600}
+  .savebar .sb-actions{display:flex;align-items:center;gap:10px}
+  /* éviter que le contenu soit masqué par la save-bar */
+  .content{padding-bottom:120px}
+
+  @media(max-width:920px){
+    .savebar{left:0}
+    .umb-top{grid-template-columns:1fr;text-align:center;gap:18px}
+    .umb-ring{margin:0 auto}
+    .field-grid,.tone-grid{grid-template-columns:1fr}
+    .link-brief{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body data-page="03">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_01_Dashboard.html">Brief<span>.</span></a>
+    <nav class="side-nav">
+      <a data-nav="01" href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-compass"></i>Découvrir</a>
+      <a data-nav="04" href="Brief_Mockup_04_MonBrief.html"><i class="ph ph-cards"></i>Mon Brief</a>
+      <a data-nav="10" href="Brief_Mockup_10_Candidatures.html"><i class="ph ph-kanban"></i>Mes candidatures</a>
+      <a data-nav="16" href="Brief_Mockup_16_Messages.html"><i class="ph ph-chats-circle"></i>Messages</a>
+      <a data-nav="11" href="Brief_Mockup_11_Reseau.html"><i class="ph ph-users-three"></i>Mon réseau</a>
+      <a data-nav="06" href="Brief_Mockup_06_Credits.html"><i class="ph ph-coins"></i>Crédits &amp; abonnement</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" data-nav="03" href="Brief_Mockup_03_Profil.html">
+      <span class="av">CL</span>
+      <span class="who"><b>Camille Laurent</b><i>Product Manager</i></span>
+      <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="none" stroke="#89E6EB" stroke-width="3" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="24.6" transform="rotate(-90 17 17)"/></svg>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Mon profil</div>
+      <div class="topbar-r">
+        <a class="tier-chip" href="Brief_Mockup_03b_Palier.html" title="Ton palier"><span class="d">◆</span> Or</a>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_06_Credits.html"><i class="ph ph-sparkle"></i><span class="amt">47</span> <span class="plus">+</span></a>
+        <span class="avatar">CL</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ====== En-tête ombrelle ====== -->
+      <div class="profil-intro">
+        <div class="eyebrow">Ce que Brief sait de toi</div>
+      </div>
+
+      <section class="umbrella reveal">
+        <div class="umb-top">
+          <div class="ring umb-ring" data-net-ring style="--p:70;--rc:var(--magenta);--rs:128px;--rw:10">
+            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" cx="60" cy="60" r="54"/></svg>
+            <div class="ring-c"><b><span data-countup="70"></span>%</b><small>complété</small></div>
+          </div>
+          <div class="umb-txt">
+            <h1>Ton profil est l'ombrelle de tout ton Brief</h1>
+            <p class="lead">Plus il est complet, plus Brief te comprend — et plus « Mon Brief » gagne en netteté. Tout ce que tu renseignes ici devient un meilleur feed, de meilleurs documents, une meilleure négo.</p>
+            <span class="steps">Encore 3 étapes pour préciser ton Brief</span>
+          </div>
+        </div>
+
+        <!-- lien visuel explicite input → output vers Mon Brief -->
+        <a class="link-brief" href="Brief_Mockup_04_MonBrief.html" data-haptic>
+          <div class="io">
+            <span class="node">Profil</span>
+            <span class="arrow">→</span>
+            <span class="node out">Brief</span>
+          </div>
+          <div class="lb-txt">
+            <b><span class="hl">+10 %</span> de complétude = <span class="hl">+14 %</span> de netteté de ton Brief</b>
+            <span>Vois l'effet en direct sur ton artefact « Mon Brief »</span>
+          </div>
+          <span class="go"><i class="ph ph-arrow-right" style="font-size:16px"></i></span>
+        </a>
+
+        <!-- accès discret vers Mon palier (programme de fidélité métal, rattaché à l'identité) -->
+        <a class="link-tier" href="Brief_Mockup_03b_Palier.html" data-haptic>
+          <span class="lt-d">◆</span>
+          <span class="lt-txt">Mon palier · <b>Or</b> — tes avantages fidélité</span>
+          <i class="ph ph-arrow-right lt-go"></i>
+        </a>
+      </section>
+
+      <!-- ====================================================== -->
+      <!-- COUCHE A — L'essentiel                                  -->
+      <!-- ====================================================== -->
+      <div class="layer-head reveal">
+        <div class="layer-kicker">
+          <span class="layer-num">A</span>
+          <h2>L'essentiel</h2>
+        </div>
+        <p class="layer-sub">Le socle qui pilote ton feed et ton <span class="hl">headline de valeur</span>. Rapide à remplir, c'est la couche qui fait le plus bondir la netteté de ton Brief.</p>
+        <span class="earn-strip"><i class="ph ph-sparkle" style="color:var(--gold);font-size:13px"></i> 2 champs manquants = jusqu'à +15 crédits</span>
+      </div>
+
+      <div class="field-grid reveal">
+        <div class="field">
+          <div class="flabel">Métier</div>
+          <div class="fval">Product Manager <span class="edit">Modifier</span></div>
+        </div>
+        <div class="field">
+          <div class="flabel">Séniorité</div>
+          <div class="fval">Senior · 6 ans d'expérience <span class="edit">Modifier</span></div>
+        </div>
+        <div class="field">
+          <div class="flabel">Secteur</div>
+          <div class="fval">SaaS / Tech B2B <span class="edit">Modifier</span></div>
+        </div>
+        <div class="field">
+          <div class="flabel">Localisation</div>
+          <div class="fval">Île-de-France <span class="edit">Modifier</span></div>
+          <div class="fsub">Ouverte au télétravail · hybride 2j/sem.</div>
+        </div>
+
+        <!-- prétentions salariales — à renseigner (nudge +5) -->
+        <div class="field todo full">
+          <div class="flabel"><span class="req">◆</span> Prétentions salariales</div>
+          <div class="fval">Pas encore renseignées</div>
+          <div class="fsub">Le marché situe ton profil entre 58 et 72 k€ — précise ta fourchette pour caler ton feed et préparer ta négo.</div>
+          <button class="earn-cta" data-earn="5" data-haptic>
+            <i class="ph ph-sparkle" style="color:var(--gold);font-size:13px"></i>
+            Renseigne tes prétentions → <b>+5</b>
+          </button>
+        </div>
+
+        <!-- compétences clés — chips + nudge +10 -->
+        <div class="field full">
+          <div class="flabel">Compétences clés</div>
+          <div class="chiprow">
+            <span class="chip mag">Product discovery</span>
+            <span class="chip mag">Roadmapping</span>
+            <span class="chip cyan">Analyse data</span>
+            <span class="chip cyan">A/B testing</span>
+            <span class="chip">Stakeholder mgmt</span>
+            <span class="chip add">+ Ajouter</span>
+          </div>
+          <div class="fsub">« Product discovery + data » te place dans le top 8 % des profils — une rareté que ton Brief met en avant.</div>
+          <button class="earn-cta" data-earn="10" data-haptic>
+            <i class="ph ph-sparkle" style="color:var(--gold);font-size:13px"></i>
+            Ajoute 3 compétences de plus → <b>+10</b>
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================== -->
+      <!-- COUCHE B — Ma base de connaissance (sous-section)       -->
+      <!-- ====================================================== -->
+      <div class="layer-head deep reveal">
+        <div class="layer-kicker">
+          <span class="layer-num">B</span>
+          <h2>Ma base de connaissance</h2>
+        </div>
+        <p class="layer-sub">Le corpus profond qui alimente la génération de tes documents — CV, prépa d'entretien, négo. <span class="hl">Ce que Brief sait de toi en profondeur</span> → affine la netteté fine et débloque tes documents.</p>
+      </div>
+
+      <section class="kb-panel reveal">
+        <div class="kb-banner">
+          <div class="kb-ico">
+            <i class="ph ph-book-open-text" style="font-size:24px"></i>
+          </div>
+          <div class="kb-meta">
+            <h2>Ta connaissance, organisée</h2>
+            <p>Optionnel mais précieux : chaque bloc rempli rend tes documents générés plus justes et personnels. <span class="hl">Plus profond que l'essentiel</span>, ça reste à ton rythme.</p>
+          </div>
+          <div class="kb-prog">
+            <span class="pct">58%</span>
+            <div class="pl">corpus</div>
+            <div class="track"><i style="width:58%"></i></div>
+          </div>
+        </div>
+
+        <!-- Expériences professionnelles -->
+        <details class="kb-block" open>
+          <summary>
+            <span class="bk-ico"><i class="ph ph-briefcase" style="font-size:19px"></i></span>
+            <span class="bk-meta">
+              <span class="bt">Expériences professionnelles</span>
+              <span class="bd">Détaille tes rôles, impacts et résultats chiffrés</span>
+            </span>
+            <span class="bk-state">
+              <span class="bk-pct">3 entrées</span>
+              <i class="ph ph-caret-right chev"></i>
+            </span>
+          </summary>
+          <div class="bk-body">
+            <div class="xp">
+              <span class="xp-logo">Q</span>
+              <div class="xp-body">
+                <div class="xp-role">Senior Product Manager</div>
+                <div class="xp-co">Qonto</div>
+                <div class="xp-dates">2022 — aujourd'hui · Paris</div>
+                <div class="xp-note">Pilotage du parcours d'onboarding (−18 % de friction, +12 % d'activation). Squad discovery + data de 6 personnes.</div>
+              </div>
+            </div>
+            <div class="xp">
+              <span class="xp-logo">B</span>
+              <div class="xp-body">
+                <div class="xp-role">Product Manager</div>
+                <div class="xp-co">BlaBlaCar</div>
+                <div class="xp-dates">2019 — 2022 · Paris</div>
+                <div class="xp-note">Refonte du tunnel de réservation, expérimentation A/B à grande échelle.</div>
+              </div>
+            </div>
+            <div class="xp">
+              <span class="xp-logo">A</span>
+              <div class="xp-body">
+                <div class="xp-role">Associate PM</div>
+                <div class="xp-co">Alan</div>
+                <div class="xp-dates">2018 — 2019 · Paris</div>
+              </div>
+            </div>
+            <button class="add-row" data-haptic><i class="ph ph-plus"></i> Ajouter une expérience</button>
+          </div>
+        </details>
+
+        <!-- Formation -->
+        <details class="kb-block">
+          <summary>
+            <span class="bk-ico"><i class="ph ph-graduation-cap"></i></span>
+            <span class="bk-meta">
+              <span class="bt">Formation</span>
+              <span class="bd">Diplômes et écoles</span>
+            </span>
+            <span class="bk-state">
+              <span class="bk-pct full">Complet</span>
+              <i class="ph ph-caret-right chev"></i>
+            </span>
+          </summary>
+          <div class="bk-body">
+            <div class="cert">
+              <span class="ct-ico">🎓</span>
+              <div class="ct-body">
+                <div class="ct-n">Master Grande École</div>
+                <div class="ct-o">HEC Paris · 2017</div>
+              </div>
+            </div>
+            <button class="add-row" data-haptic><i class="ph ph-plus"></i> Ajouter une formation</button>
+          </div>
+        </details>
+
+        <!-- Certifications -->
+        <details class="kb-block">
+          <summary>
+            <span class="bk-ico"><i class="ph ph-certificate"></i></span>
+            <span class="bk-meta">
+              <span class="bt">Certifications</span>
+              <span class="bd">Labels et accréditations professionnelles</span>
+            </span>
+            <span class="bk-state">
+              <span class="bk-pct">1 entrée</span>
+              <i class="ph ph-caret-right chev"></i>
+            </span>
+          </summary>
+          <div class="bk-body">
+            <div class="cert">
+              <span class="ct-ico">📊</span>
+              <div class="ct-body">
+                <div class="ct-n">Product Discovery — certification</div>
+                <div class="ct-o">Reforge · 2023</div>
+              </div>
+            </div>
+            <button class="add-row" data-haptic><i class="ph ph-plus"></i> Ajouter une certification</button>
+          </div>
+        </details>
+
+        <!-- Publications -->
+        <details class="kb-block">
+          <summary>
+            <span class="bk-ico"><i class="ph ph-article"></i></span>
+            <span class="bk-meta">
+              <span class="bt">Publications</span>
+              <span class="bd">Articles, talks, contributions visibles</span>
+            </span>
+            <span class="bk-state">
+              <span class="bk-pct">Vide</span>
+              <i class="ph ph-caret-right chev"></i>
+            </span>
+          </summary>
+          <div class="bk-body">
+            <p class="small muted" style="padding:6px 0 2px">Tu écris sur le product ? Tu as donné un talk ? Ajoute-le — Brief s'en sert pour valoriser ta crédibilité.</p>
+            <button class="add-row" data-haptic><i class="ph ph-plus"></i> Ajouter une publication</button>
+          </div>
+        </details>
+
+        <!-- Faits (Q&A perso) -->
+        <details class="kb-block">
+          <summary>
+            <span class="bk-ico"><i class="ph ph-chats-circle"></i></span>
+            <span class="bk-meta">
+              <span class="bt">Faits</span>
+              <span class="bd">Q&amp;A perso : les détails qui personnalisent tes documents</span>
+            </span>
+            <span class="bk-state">
+              <span class="bk-pct">2 / 6</span>
+              <i class="ph ph-caret-right chev"></i>
+            </span>
+          </summary>
+          <div class="bk-body">
+            <div class="qa">
+              <div class="q">Quelle est ta réalisation dont tu es la plus fière ?</div>
+              <div class="a">Avoir mené la refonte de l'onboarding Qonto, de la discovery à la mise en prod, avec un impact mesurable sur l'activation.</div>
+            </div>
+            <div class="qa">
+              <div class="q">Quel type d'environnement te fait performer ?</div>
+              <div class="a">Petites équipes autonomes, forte culture data, décisions rapides.</div>
+            </div>
+            <div class="qa empty">
+              <div class="q">Pourquoi cherches-tu à bouger maintenant ?</div>
+              <div class="a">À compléter — aide Brief à formuler ta motivation.</div>
+            </div>
+            <button class="add-row" data-haptic><i class="ph ph-plus"></i> Répondre à une nouvelle question</button>
+          </div>
+        </details>
+
+        <!-- Le ton de Brief -->
+        <details class="kb-block">
+          <summary>
+            <span class="bk-ico"><i class="ph ph-pen-nib"></i></span>
+            <span class="bk-meta">
+              <span class="bt">Le ton de Brief</span>
+              <span class="bd">La voix de tes documents générés</span>
+            </span>
+            <span class="bk-state">
+              <span class="bk-pct">Posé &amp; assuré</span>
+              <i class="ph ph-caret-right chev"></i>
+            </span>
+          </summary>
+          <div class="bk-body">
+            <div class="tone-grid">
+              <button class="tone" data-tone>
+                <div class="tn"><span class="dot"></span> Sobre</div>
+                <div class="td">Factuel, droit au but. Idéal pour des secteurs formels.</div>
+              </button>
+              <button class="tone on" data-tone>
+                <div class="tn"><span class="dot"></span> Posé &amp; assuré</div>
+                <div class="td">Confiant sans en faire trop. L'équilibre par défaut de Brief.</div>
+              </button>
+              <button class="tone" data-tone>
+                <div class="tn"><span class="dot"></span> Chaleureux</div>
+                <div class="td">Plus personnel et humain, ouvert au storytelling.</div>
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- RGPD (dans la base de connaissance) -->
+        <div class="rgpd">
+          <div class="rg-txt">
+            <b>Tes données t'appartiennent</b>
+            Brief conserve ce corpus pour générer tes documents. Tu gardes le contrôle total à tout moment.
+          </div>
+          <div class="rgpd-actions">
+            <button class="rgpd-btn export" data-haptic>
+              <i class="ph ph-download-simple"></i>
+              Exporter mes données <span class="muted">(Art. 15)</span>
+            </button>
+            <button class="rgpd-btn danger" data-open="#mDelete" data-haptic>
+              <i class="ph ph-trash"></i>
+              Tout supprimer <span class="muted">(Art. 17)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ====== Save-bar glassmorphism — modifications non enregistrées ====== -->
+    <div class="savebar">
+      <div class="savebar-in">
+        <div class="sb-state">
+          <span class="sb-dot"></span>
+          <span><b>Modifications non enregistrées</b> · 2 champs édités</span>
+        </div>
+        <div class="sb-actions">
+          <button class="btn btn-ghost" data-haptic>Annuler</button>
+          <button class="btn btn-primary" data-haptic onclick="briefToast('Profil enregistré ✓')">Enregistrer les modifications</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal RGPD suppression (Art. 17) -->
+<div class="modal-bg" id="mDelete">
+  <div class="modal">
+    <h3 style="font-size:20px;margin-bottom:10px">Tout supprimer ?</h3>
+    <p class="lead" style="font-size:14.5px;margin-bottom:6px">Cette action efface définitivement ton profil, ta base de connaissance et ton Brief (Art. 17 RGPD — droit à l'effacement). Elle est irréversible.</p>
+    <p class="small muted" style="margin-bottom:22px">Astuce : pense à exporter tes données (Art. 15) avant, si tu veux les conserver.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Annuler</button>
+      <button class="btn" data-close style="background:var(--danger);color:#fff" data-haptic onclick="briefToast('Demande de suppression enregistrée')">Confirmer la suppression</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* sélecteur de ton — état actif local à l'écran (CSP-safe : pas de on*= sur la grille) */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('[data-tone]').forEach(function(b){
+      b.addEventListener('click',function(){
+        document.querySelectorAll('[data-tone]').forEach(function(x){x.classList.remove('on');});
+        b.classList.add('on');
+        if(window.briefHaptic) briefHaptic(12);
+        if(window.briefToast) briefToast('Ton de Brief mis à jour');
+      });
+    });
+  });
+</script>
+</body>
+</html>

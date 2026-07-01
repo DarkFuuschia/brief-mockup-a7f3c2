@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Recruteur — Trouver des talents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- Phosphor icons (cohérent avec l'écran 01) -->
+<script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 14 (Recruteur) — réutilise les tokens, ne redéfinit pas les composants partagés -->
+<style>
+  /* ============================================================
+     VARIANTE TYPO — homogène avec les écrans connectés
+     Display : Bricolage Grotesque · Corps : Inter · Labels : Inter 600 uppercase .09em
+     Côté recruteur : même calme premium, mais l'accent passe du candidat
+     (magenta « moi ») au signal de confiance/sourcing (cyan profond).
+     ============================================================ */
+  body{font-family:'Inter',sans-serif}
+  h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif !important;letter-spacing:-.01em;font-weight:600}
+  .page-title{font-family:'Bricolage Grotesque',sans-serif !important;font-weight:700;letter-spacing:-.015em;font-size:clamp(26px,3.2vw,34px);line-height:1.1}
+  .page-title em{font-style:italic;font-weight:600}
+  .eyebrow,.crumb,.cap-lbl,.rec-stat .l,.tl-meta,.cand-sig,.why-lbl,.pr-lbl,.metric .l,.sec-head .count{
+    font-family:'Inter',sans-serif !important;font-weight:600;text-transform:uppercase;letter-spacing:.09em;}
+  .chip{font-family:'Inter',sans-serif !important;text-transform:none !important;letter-spacing:.01em !important;font-weight:500;font-size:11px}
+
+  /* ---- En-tête ---- */
+  .rec-head{margin-bottom:34px}
+  .rec-head .summary{display:flex;align-items:center;gap:10px;margin-top:13px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+  .rec-head .summary .dot{width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.5}
+  .rec-head .summary b{color:var(--cyan-deep);font-weight:600}
+
+  /* ---- [1] Value strip : pourquoi Brief (chips factuelles, picto monochrome teinté) ---- */
+  .vstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:54px}
+  @media(max-width:980px){.vstrip{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.vstrip{grid-template-columns:1fr}}
+  .vcard{padding:20px 20px 18px;display:flex;flex-direction:column;gap:9px}
+  .vcard .v-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(63,168,174,.12);color:var(--cyan-deep);font-size:18px}
+  .vcard .v-t{font-family:'Bricolage Grotesque';font-weight:600;font-size:14.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.25}
+  .vcard .v-d{font-size:12.5px;color:var(--ink2);line-height:1.5}
+  .vcard .v-d b{color:var(--ink1);font-weight:600}
+
+  /* ---- Section générique ---- */
+  .sec{margin-bottom:58px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .sec-head h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:21px;letter-spacing:-.012em;color:var(--ink1)}
+  .sec-head .count{font-size:12px;color:var(--ink3)}
+  .sec-sub{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-bottom:22px;max-width:62ch}
+
+  /* ---- [2] Recherche de talents — barre = bloc FOCAL (halo unique) ---- */
+  .talent-search{padding:24px 26px 22px;margin-bottom:22px;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface)}
+  .ts-bar{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:11px 16px;transition:border-color .18s,box-shadow .18s}
+  .ts-bar:focus-within{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.13)}
+  .ts-bar i{font-size:19px;color:var(--ink3);flex:none}
+  .ts-bar input{flex:1;border:none;outline:none;background:none;font-family:'Inter';font-size:14.5px;color:var(--ink1)}
+  .ts-bar input::placeholder{color:var(--ink3)}
+  .ts-bar .ts-go{flex:none}
+  .ts-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .ts-lbl{font-family:'Inter';font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-right:2px}
+  .ts-sel{font-family:'Inter';font-size:12.5px;font-weight:500;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 30px 7px 14px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 11px center;transition:border-color .18s,color .18s}
+  .ts-sel:hover{border-color:var(--cyan-deep);color:var(--cyan-deep)}
+  .ts-sel:focus-visible{outline:none;border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.13)}
+  .ts-toggle{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:12px;font-weight:500;padding:7px 13px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;user-select:none;transition:border-color .18s,color .18s,background .18s}
+  .ts-toggle:hover{border-color:var(--cyan-deep);color:var(--cyan-deep)}
+  .ts-toggle.on{background:var(--cyan-deep);border-color:transparent;color:#fff}
+  /* bandeau discrétion : promesse anti-intrusion, sobre */
+  .disc-note{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2);margin:18px 0 26px;background:var(--surface-2);border:1px solid var(--line-2);padding:11px 15px;border-radius:14px;line-height:1.45}
+  .disc-note i{font-size:17px;color:var(--cyan-deep);flex:none}
+  .disc-note b{color:var(--ink1);font-weight:600}
+
+  /* ---- [3] Cartes candidats (anonymisées, révélation au contact) ---- */
+  .cands{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media(max-width:820px){.cands{grid-template-columns:1fr}}
+  .cand{display:flex;gap:18px;padding:22px}
+  .cand .c-ring{flex:none}
+  .cand .c-ring .ring-c b{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;color:var(--ink1);line-height:1}
+  .cand .c-ring .ring-c span{font-family:'Inter';font-size:8.5px;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;margin-top:2px}
+  .cand .c-body{min-width:0;display:flex;flex-direction:column;flex:1}
+  .cand .c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .cand .c-role{font-family:'Bricolage Grotesque';font-weight:600;font-size:15.5px;letter-spacing:-.01em;color:var(--ink1);line-height:1.25}
+  .cand .c-meta{font-size:13px;color:var(--ink2);margin-top:2px}
+  .cand .c-anon{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--surface-2);border:1px solid var(--line-2);padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .cand .c-anon i{font-size:12px}
+  /* 3 forces clés (puces teintées, pas de tuile) */
+  .c-forces{display:flex;flex-direction:column;gap:6px;margin-top:13px}
+  .c-forces .f{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink2);line-height:1.4}
+  .c-forces .f i{font-size:14px;color:var(--cyan-deep);flex:none;margin-top:1px}
+  .c-forces .f b{color:var(--ink1);font-weight:600}
+  .cand .c-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:16px;flex-wrap:wrap;row-gap:8px}
+  /* signal de disponibilité : point + texte, langage honnête */
+  .cand-sig{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--good);font-weight:600}
+  .cand-sig .pdot{width:7px;height:7px;border-radius:50%;background:var(--good);position:relative}
+  .cand-sig .pdot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--good);opacity:.4;animation:sigPulse 2.4s var(--ease) infinite}
+  @keyframes sigPulse{0%{transform:scale(.6);opacity:.5}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+  .cand-sig.tied{color:var(--warn)}
+  .cand-sig.tied .pdot{background:var(--warn)}.cand-sig.tied .pdot::after{border-color:var(--warn)}
+  .c-add{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;flex:none;transition:transform .16s var(--spring),border-color .18s,color .18s}
+  .c-add:hover{border-color:var(--cyan-deep);color:var(--cyan-deep);transform:translateY(-1px)}
+  .c-add i{font-size:17px}
+
+  /* ---- [4] Mes offres ---- */
+  .off-head-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+  .offers-list{display:flex;flex-direction:column;gap:14px}
+  .offrow{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:20px 24px;cursor:pointer;transition:border-color .18s}
+  .offrow:hover{border-color:var(--cyan-deep)}
+  .offrow .o-l{min-width:0}
+  .offrow .o-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .offrow .o-title b{font-family:'Bricolage Grotesque';font-weight:600;font-size:16px;letter-spacing:-.01em;color:var(--ink1)}
+  .offrow .o-sub{font-size:12.5px;color:var(--ink2);margin-top:5px}
+  .offrow .o-sub b{color:var(--ink1);font-weight:600}
+  .o-metrics{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .metric{display:flex;flex-direction:column;gap:2px;text-align:right;min-width:64px}
+  .metric .v{font-family:'Bricolage Grotesque';font-weight:600;font-size:19px;color:var(--ink1);line-height:1}
+  .metric .v.hl{color:var(--cyan-deep)}
+  .metric .v.good{color:var(--good)}
+  .metric .l{font-size:9.5px;color:var(--ink3)}
+  @media(max-width:760px){.offrow{grid-template-columns:1fr}.o-metrics{gap:18px}.metric{text-align:left;min-width:0}}
+  .ghost-badge{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--good);background:var(--good-bg);padding:3px 9px;border-radius:var(--r-pill)}
+  .ghost-badge i{font-size:12px}
+
+  /* ---- [5] Pricing recruteur sobre ---- */
+  .pricing{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+  @media(max-width:760px){.pricing{grid-template-columns:1fr}}
+  .pr-card{padding:26px 28px;display:flex;flex-direction:column}
+  .pr-card.focal{background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface);box-shadow:var(--shadow-sm)}
+  .pr-lbl{font-family:'Inter';font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);margin-bottom:11px}
+  .pr-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:19px;letter-spacing:-.01em;color:var(--ink1)}
+  .pr-price{display:flex;align-items:baseline;gap:7px;margin-top:14px}
+  .pr-price .amt{font-family:'Bricolage Grotesque';font-weight:700;font-size:34px;letter-spacing:-.02em;color:var(--ink1);line-height:1}
+  .pr-price .per{font-size:13px;color:var(--ink3)}
+  .pr-list{list-style:none;display:flex;flex-direction:column;gap:9px;margin:18px 0 22px}
+  .pr-list li{position:relative;padding-left:24px;font-size:13.5px;color:var(--ink2);line-height:1.45}
+  .pr-list li i{position:absolute;left:0;top:1px;font-size:15px;color:var(--cyan-deep)}
+  .pr-list li b{color:var(--ink1);font-weight:600}
+  .pr-card .btn{margin-top:auto}
+  .pr-fair{display:flex;align-items:center;gap:9px;margin-top:18px;font-size:12px;color:var(--ink2);line-height:1.45}
+  .pr-fair i{font-size:16px;color:var(--good);flex:none}
+
+  /* publier une offre : CTA principal recruteur (accent magenta = action de création, parcimonie) */
+  .publish-cta{display:inline-flex;align-items:center;gap:9px}
+  /* aperçu du flux de publication dans le drawer : champ salaire obligatoire mis en avant */
+  .pub-flow{display:flex;flex-direction:column;gap:14px}
+  .pub-field{display:flex;flex-direction:column;gap:6px}
+  .pub-field label{font-family:'Inter';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:7px}
+  .pub-field label .req{color:var(--magenta);font-weight:700}
+  .pub-field input{font-family:'Inter';font-size:14px;color:var(--ink1);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+  .pub-field input:focus{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.12)}
+  .pub-field.sal input{border-color:var(--magenta)}
+  .pub-hint{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink2);line-height:1.45;background:var(--surface-2);border:1px solid var(--line-2);padding:10px 12px;border-radius:10px}
+  .pub-hint i{font-size:15px;color:var(--magenta);flex:none;margin-top:1px}
+
+  /* ============================================================
+     PART A — confiance / conformité
+     ============================================================ */
+  /* A1 — note de match = aide à la décision, jamais un filtre auto (sobre, neutre) */
+  .compliance-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:14px 0 26px;line-height:1.4}
+  .compliance-line .cl-badge{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--ink2);background:var(--surface-2);border:1px solid var(--line-2);padding:5px 11px;border-radius:var(--r-pill)}
+  .compliance-line .cl-badge i{font-size:14px;color:var(--cyan-deep)}
+  .compliance-line .cl-txt b{color:var(--ink1);font-weight:600}
+  .compliance-line .cl-more{color:var(--cyan-deep);cursor:pointer;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;background:none;border:none;font-size:12px;font-family:'Inter';padding:0}
+  .compliance-line .cl-more:hover{text-decoration-color:var(--cyan-deep)}
+
+  /* A2 — badge SLA de réponse (engagement valorisant) sur la carte recruteur / offres */
+  .sla-pill{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--good);background:var(--good-bg);padding:3px 10px;border-radius:var(--r-pill)}
+  .sla-pill i{font-size:12px}
+  .topbar-r .sla-top{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11px;font-weight:600;color:var(--good);background:var(--good-bg);padding:5px 11px;border-radius:var(--r-pill)}
+  .topbar-r .sla-top i{font-size:14px}
+
+  /* A3 — bandeau intégrations ATS (haut de funnel, ne remplace pas l'ATS) */
+  .ats-strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 22px;margin-bottom:54px;background:var(--surface-2);border:1px solid var(--line-2)}
+  .ats-strip .ats-l{display:flex;align-items:center;gap:11px;min-width:0}
+  .ats-strip .ats-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(63,168,174,.12);color:var(--cyan-deep);font-size:17px;flex:none}
+  .ats-strip .ats-t{font-size:13px;color:var(--ink2);line-height:1.4}
+  .ats-strip .ats-t b{color:var(--ink1);font-weight:600}
+  .ats-logos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .ats-logos .ats-chip{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11.5px;font-weight:500;color:var(--ink2);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:var(--r-pill)}
+  .ats-logos .ats-chip .dt{width:7px;height:7px;border-radius:2px;flex:none}
+  .ats-logos .ats-more{font-family:'Inter';font-size:11px;color:var(--ink3)}
+  @media(max-width:760px){.ats-logos{margin-left:0}}
+
+  /* A4 — contrôle de largeur de fourchette dans le flux publier (≤ ~15 %) */
+  .pub-range-feedback{display:flex;align-items:center;gap:8px;font-size:11.5px;line-height:1.4;margin-top:2px}
+  .pub-range-feedback.ok{color:var(--good)}
+  .pub-range-feedback.warn{color:var(--warn)}
+  .pub-range-feedback i{font-size:14px;flex:none}
+  .pub-field .req-soft{color:var(--ink3);font-weight:500;text-transform:none;letter-spacing:0}
+
+  /* ============================================================
+     PART B — booster / sponsoriser une offre (ROI transparent)
+     ============================================================ */
+  .boost-btn{display:inline-flex;align-items:center;gap:7px;font-family:'Inter';font-size:12px;font-weight:600;padding:8px 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--magenta);color:var(--magenta);cursor:pointer;transition:transform .16s var(--spring),background .18s,color .18s}
+  .boost-btn:hover{transform:translateY(-1px);background:var(--magenta);color:#fff}
+  .boost-btn i{font-size:15px}
+  .boost-badge{display:inline-flex;align-items:center;gap:5px;font-family:'Inter';font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--magenta);background:rgba(191,38,125,.10);padding:3px 9px;border-radius:var(--r-pill)}
+  .boost-badge i{font-size:12px}
+  /* contenu du drawer boost */
+  .boost-roi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 4px}
+  .boost-roi .br{padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .boost-roi .br .v{font-family:'Bricolage Grotesque';font-weight:700;font-size:24px;letter-spacing:-.02em;color:var(--cyan-deep);line-height:1}
+  .boost-roi .br .l{font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:6px}
+  .boost-dur{display:flex;gap:8px;flex-wrap:wrap}
+  .boost-dur button{font-family:'Inter';font-size:12.5px;font-weight:500;padding:8px 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;transition:border-color .18s,color .18s}
+  .boost-dur button.on{background:var(--magenta);border-color:transparent;color:#fff}
+  .boost-cost{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:radial-gradient(130% 150% at 100% 0%, rgba(191,38,125,.10), transparent 60%), var(--surface);border:1px solid var(--line)}
+  .boost-cost .bc-l{font-size:12.5px;color:var(--ink2)}
+  .boost-cost .bc-v{font-family:'Bricolage Grotesque';font-weight:700;font-size:22px;color:var(--ink1)}
+
+  /* ============================================================
+     PART C — dashboard de performance des offres (data first-party)
+     ============================================================ */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  @media(max-width:980px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.kpi-grid{grid-template-columns:1fr}}
+  .kpi{padding:18px 20px;display:flex;flex-direction:column;gap:5px}
+  .kpi .k-l{font-family:'Inter';font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:6px}
+  .kpi .k-l i{font-size:13px;color:var(--cyan-deep);opacity:.8}
+  .kpi .k-v{font-family:'Bricolage Grotesque';font-weight:700;font-size:27px;letter-spacing:-.02em;color:var(--ink1);line-height:1.05}
+  .kpi .k-v small{font-size:14px;font-weight:600;color:var(--ink3)}
+  .kpi .k-sub{font-size:11.5px;color:var(--ink2);line-height:1.4}
+  .kpi .k-sub b{color:var(--ink1);font-weight:600}
+  .kpi .k-sub .up{color:var(--good);font-weight:600}
+  .kpi .k-sub .dn{color:var(--warn);font-weight:600}
+  /* la KPI focale (le différenciateur Brief) mérite l'accent unique */
+  .kpi.focal{background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface);box-shadow:var(--shadow-sm)}
+  .kpi.focal .k-v{color:var(--cyan-deep)}
+  /* mini-sparkline inline */
+  .spark{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:4px}
+  .spark span{flex:1;background:var(--cyan);border-radius:2px;opacity:.55;min-height:3px}
+  .spark span:last-child{background:var(--cyan-deep);opacity:1}
+
+  /* vue détail par offre (dans le drawer) : feedback non-applicant + suggestions */
+  .na-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line-2)}
+  .na-row:first-child{border-top:none}
+  .na-row .na-lbl{font-size:13px;color:var(--ink2);flex:none;width:118px}
+  .na-row .na-bar{flex:1;height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+  .na-row .na-bar i{display:block;height:100%;border-radius:4px;background:var(--cyan-deep)}
+  .na-row .na-pct{font-family:'Inter';font-size:12px;font-weight:600;color:var(--ink1);width:38px;text-align:right;flex:none}
+  .sugg{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);margin-bottom:10px}
+  .sugg .s-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(191,38,125,.10);color:var(--magenta);font-size:15px;flex:none}
+  .sugg .s-b{font-size:13px;color:var(--ink2);line-height:1.45}
+  .sugg .s-b b{color:var(--ink1);font-weight:600}
+  .sugg .s-b .gain{color:var(--good);font-weight:600}
+
+  /* lien « voir le détail » sur chaque ligne d'offre */
+  .o-detail-link{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11.5px;font-weight:600;color:var(--cyan-deep);cursor:pointer;background:none;border:none;padding:0;margin-top:9px;transition:gap .18s var(--ease)}
+  .o-detail-link:hover{gap:9px}
+  .o-detail-link i{font-size:14px}
+  .o-detail-link.as-link{text-decoration:none}
+
+  /* ---- Shortlists : groupes de candidats sauvegardés ---- */
+  .sl-group{margin-bottom:46px}
+  .sl-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .sl-head h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;letter-spacing:-.012em;color:var(--ink1)}
+  .sl-head .sl-count{font-family:'Inter';font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--cyan-deep);background:rgba(63,168,174,.12);padding:3px 10px;border-radius:var(--r-pill)}
+  .sl-head .sl-meta{font-size:12px;color:var(--ink3);margin-left:auto}
+
+  /* ---- Messages : liste de fils + panneau conversation ---- */
+  .msg-wrap{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:stretch}
+  @media(max-width:820px){.msg-wrap{grid-template-columns:1fr}}
+  .msg-list{display:flex;flex-direction:column;gap:8px;padding:14px}
+  .msg-thread{display:flex;gap:12px;padding:13px 14px;border-radius:12px;cursor:pointer;transition:background .18s}
+  .msg-thread:hover{background:var(--surface-2)}
+  .msg-thread.on{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--cyan-deep)}
+  .msg-thread .mt-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink3);font-family:'Bricolage Grotesque';font-weight:600;font-size:14px}
+  .msg-thread .mt-b{min-width:0;flex:1}
+  .msg-thread .mt-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .msg-thread .mt-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:13.5px;color:var(--ink1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-thread .mt-time{font-family:'Inter';font-size:10px;color:var(--ink3);flex:none}
+  .msg-thread .mt-prev{font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-thread .mt-prev.unread{color:var(--ink1);font-weight:600}
+  .msg-thread .mt-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan-deep);flex:none;align-self:center}
+  .msg-pane{display:flex;flex-direction:column;min-height:520px}
+  .msg-pane-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line-2)}
+  .msg-pane-head .mp-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink3);font-family:'Bricolage Grotesque';font-weight:600;font-size:14px}
+  .msg-pane-head .mp-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:15px;color:var(--ink1)}
+  .msg-pane-head .mp-sub{font-size:12px;color:var(--ink2);margin-top:1px}
+  .msg-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:22px;overflow:auto}
+  .bub{max-width:74%;padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.5}
+  .bub.them{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink1);border-bottom-left-radius:5px}
+  .bub.me{align-self:flex-end;background:var(--cyan-deep);color:#fff;border-bottom-right-radius:5px}
+  .bub .bt{display:block;font-family:'Inter';font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-top:6px}
+  .msg-sep{align-self:center;font-family:'Inter';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--surface-2);padding:3px 11px;border-radius:var(--r-pill)}
+  .msg-compose{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line-2)}
+  .msg-compose input{flex:1;border:1px solid var(--line);border-radius:var(--r-pill);padding:11px 16px;font-family:'Inter';font-size:13.5px;color:var(--ink1);outline:none;transition:border-color .18s,box-shadow .18s}
+  .msg-compose input:focus{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(63,168,174,.12)}
+  .msg-compose .send{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--cyan-deep);color:#fff;border:none;cursor:pointer;font-size:18px;transition:transform .16s var(--spring)}
+  .msg-compose .send:hover{transform:scale(1.06)}
+  .sla-banner{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--ink2);line-height:1.45;background:var(--good-bg);border:1px solid rgba(44,110,102,.18);padding:11px 15px;border-radius:14px;margin-bottom:22px}
+  .sla-banner i{font-size:18px;color:var(--good);flex:none}
+  .sla-banner b{color:var(--good);font-weight:700}
+
+  /* ---- Crédits : solde focal ---- */
+  .bal-card{padding:26px 30px;margin-bottom:22px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;
+    background:radial-gradient(130% 150% at 100% 0%, rgba(137,230,235,.16), transparent 55%), var(--surface);box-shadow:var(--shadow-sm)}
+  .bal-card .bal-n{font-family:'Bricolage Grotesque';font-weight:700;font-size:46px;letter-spacing:-.02em;color:var(--cyan-deep);line-height:1}
+  .bal-card .bal-l{font-family:'Inter';font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-top:4px}
+  .bal-card .bal-txt{font-size:13px;color:var(--ink2);line-height:1.5;max-width:42ch}
+  .bal-card .bal-txt b{color:var(--ink1);font-weight:600}
+</style>
+</head>
+
+<body data-page="14e">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="Brief_Mockup_14_Recruteur.html">Brief<span>.</span></a>
+    <!-- NAV RECRUTEUR (distincte du job-seeker) — identique sur les 6 pages -->
+    <nav class="side-nav">
+      <a data-nav="14" href="Brief_Mockup_14_Recruteur.html"><i class="ph ph-magnifying-glass"></i>Rechercher des talents</a>
+      <a data-nav="14b" href="Brief_Mockup_14b_Recruteur_Offres.html"><i class="ph ph-megaphone"></i>Mes offres</a>
+      <a data-nav="14c" href="Brief_Mockup_14c_Recruteur_Performance.html"><i class="ph ph-chart-line-up"></i>Performance</a>
+      <a data-nav="14d" href="Brief_Mockup_14d_Recruteur_Shortlists.html"><i class="ph ph-bookmark-simple"></i>Mes shortlists</a>
+      <a class="active" data-nav="14e" href="Brief_Mockup_14e_Recruteur_Messages.html"><i class="ph ph-chat-circle"></i>Messages</a>
+      <a data-nav="14f" href="Brief_Mockup_14f_Recruteur_Credits.html"><i class="ph ph-coins"></i>Crédits de contact</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" href="#">
+      <span class="av">QO</span>
+      <span class="who"><b>Qonto · Talent</b><i>Espace recruteur</i></span>
+      <i class="ph ph-caret-right" style="color:rgba(243,233,241,.5);font-size:18px;flex-shrink:0"></i>
+    </a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Recruteur · Messages</div>
+      <div class="topbar-r">
+        <span class="sla-top" title="Ton engagement de réponse, visible des candidats"><i class="ph ph-clock-countdown"></i>Répond en 48 h</span>
+        <span class="tier-chip" title="Offres vérifiées Brief" style="color:var(--cyan-deep)"><span class="d" style="color:var(--cyan-deep)">●</span> Recruteur vérifié</span>
+        <a class="credits-pill" data-haptic href="Brief_Mockup_14f_Recruteur_Credits.html" title="Crédits de contact"><i class="ph ph-coins"></i><span class="amt">28</span> <span class="plus">+</span></a>
+        <span class="avatar">QO</span>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- ===== MESSAGES ===== -->
+      <div class="rec-head reveal">
+        <div class="eyebrow">Conversations</div>
+        <h1 class="page-title"><em>Messages</em></h1>
+        <p class="lead">Tes échanges avec les talents que tu as contactés. L'identité s'affiche une fois le contact accepté — la discrétion vaut jusqu'au premier oui.</p>
+      </div>
+
+      <!-- SLA mis en valeur : engagement public anti-ghosting -->
+      <div class="sla-banner reveal">
+        <i class="ph ph-clock-countdown"></i>
+        <span>Ton engagement : <b>répondre sous 48 h</b>. Tu réponds en moyenne en <b>31 h</b> — affiché aux candidats, c'est ce qui casse le ghosting et booste tes réponses.</span>
+      </div>
+
+      <section class="sec">
+        <div class="card msg-wrap reveal">
+          <!-- liste des fils -->
+          <div class="msg-list" style="border-right:1px solid var(--line-2)">
+            <div class="msg-thread on">
+              <span class="mt-av">96</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">Senior PM · Growth</span><span class="mt-time">9 h</span></div>
+                <div class="mt-prev unread">Merci pour le message, je suis curieuse d'en…</div>
+              </div>
+              <span class="mt-dot"></span>
+            </div>
+            <div class="msg-thread">
+              <span class="mt-av">91</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">PM · Fintech</span><span class="mt-time">Hier</span></div>
+                <div class="mt-prev">On peut caler un échange la semaine pro ?</div>
+              </div>
+            </div>
+            <div class="msg-thread">
+              <span class="mt-av">88</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">Lead PM</span><span class="mt-time">2 j</span></div>
+                <div class="mt-prev">Vous : Bonjour, votre profil correspond…</div>
+              </div>
+            </div>
+            <div class="msg-thread">
+              <span class="mt-av">84</span>
+              <div class="mt-b">
+                <div class="mt-top"><span class="mt-name">PM · Data</span><span class="mt-time">4 j</span></div>
+                <div class="mt-prev">Vous : Ravi de votre intérêt pour le poste.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- panneau conversation -->
+          <div class="msg-pane">
+            <div class="msg-pane-head">
+              <span class="mp-av">96</span>
+              <div>
+                <div class="mp-name">Senior PM · Growth <span class="c-anon" style="margin-left:6px"><i class="ph ph-eye-slash"></i>Identité à la confirmation</span></div>
+                <div class="mp-sub">Match 96 % · En veille active · 58–72 k€ attendu</div>
+              </div>
+            </div>
+            <div class="msg-body">
+              <span class="msg-sep">Aujourd'hui</span>
+              <div class="bub me">Bonjour, votre duo discovery + data colle exactement à notre équipe Growth chez Qonto. Fourchette 58–72 k€, hybride Paris. Ouverte à un premier échange ?<span class="bt">Vous · 10h02</span></div>
+              <div class="bub them">Merci pour le message, je suis curieuse d'en savoir plus sur le scope et l'équipe. Le salaire correspond à mes attentes.<span class="bt">Talent · 10h41</span></div>
+              <div class="bub me">Super. 25 min cette semaine ? L'équipe est de 4 PM, scope activation + rétention. Je vous envoie deux créneaux.<span class="bt">Vous · 11h05</span></div>
+            </div>
+            <div class="msg-compose">
+              <input type="text" placeholder="Écris un message respectueux et précis…" aria-label="Écrire un message">
+              <button class="send" data-haptic title="Envoyer" onclick="briefToast('Message envoyé')"><i class="ph ph-paper-plane-tilt"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="disc-note reveal">
+        <i class="ph ph-lock-key"></i>
+        <span><b>Discrétion candidat sacrée.</b> Tant que le talent n'a pas confirmé, son nom et son employeur restent masqués. Aucune relance automatique, aucun spam — la conversation reste à son rythme.</span>
+      </div>
+
+    </main>
+  </div>
+</div>
+</body>
+</html>

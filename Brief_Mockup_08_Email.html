@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Email — Ton rapport de valeur est prêt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#BF267D; --magenta-deep:#8E1B5C; --purple:#450E45; --cyan:#89E6EB; --cream:#F5F4F2;
+  --ink1:#1C1A17; --ink2:#5A544B; --ink3:#8C8676; --line:#EAE6DF; --good:#2C6E66; --warn:#C8893B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ECE8E2;font-family:'Inter',system-ui,sans-serif;color:var(--ink1);-webkit-font-smoothing:antialiased;padding:28px 14px}
+.client{max-width:660px;margin:0 auto 14px;display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.client .ca{width:40px;height:40px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18px;flex-shrink:0}
+.client .cm{min-width:0;line-height:1.35}
+.client .cm .subj{font-weight:600;font-size:14.5px}
+.client .cm .meta{font-family:'JetBrains Mono',monospace;letter-spacing:-.01em;font-size:12.5px;color:var(--ink3)}
+.client .cm .meta b{color:var(--ink2);font-weight:500}
+
+.email{max-width:660px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -36px rgba(28,26,21,.5)}
+.e-top{background:var(--purple);padding:26px 34px;color:#fff;text-align:center}
+.e-top .brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:24px;letter-spacing:-.02em}
+.e-top .brand span{color:var(--cyan)}
+.e-pad{padding:32px 34px}
+.kicker{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);font-weight:600;margin-bottom:12px}
+h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:25px;line-height:1.15;letter-spacing:-.02em;margin-bottom:14px}
+p{font-size:15.5px;line-height:1.62;color:var(--ink2);margin-bottom:16px}
+p b{color:var(--ink1)}
+
+/* report snapshot */
+.snap{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:22px;margin:6px 0 24px}
+.snap .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
+.snap .row:first-of-type{border-top:none}
+.snap .row .l{font-size:14px;color:var(--ink2)}
+.snap .row .v{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:18px;color:var(--ink1);text-align:right;white-space:nowrap}
+.snap .v .mag{color:var(--magenta)} .snap .v .warn{color:var(--warn)} .snap .v .good{color:var(--good)}
+.snap .top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.snap .top .score{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:40px;color:var(--magenta);line-height:1}
+.snap .top .st{font-size:13px;color:var(--ink3)}
+.snap .top .pill{margin-left:auto;font-size:12px;font-weight:600;padding:5px 12px;border-radius:100px;background:rgba(191,38,125,.10);color:var(--magenta)}
+
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15.5px;padding:15px 30px;border-radius:12px;text-align:center}
+.btn-primary{background:var(--magenta);color:#fff;box-shadow:0 10px 22px -10px rgba(191,38,125,.6)}
+.btn-ghost{background:#fff;color:var(--ink1);border:1px solid var(--line)}
+.cta-wrap{text-align:center;margin:8px 0 6px}
+
+/* the Brief pitch block */
+.pitch{background:#FCFBFA;border:1px solid var(--line);border-radius:16px;padding:24px;margin:24px 0}
+.pitch h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:19px;margin-bottom:10px;letter-spacing:-.01em}
+.pitch .feat{display:flex;gap:11px;align-items:flex-start;margin:11px 0;font-size:14.5px;color:var(--ink2)}
+.pitch .feat .ic{width:22px;color:var(--magenta);display:flex;align-items:center;justify-content:flex-start;flex-shrink:0;font-size:15px;line-height:1.5}
+.pitch .feat b{color:var(--ink1)}
+
+.reassure{font-size:13px;color:var(--ink3);text-align:center;margin-top:14px}
+.divider{height:1px;background:var(--line);margin:26px 0}
+.foot{padding:22px 34px 30px;background:#FAF9F7;border-top:1px solid var(--line);text-align:center;font-size:12px;color:var(--ink3);line-height:1.7}
+.foot a{color:var(--ink3);text-decoration:underline}
+.foot .b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15px;color:var(--ink2)}
+@media(max-width:560px){.e-pad{padding:24px 20px}.snap{padding:18px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<!-- contexte client mail (mockup) -->
+<div class="client">
+  <div class="ca">B</div>
+  <div class="cm">
+    <div class="subj">🎯 Ton rapport de valeur est prêt — et voici comment l'améliorer</div>
+    <div class="meta"><b>Brief</b> &lt;hello@brief.fr&gt; · à toi · maintenant</div>
+  </div>
+</div>
+
+<div class="email">
+  <div class="e-top">
+    <div class="brand">Brief<span>.</span></div>
+  </div>
+
+  <div class="e-pad">
+    <div class="kicker">Ton rapport de valeur de marché</div>
+    <h1>Camille, tu vaux plus que tu ne le penses.</h1>
+    <p>Bonne nouvelle : tu es dans le <b>top 12 %</b> des Product Managers en France, et <b>1 240 entreprises</b> recrutent ton profil ce mois-ci. Voici ton instantané — le rapport complet en PDF est juste en dessous.</p>
+
+    <div class="snap">
+      <div class="top">
+        <span class="score">82</span>
+        <span class="st">/ 100<br>valeur de marché</span>
+        <span class="pill">Top 12 %</span>
+      </div>
+      <div class="row"><span class="l">Ta fourchette de salaire réelle</span><span class="v">58–72 k€</span></div>
+      <div class="row"><span class="l">Écart estimé avec le marché</span><span class="v"><span class="warn">sous-payée ~14 %</span></span></div>
+      <div class="row"><span class="l">Rareté de ton profil</span><span class="v"><span class="mag">&lt; 8 %</span></span></div>
+      <div class="row"><span class="l">Entreprises qui recrutent ton profil</span><span class="v"><span class="good">1 240</span></span></div>
+    </div>
+
+    <div class="cta-wrap"><a class="btn btn-primary" href="Brief_Mockup_09_Rapport_PDF.html">⬇ Télécharger mon rapport (PDF)</a></div>
+    <p class="reassure" style="margin-bottom:0">Ton rapport est privé · aucun spam · désinscription en 1 clic</p>
+
+    <div class="pitch">
+      <h2>Et si tu ne te contentais pas de connaître ta valeur — mais que tu la faisais grimper ?</h2>
+      <p style="margin-bottom:14px">Ton rapport est un instantané. <b>Brief t'aide à aller plus loin</b> : améliorer ta valeur sur le marché, et trouver un employeur qui te voit enfin à ta juste valeur.</p>
+      <div class="feat"><span class="ic">◎</span><span><b>Qui recrute exactement ton profil</b> — les 47 entreprises qui cherchent quelqu'un comme toi, mises à jour chaque jour.</span></div>
+      <div class="feat"><span class="ic">€</span><span><b>Négocie ton vrai salaire</b> — de combien tu peux demander plus, et comment le justifier.</span></div>
+      <div class="feat"><span class="ic">✦</span><span><b>Tes 3 forces sous-estimées</b> — celles qui font la différence en entretien.</span></div>
+      <div class="feat"><span class="ic">🔒</span><span><b>En toute discrétion</b> — ta recherche reste invisible pour ton employeur actuel.</span></div>
+      <div class="cta-wrap" style="margin-top:20px"><a class="btn btn-primary" href="#">Essayer Brief gratuitement</a></div>
+      <p class="reassure" style="margin:14px 0 0">Gratuit · sans carte bancaire · 90 secondes pour démarrer</p>
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-size:14px;margin-bottom:0">À très vite,<br><b>L'équipe Brief</b> — on filtre le bruit, tu gardes le signal.</p>
+  </div>
+
+  <div class="foot">
+    <div class="b">Brief<span style="color:var(--magenta)">.</span></div>
+    Tu reçois cet email car tu as généré ton rapport de valeur de marché sur brief.fr.<br>
+    <a href="#">Se désinscrire</a> · <a href="#">Préférences</a> · <a href="#">Confidentialité</a><br>
+    Brief · FUUSHIA · Paris, France
+  </div>
+</div>
+
+</body>
+</html>

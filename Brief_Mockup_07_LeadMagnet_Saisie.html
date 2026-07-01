@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Découvre ta valeur sur le marché</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<style>
+  /* ── styles SPÉCIFIQUES à l'écran (tokens partagés réutilisés) ── */
+  .pub-main{padding:46px 0 90px}
+
+  /* ---------- Réassurance ---------- */
+  .reassure{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px;
+    font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink2);
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);
+    padding:11px 20px;box-shadow:var(--shadow-sm)}
+  .reassure b{color:var(--ink1);font-weight:500}
+  .reassure .sep{width:4px;height:4px;border-radius:50%;background:var(--line);display:inline-block}
+  .anon-note{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.06em;color:var(--ink3);
+    display:inline-flex;align-items:center;gap:7px}
+  .anon-note i{font-size:13px;color:var(--cyan-deep)}
+
+  /* ---------- Hero d'accroche ---------- */
+  .hero{text-align:center;max-width:600px;margin:0 auto;padding-top:24px}
+  .hero .h-display{font-size:clamp(29px,4.5vw,45px);margin:18px 0 16px}
+  .hero .lead{margin:0 auto 30px;text-align:center}
+  .hero .reassure{margin-bottom:34px}
+
+  /* ---------- Coque quiz ---------- */
+  .quiz{display:none}
+  .quiz.on{display:block}
+  .qbar-wrap{position:sticky;top:64px;z-index:30;background:rgba(251,250,248,.9);
+    backdrop-filter:blur(10px);padding:14px 0 16px;margin-bottom:8px}
+  .qbar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .qback{display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:12px;
+    color:var(--ink3);background:none;border:none;cursor:pointer;padding:4px 2px;transition:color .18s}
+  .qback:hover{color:var(--magenta)}
+  .qback i{font-size:14px}
+  .qstep-c{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.08em;color:var(--ink3)}
+  .qstep-c b{color:var(--magenta);font-weight:500}
+  .qbar{height:6px;border-radius:var(--r-pill);background:var(--line-2);overflow:hidden}
+  .qbar>i{display:block;height:100%;width:0;border-radius:var(--r-pill);
+    background:linear-gradient(90deg,var(--cyan),var(--magenta));
+    transition:width .45s var(--spring)}
+
+  .qstep{display:none;animation:qIn .34s var(--ease)}
+  .qstep.on{display:block}
+  @keyframes qIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .q-eyebrow{justify-content:center;text-align:center}
+  .q-eyebrow::before{display:none}
+  .q-title{font-size:clamp(22px,3vw,30px);text-align:center;margin-bottom:8px}
+  .q-sub{text-align:center;color:var(--ink2);font-size:15px;max-width:46ch;margin:0 auto 28px}
+  .q-sub .anon-pin{color:var(--cyan-deep)}
+
+  /* ---------- Chips sélectionnables ---------- */
+  .chip-field{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;max-width:600px;margin:0 auto}
+  .opt-chip{font-family:'Inter',sans-serif;font-weight:500;font-size:14.5px;padding:11px 19px;border-radius:var(--r-pill);
+    background:var(--surface);border:1px solid var(--line);color:var(--ink1);cursor:pointer;
+    transition:transform .2s var(--spring),border-color .2s,background .2s,box-shadow .2s;user-select:none}
+  .opt-chip:hover{transform:translateY(-2px);border-color:rgba(191,38,125,.4);box-shadow:var(--shadow-sm)}
+  .opt-chip.sel{background:rgba(191,38,125,.06);border-color:var(--magenta);color:var(--magenta)}
+  .opt-chip .ck{display:none;margin-right:2px}
+  .opt-chip.sel .ck{display:inline}
+
+  /* ---------- Recherche métier ---------- */
+  .search-box{position:relative;max-width:440px;margin:0 auto 22px}
+  .search-box i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--ink3)}
+  .search-box input{width:100%;font-family:'Inter',sans-serif;font-size:16px;color:var(--ink1);
+    padding:15px 18px 15px 46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+    transition:border-color .2s,box-shadow .2s}
+  .search-box input::placeholder{color:var(--ink3)}
+  .search-box input:focus{outline:none;border-color:var(--magenta);box-shadow:0 0 0 3px rgba(191,38,125,.13)}
+  .search-hint{text-align:center;font-family:'Inter',sans-serif;font-size:11px;color:var(--ink3);margin-bottom:14px}
+
+  /* ---------- Grandes cartes de choix ---------- */
+  .card-field{display:grid;gap:14px;max-width:560px;margin:0 auto}
+  .card-field.cols-2{grid-template-columns:repeat(2,1fr)}
+  .card-field.cols-3{grid-template-columns:repeat(3,1fr)}
+  .opt-card{position:relative;text-align:center;padding:24px 18px;border-radius:var(--r-card);
+    background:var(--surface);border:1px solid var(--line);cursor:pointer;
+    transition:transform .2s var(--spring),border-color .2s,box-shadow .2s}
+  .opt-card:hover{transform:translateY(-3px);border-color:rgba(191,38,125,.4);box-shadow:var(--shadow-sm)}
+  .opt-card.sel{border-color:var(--magenta);background:rgba(191,38,125,.04)}
+  .opt-card .ct{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:20px;letter-spacing:-.01em;color:var(--ink1)}
+  .opt-card .cd{font-size:12.5px;color:var(--ink3);margin-top:4px}
+  .opt-card .ring-dot{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;
+    border:2px solid var(--line);transition:.18s;display:flex;align-items:center;justify-content:center}
+  .opt-card.sel .ring-dot{border-color:var(--magenta);background:var(--magenta)}
+  .opt-card .ring-dot i{font-size:11px;color:#fff;opacity:0;transition:opacity .18s}
+  .opt-card.sel .ring-dot i{opacity:1}
+
+  /* ---------- Multi-sélection compétences ---------- */
+  .skill-counter{text-align:center;font-family:'Inter',sans-serif;font-size:12px;margin:0 auto 22px;
+    color:var(--ink3);transition:color .2s}
+  .skill-counter.good{color:var(--good)}
+  .skill-counter b{font-weight:500}
+
+  /* ---------- Footer d'étape (next / skip) ---------- */
+  .q-foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:34px}
+  .q-skip{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink3);background:none;border:none;
+    cursor:pointer;padding:4px;transition:color .18s}
+  .q-skip:hover{color:var(--magenta)}
+  .optional-tag{font-family:'Inter',sans-serif;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink3);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 10px;
+    width:fit-content;margin:0 auto 14px}
+
+  /* ---------- Écran d'analyse final ---------- */
+  .analyse{display:none;text-align:center;max-width:560px;margin:0 auto;padding-top:30px}
+  .analyse.on{display:block}
+  .analyse .h-display{font-size:clamp(23px,3vw,32px);margin:20px 0 14px}
+  .crunch{margin:26px auto;max-width:430px;text-align:left;display:grid;gap:13px}
+  .crunch-row{display:flex;align-items:center;gap:13px;font-size:14.5px;color:var(--ink2);
+    opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+  .crunch-row.in{opacity:1;transform:none}
+  .crunch-row .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan-deep);flex-shrink:0;transition:background .3s}
+  .crunch-row.done .dot{background:var(--good)}
+  .crunch-row b{font-family:'JetBrains Mono',monospace;color:var(--ink1);font-weight:500;letter-spacing:-.01em}
+  .crunch-bar{height:5px;border-radius:var(--r-pill);background:var(--line-2);overflow:hidden;max-width:430px;margin:0 auto 28px}
+  .crunch-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta));
+    transition:width 2.4s linear}
+  .analyse .btn{opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+  .analyse .btn.ready{opacity:1;pointer-events:auto}
+  .analyse .anon-note{margin-top:18px}
+
+  @media(max-width:560px){
+    .card-field.cols-2,.card-field.cols-3{grid-template-columns:1fr}
+    .qbar-wrap{top:60px}
+  }
+</style>
+</head>
+<body>
+<header class="pub-head">
+  <a class="brand" href="#">Brief<span>.</span></a>
+  <a class="btn btn-primary" data-haptic href="#">Créer mon compte gratuit</a>
+</header>
+
+<main class="pub-main">
+  <div class="pub-wrap">
+
+    <!-- ================= 1 · ÉCRAN D'ACCROCHE ================= -->
+    <section class="hero" id="hero">
+      <div class="eyebrow" style="justify-content:center">Bilan de valeur · gratuit</div>
+      <h1 class="h-display">Découvre ta valeur<br>sur le marché</h1>
+      <p class="lead">Réponds à 7 questions simples — on croise des offres réelles et des données publiques pour estimer ta valeur. Tu cliques, c'est tout.</p>
+
+      <div class="reassure">
+        <span>⏱ <b>90 secondes</b></span>
+        <span class="sep"></span>
+        <span>🔒 <b>Pas de CV</b></span>
+        <span class="sep"></span>
+        <span><b>Pas d'email</b></span>
+        <span class="sep"></span>
+        <span><b>100 % anonyme</b></span>
+      </div>
+
+      <div>
+        <button class="btn btn-primary btn-lg" data-haptic onclick="startQuiz()">Commencer →</button>
+      </div>
+      <p class="anon-note" style="margin-top:22px">
+        <i class="ph ph-lock"></i>
+        Aucune donnée personnelle demandée. On ne sait même pas qui tu es.
+      </p>
+    </section>
+
+    <!-- ================= 2 · LE QUIZ ================= -->
+    <section class="quiz" id="quiz">
+
+      <div class="qbar-wrap">
+        <div class="qbar-head">
+          <button class="qback" onclick="prevStep()" aria-label="Question précédente">
+            <i class="ph ph-caret-left"></i>
+            Retour
+          </button>
+          <span class="qstep-c">Question <b id="qNum">1</b> / 7 · anonyme</span>
+        </div>
+        <div class="qbar"><i id="qFill"></i></div>
+      </div>
+
+      <!-- Q1 · Métier -->
+      <div class="qstep on" data-step="0">
+        <div class="eyebrow q-eyebrow">Ton métier</div>
+        <h2 class="q-title">Quel est ton métier ?</h2>
+        <p class="q-sub">Tape-le ou choisis une suggestion. <span class="anon-pin">Aucun nom, aucune entreprise.</span></p>
+        <div class="search-box">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" id="jobInput" placeholder="Ex. Product Manager…" autocomplete="off"
+                 oninput="onJobInput(this.value)">
+        </div>
+        <p class="search-hint">Suggestions populaires</p>
+        <div class="chip-field" data-single="job">
+          <button class="opt-chip" onclick="pickSingle(this,'job','Product Manager')"><span class="ck">✓ </span>Product Manager</button>
+          <button class="opt-chip" onclick="pickSingle(this,'job','Data Analyst')"><span class="ck">✓ </span>Data Analyst</button>
+          <button class="opt-chip" onclick="pickSingle(this,'job','Développeur·se')"><span class="ck">✓ </span>Développeur·se</button>
+          <button class="opt-chip" onclick="pickSingle(this,'job','Consultant·e')"><span class="ck">✓ </span>Consultant·e</button>
+          <button class="opt-chip" onclick="pickSingle(this,'job','Chef·fe de projet')"><span class="ck">✓ </span>Chef·fe de projet</button>
+          <button class="opt-chip" onclick="pickSingle(this,'job','Marketing')"><span class="ck">✓ </span>Marketing</button>
+          <button class="opt-chip" onclick="pickSingle(this,'job','Designer UX/UI')"><span class="ck">✓ </span>Designer UX/UI</button>
+        </div>
+        <div class="q-foot">
+          <button class="btn btn-primary" data-haptic id="jobNext" style="display:none" onclick="nextStep()">Continuer →</button>
+        </div>
+      </div>
+
+      <!-- Q2 · Expérience -->
+      <div class="qstep" data-step="1">
+        <div class="eyebrow q-eyebrow">Expérience</div>
+        <h2 class="q-title">Combien d'années d'expérience ?</h2>
+        <p class="q-sub">Une fourchette suffit — on reste sur du non-identifiant.</p>
+        <div class="card-field cols-2">
+          <div class="opt-card" onclick="pickCard(this,'xp','0-2 ans')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">0–2 ans</div><div class="cd">Je débute</div></div>
+          <div class="opt-card" onclick="pickCard(this,'xp','3-5 ans')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">3–5 ans</div><div class="cd">Confirmé·e</div></div>
+          <div class="opt-card" onclick="pickCard(this,'xp','6-9 ans')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">6–9 ans</div><div class="cd">Senior</div></div>
+          <div class="opt-card" onclick="pickCard(this,'xp','10+ ans')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">10+ ans</div><div class="cd">Expert·e / lead</div></div>
+        </div>
+      </div>
+
+      <!-- Q3 · Secteur -->
+      <div class="qstep" data-step="2">
+        <div class="eyebrow q-eyebrow">Secteur</div>
+        <h2 class="q-title">Dans quel secteur ?</h2>
+        <p class="q-sub">Choisis celui qui te ressemble le plus.</p>
+        <div class="chip-field" data-single="sector">
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Tech/Logiciel')"><span class="ck">✓ </span>Tech / Logiciel</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Finance/Assurance')"><span class="ck">✓ </span>Finance / Assurance</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Santé')"><span class="ck">✓ </span>Santé</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Conseil')"><span class="ck">✓ </span>Conseil</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Industrie')"><span class="ck">✓ </span>Industrie</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Retail/E-commerce')"><span class="ck">✓ </span>Retail / E-commerce</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Public/Asso')"><span class="ck">✓ </span>Public / Asso</button>
+          <button class="opt-chip" onclick="pickSingle(this,'sector','Média/Culture')"><span class="ck">✓ </span>Média / Culture</button>
+        </div>
+      </div>
+
+      <!-- Q4 · Région -->
+      <div class="qstep" data-step="3">
+        <div class="eyebrow q-eyebrow">Localisation</div>
+        <h2 class="q-title">Où cherches-tu ?</h2>
+        <p class="q-sub">Une région, pas une adresse. <span class="anon-pin">On reste vague exprès.</span></p>
+        <div class="chip-field" data-single="region">
+          <button class="opt-chip" onclick="pickSingle(this,'region','Île-de-France')"><span class="ck">✓ </span>Île-de-France</button>
+          <button class="opt-chip" onclick="pickSingle(this,'region','Auvergne-Rhône-Alpes')"><span class="ck">✓ </span>Auvergne-Rhône-Alpes</button>
+          <button class="opt-chip" onclick="pickSingle(this,'region','Occitanie')"><span class="ck">✓ </span>Occitanie</button>
+          <button class="opt-chip" onclick="pickSingle(this,'region','Nouvelle-Aquitaine')"><span class="ck">✓ </span>Nouvelle-Aquitaine</button>
+          <button class="opt-chip" onclick="pickSingle(this,'region','PACA')"><span class="ck">✓ </span>PACA</button>
+          <button class="opt-chip" onclick="pickSingle(this,'region','Grand Est')"><span class="ck">✓ </span>Grand Est</button>
+          <button class="opt-chip" onclick="pickSingle(this,'region','Remote')"><span class="ck">✓ </span>Remote / partout</button>
+        </div>
+      </div>
+
+      <!-- Q5 · Compétences (multi) -->
+      <div class="qstep" data-step="4">
+        <div class="eyebrow q-eyebrow">Compétences clés</div>
+        <h2 class="q-title">Tes compétences clés ?</h2>
+        <p class="q-sub">Choisis-en 3 à 5 — celles qui te rendent rare sur le marché.</p>
+        <div class="skill-counter" id="skillCounter"><b>0</b> sélectionnée · choisis-en 3 à 5</div>
+        <div class="chip-field" data-multi="skills">
+          <button class="opt-chip" onclick="pickMulti(this,'Product discovery')"><span class="ck">✓ </span>Product discovery</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Data / SQL')"><span class="ck">✓ </span>Data / SQL</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Roadmap')"><span class="ck">✓ </span>Roadmap</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Stakeholder mgmt')"><span class="ck">✓ </span>Stakeholder mgmt</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Growth')"><span class="ck">✓ </span>Growth</button>
+          <button class="opt-chip" onclick="pickMulti(this,'UX / Research')"><span class="ck">✓ </span>UX / Research</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Analytics')"><span class="ck">✓ </span>Analytics</button>
+          <button class="opt-chip" onclick="pickMulti(this,'A/B testing')"><span class="ck">✓ </span>A/B testing</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Management')"><span class="ck">✓ </span>Management</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Stratégie')"><span class="ck">✓ </span>Stratégie</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Gestion de projet')"><span class="ck">✓ </span>Gestion de projet</button>
+          <button class="opt-chip" onclick="pickMulti(this,'Négociation')"><span class="ck">✓ </span>Négociation</button>
+        </div>
+        <div class="q-foot">
+          <button class="btn btn-primary" data-haptic id="skillsNext" style="display:none" onclick="nextStep()">Continuer →</button>
+        </div>
+      </div>
+
+      <!-- Q6 · Situation -->
+      <div class="qstep" data-step="5">
+        <div class="eyebrow q-eyebrow">Ta situation</div>
+        <h2 class="q-title">Où en es-tu ?</h2>
+        <p class="q-sub">Ça nous aide à calibrer ton rapport.</p>
+        <div class="card-field cols-3">
+          <div class="opt-card" onclick="pickCard(this,'status','En poste')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct" style="font-size:18px">En poste</div><div class="cd">Je regarde ma valeur</div></div>
+          <div class="opt-card" onclick="pickCard(this,'status','En recherche')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct" style="font-size:18px">En recherche</div><div class="cd">Active, là maintenant</div></div>
+          <div class="opt-card" onclick="pickCard(this,'status','Curieux')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct" style="font-size:18px">Curieux·se</div><div class="cd">Ouvert·e aux opportunités</div></div>
+        </div>
+      </div>
+
+      <!-- Q7 · Salaire (optionnel) -->
+      <div class="qstep" data-step="6">
+        <div class="optional-tag">Facultatif</div>
+        <div class="eyebrow q-eyebrow">Salaire actuel</div>
+        <h2 class="q-title">Ta fourchette de salaire actuelle ?</h2>
+        <p class="q-sub">Ça sert à calculer si tu es sous-payé·e. <span class="anon-pin">Totalement facultatif — saute si tu préfères.</span></p>
+        <div class="card-field cols-3">
+          <div class="opt-card" onclick="pickCard(this,'salary','< 40k')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">&lt; 40k</div></div>
+          <div class="opt-card" onclick="pickCard(this,'salary','40-55k')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">40–55k</div></div>
+          <div class="opt-card" onclick="pickCard(this,'salary','55-70k')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">55–70k</div></div>
+          <div class="opt-card" onclick="pickCard(this,'salary','70-90k')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">70–90k</div></div>
+          <div class="opt-card" onclick="pickCard(this,'salary','90k+')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct">90k+</div></div>
+          <div class="opt-card" onclick="pickCard(this,'salary','—')"><span class="ring-dot"><i class="ph-bold ph-check"></i></span><div class="ct" style="font-size:15px;font-family:'Inter',sans-serif;font-weight:600">Je préfère<br>ne pas dire</div></div>
+        </div>
+        <div class="q-foot">
+          <button class="q-skip" onclick="finishQuiz()">Passer cette question →</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 3 · ANALYSE VISIBLE ================= -->
+    <section class="analyse" id="analyse">
+      <div class="eyebrow" style="justify-content:center">Brief analyse</div>
+      <h2 class="h-display">On croise les chiffres…</h2>
+      <p class="lead" style="margin:0 auto;text-align:center">Sans aucune donnée perso — uniquement ce que tu viens de choisir.</p>
+
+      <div class="crunch">
+        <div class="crunch-row" data-c="0"><span class="dot"></span><span>Brief croise <b><span data-cu="1240">0</span></b>&nbsp;offres réelles ce mois-ci</span></div>
+        <div class="crunch-row" data-c="1"><span class="dot"></span><span>Compare à <b><span data-cu="3800">0</span></b>&nbsp;profils similaires</span></div>
+        <div class="crunch-row" data-c="2"><span class="dot"></span><span>Recoupe les salaires de référence <b>INSEE</b> &amp; marché</span></div>
+        <div class="crunch-row" data-c="3"><span class="dot"></span><span>Mesure la rareté de tes compétences</span></div>
+      </div>
+      <div class="crunch-bar"><i id="crunchFill"></i></div>
+
+      <a class="btn btn-primary btn-lg" id="seeValue" data-haptic href="Brief_Mockup_05_LeadMagnet.html">Voir ma valeur →</a>
+      <p class="anon-note">
+        <i class="ph ph-lock"></i>
+        Anonyme · sans CV · sans email
+      </p>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/* ================= QUIZ — logique inline (vanilla) ================= */
+(function(){
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOTAL = 7;
+  let cur = 0;
+  const answers = { job:'', xp:'', sector:'', region:'', skills:[], status:'', salary:'' };
+
+  const $ = s => document.querySelector(s);
+  const steps = () => document.querySelectorAll('#quiz .qstep');
+  function haptic(ms){ if(window.briefHaptic) window.briefHaptic(ms); }
+
+  function paint(){
+    steps().forEach(s => s.classList.toggle('on', +s.dataset.step === cur));
+    $('#qNum').textContent = cur + 1;
+    $('#qFill').style.width = (cur / (TOTAL - 1) * 100) + '%';
+    document.querySelector('.qback').style.visibility = 'visible';
+    window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
+  }
+
+  /* démarrer le quiz */
+  window.startQuiz = function(){
+    $('#hero').style.display = 'none';
+    $('#quiz').classList.add('on');
+    cur = 0; paint(); haptic(14);
+  };
+
+  /* navigation */
+  window.nextStep = function(){
+    if(cur >= TOTAL - 1){ finishQuiz(); return; }
+    cur++; paint(); haptic(12);
+  };
+  window.prevStep = function(){
+    if(cur === 0){
+      $('#quiz').classList.remove('on');
+      $('#hero').style.display = '';
+      window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
+      return;
+    }
+    cur--; paint(); haptic(10);
+  };
+
+  /* choix unique (chips) → auto-avance */
+  window.pickSingle = function(el, key, val){
+    const field = el.parentElement;
+    field.querySelectorAll('.opt-chip').forEach(c => c.classList.remove('sel'));
+    el.classList.add('sel');
+    answers[key] = val;
+    haptic(16);
+    if(key === 'job'){ const inp = $('#jobInput'); if(inp) inp.value = val; $('#jobNext').style.display = 'inline-flex'; }
+    autoAdvance();
+  };
+
+  /* choix unique (cartes) → auto-avance */
+  window.pickCard = function(el, key, val){
+    const field = el.parentElement;
+    field.querySelectorAll('.opt-card').forEach(c => c.classList.remove('sel'));
+    el.classList.add('sel');
+    answers[key] = val;
+    haptic(18);
+    autoAdvance();
+  };
+
+  /* saisie métier libre */
+  window.onJobInput = function(v){
+    answers.job = v.trim();
+    const field = document.querySelector('[data-single="job"]');
+    if(field) field.querySelectorAll('.opt-chip').forEach(c => c.classList.remove('sel'));
+    $('#jobNext').style.display = answers.job ? 'inline-flex' : 'none';
+  };
+
+  /* multi-sélection compétences */
+  window.pickMulti = function(el, val){
+    const i = answers.skills.indexOf(val);
+    if(i >= 0){ answers.skills.splice(i, 1); el.classList.remove('sel'); }
+    else{
+      if(answers.skills.length >= 5){ if(window.briefToast) briefToast('5 compétences max — l\'essentiel suffit'); haptic(8); return; }
+      answers.skills.push(val); el.classList.add('sel');
+    }
+    haptic(14);
+    const n = answers.skills.length;
+    const c = $('#skillCounter');
+    const ok = n >= 3 && n <= 5;
+    c.classList.toggle('good', ok);
+    c.innerHTML = ok
+      ? '<b>' + n + '</b> sélectionnées · parfait ✓'
+      : '<b>' + n + '</b> sélectionnée' + (n > 1 ? 's' : '') + ' · choisis-en 3 à 5';
+    $('#skillsNext').style.display = n >= 1 ? 'inline-flex' : 'none';
+  };
+
+  /* petite pause avant l'auto-avance pour laisser voir la sélection (≤250ms) */
+  function autoAdvance(){ setTimeout(nextStep, RM ? 0 : 230); }
+
+  /* fin → écran d'analyse */
+  window.finishQuiz = function(){
+    $('#quiz').classList.remove('on');
+    $('#analyse').classList.add('on');
+    haptic(20);
+    window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
+    runAnalyse();
+  };
+
+  function countUp(el){
+    const target = parseFloat(el.dataset.cu); if(isNaN(target)) return;
+    if(RM){ el.textContent = target.toLocaleString('fr-FR'); return; }
+    const dur = 1100, t0 = performance.now();
+    (function step(t){
+      const k = Math.min((t - t0) / dur, 1); const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * e).toLocaleString('fr-FR');
+      if(k < 1) requestAnimationFrame(step); else el.textContent = target.toLocaleString('fr-FR');
+    })(t0);
+  }
+
+  function runAnalyse(){
+    const nums = document.querySelectorAll('#analyse [data-cu]');
+    const rows = document.querySelectorAll('#analyse .crunch-row');
+    const fill = $('#crunchFill');
+    const btn  = $('#seeValue');
+
+    if(RM){
+      nums.forEach(countUp);
+      rows.forEach(r => r.classList.add('in', 'done'));
+      fill.style.transition = 'none'; fill.style.width = '100%';
+      btn.classList.add('ready');
+      return;
+    }
+
+    nums.forEach(countUp);
+    requestAnimationFrame(() => { fill.style.width = '100%'; });
+    rows.forEach((r, i) => {
+      setTimeout(() => { r.classList.add('in'); haptic(8); }, 250 + i * 520);
+      setTimeout(() => { r.classList.add('done'); }, 250 + i * 520 + 420);
+    });
+    setTimeout(() => { btn.classList.add('ready'); haptic(18); }, 250 + rows.length * 520 + 250);
+  }
+})();
+</script>
+</body>
+</html>

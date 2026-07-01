@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Admin — Orchestration rétention</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Brief_Mockup_shared.css">
+<script src="Brief_Mockup_shared.js" defer></script>
+<!-- styles SPÉCIFIQUES à l'écran 15 (Admin) — réutilise les tokens & composants partagés.
+     L'admin assume une densité supérieure (table, filtres, console) mais garde la même grammaire visuelle :
+     un seul accent focal par zone, typo Bricolage (titres) / Inter (texte) / JetBrains Mono (données & IDs). -->
+<style>
+  /* ---- Shell admin : on garde le shell partagé mais on élargit le contenu (densité fonctionnelle) ---- */
+  .content.admin{max-width:1240px}
+  .side.admin{background:#2A0A2A}          /* nuance plus sombre pour signaler « back-office » */
+  .side.admin .badge-admin{margin:2px 10px 14px;font-family:'Inter';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:7px}
+  .side.admin .badge-admin::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 3px rgba(137,230,235,.25)}
+  .side-nav .sg{font-family:'Inter';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(243,233,241,.4);padding:14px 12px 6px}
+
+  /* ---- En-tête de page admin ---- */
+  .admin-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+  .admin-head .page-title{margin-bottom:4px}
+  .admin-head .sub{color:var(--ink2);font-size:14.5px;max-width:60ch}
+  .env-pill{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono';font-size:12px;padding:7px 13px;border-radius:var(--r-pill);background:var(--good-bg);color:var(--good);border:1px solid rgba(44,110,102,.2)}
+  .env-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
+  .env-pill.stg{background:var(--warn-bg);color:var(--warn);border-color:rgba(200,137,59,.25)}
+  .env-pill.stg .dot{background:var(--warn)}
+
+  /* ---- Onglets de section (vue d'ensemble / utilisateurs / mécaniques / audit) ---- */
+  .admin-tabs{display:inline-flex;gap:4px;padding:5px;border-radius:var(--r-pill);background:var(--cream);margin-bottom:28px;flex-wrap:wrap}
+  .admin-tabs [data-tab]{font-family:'Inter';font-weight:600;font-size:14px;color:var(--ink2);padding:9px 17px;border-radius:var(--r-pill);background:transparent;border:none;cursor:pointer;transition:background .18s var(--ease),color .18s var(--ease),box-shadow .18s;display:inline-flex;align-items:center;gap:8px}
+  .admin-tabs [data-tab] .ph{font-size:16px}
+  .admin-tabs [data-tab]:hover{color:var(--ink1)}
+  .admin-tabs [data-tab].on{background:var(--surface);color:var(--magenta);box-shadow:var(--shadow-sm)}
+
+  .sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+  .sec-h h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:21px;letter-spacing:-.01em}
+  .sec-h .sec-sub{color:var(--ink2);font-size:14px;margin-top:2px;max-width:64ch}
+
+  /* ---- KPI cards (sobres : 1 chiffre focal, libellé, delta) ---- */
+  .kpi{display:flex;flex-direction:column;gap:5px;padding:20px 22px}
+  .kpi .kl{font-family:'Inter';font-size:12px;letter-spacing:.04em;color:var(--ink3);display:flex;align-items:center;gap:7px}
+  .kpi .kl .ph{font-size:15px;color:var(--ink3)}
+  .kpi .kv{font-family:'Bricolage Grotesque';font-weight:700;font-size:34px;line-height:1;letter-spacing:-.02em;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .kpi .kv .u{font-size:15px;font-weight:500;color:var(--ink3);margin-left:4px}
+  .kpi .kd{font-size:12.5px;display:flex;align-items:center;gap:5px}
+  .kpi .kd.up{color:var(--good)} .kpi .kd.down{color:var(--danger)} .kpi .kd.flat{color:var(--ink3)}
+  .kpi .kd .ph{font-size:13px}
+
+  /* ---- Funnel quiz→email→free→payant ---- */
+  .funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+  .fstep{position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;text-align:left}
+  .fstep .fl{font-family:'Inter';font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+  .fstep .fn{font-family:'Bricolage Grotesque';font-weight:700;font-size:26px;line-height:1;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .fstep .fbar{height:7px;border-radius:var(--r-pill);background:var(--line-2);margin-top:12px;overflow:hidden}
+  .fstep .fbar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--cyan-deep),var(--magenta))}
+  .fstep .fc{font-size:11.5px;color:var(--ink3);margin-top:7px}
+  .fstep .conv{position:absolute;top:50%;right:-15px;transform:translateY(-50%);z-index:2;font-family:'JetBrains Mono';font-size:11px;color:var(--magenta);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;white-space:nowrap}
+  .fstep:last-child .conv{display:none}
+
+  /* ---- Barre de filtres (utilisateurs & segments) ---- */
+  .filterbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .search{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .search .ph{font-size:17px;color:var(--ink3)}
+  .search input{flex:1;border:none;outline:none;background:transparent;font-family:'Inter';font-size:14px;color:var(--ink1)}
+  .fselect{position:relative}
+  .fselect select{appearance:none;font-family:'Inter';font-weight:500;font-size:13.5px;color:var(--ink1);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 34px 10px 14px;cursor:pointer;transition:border-color .18s}
+  .fselect select:hover{border-color:var(--magenta)}
+  .fselect::after{content:"\f0d7";position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink3);font-size:11px}
+  .fselect i.ph{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink3);font-size:13px}
+
+  /* ---- Table utilisateurs ---- */
+  .tbl-wrap{border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--surface)}
+  table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.tbl thead th{font-family:'Inter';font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:13px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600}
+  table.tbl tbody td{padding:13px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle;color:var(--ink2)}
+  table.tbl tbody tr:last-child td{border-bottom:none}
+  table.tbl tbody tr{cursor:pointer;transition:background .14s var(--ease)}
+  table.tbl tbody tr:hover{background:var(--surface-2)}
+  .u-cell{display:flex;align-items:center;gap:11px}
+  .u-av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Bricolage Grotesque';font-weight:600;font-size:13px;background:linear-gradient(135deg,var(--cyan),var(--magenta))}
+  .u-name{color:var(--ink1);font-weight:500;line-height:1.25}
+  .u-id{font-family:'JetBrains Mono';font-size:11px;color:var(--ink3)}
+  .tier-dot{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink1)}
+  .tier-dot::before{content:"◆";font-size:11px}
+  .tier-dot.bronze::before{color:var(--m-bronze)} .tier-dot.argent::before{color:var(--m-argent)}
+  .tier-dot.or::before{color:var(--m-or)} .tier-dot.platine::before{color:var(--m-platine)}
+  .net-mini{display:inline-flex;align-items:center;gap:7px}
+  .net-mini .nb{width:46px;height:6px;border-radius:var(--r-pill);background:var(--line-2);overflow:hidden}
+  .net-mini .nb i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan-deep),var(--magenta))}
+  .net-mini .nl{font-size:11.5px;color:var(--ink3);font-family:'JetBrains Mono'}
+  .plan-tag{font-family:'Inter';font-size:11px;font-weight:500;padding:3px 9px;border-radius:var(--r-pill)}
+  .plan-tag.free{background:var(--cream);color:var(--brown)}
+  .plan-tag.seeker{background:rgba(137,230,235,.22);color:var(--cyan-deep)}
+  .plan-tag.conf{background:rgba(191,38,125,.10);color:var(--magenta)}
+  .act-dot{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+  .act-dot .d{width:7px;height:7px;border-radius:50%;flex:none}
+  .act-dot .d.on{background:var(--good)} .act-dot .d.idle{background:var(--warn)} .act-dot .d.off{background:var(--ink3);opacity:.5}
+  .tbl-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface-2);border-top:1px solid var(--line);font-size:13px;color:var(--ink3)}
+  .tbl-foot .pg{display:flex;gap:6px}
+  .tbl-foot .pg button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;font-size:13px;transition:.15s}
+  .tbl-foot .pg button:hover{border-color:var(--magenta);color:var(--magenta)}
+  .tbl-foot .pg button.on{background:var(--magenta);color:#fff;border-color:var(--magenta)}
+
+  /* sélection en masse → barre d'action contextuelle */
+  .bulkbar{display:flex;align-items:center;gap:14px;background:var(--purple);color:#fff;border-radius:14px;padding:11px 18px;margin-bottom:14px;animation:pop .28s var(--spring)}
+  .bulkbar .bk-n{font-family:'Bricolage Grotesque';font-weight:600;font-size:15px}
+  .bulkbar .bk-n b{color:var(--cyan)}
+  .bulkbar .spacer{flex:1}
+  .bulkbar .btn-mini{font-family:'Inter';font-weight:600;font-size:13px;padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .bulkbar .btn-mini:hover{background:rgba(255,255,255,.18)}
+  .bulkbar .btn-mini.go{background:var(--cyan);color:var(--purple);border-color:var(--cyan)}
+
+  /* ---- Segments sauvegardés ---- */
+  .seg-chip{display:inline-flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 15px;cursor:pointer;transition:.18s var(--ease);min-width:0}
+  .seg-chip:hover{border-color:var(--magenta);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+  .seg-chip .si{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:16px;background:var(--cream)}
+  .seg-chip .sm{min-width:0}
+  .seg-chip .sn{font-family:'Inter';font-weight:600;font-size:13.5px;color:var(--ink1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seg-chip .sc{font-family:'JetBrains Mono';font-size:11px;color:var(--ink3)}
+  .seg-chip.add{border-style:dashed;color:var(--magenta);justify-content:center}
+  .seg-chip.add .si{background:rgba(191,38,125,.08);color:var(--magenta)}
+  .seg-chip.add .sn{color:var(--magenta)}
+
+  /* règles de segment (chips de filtres actifs) */
+  .rule-chip{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--ink2)}
+  .rule-chip b{color:var(--ink1);font-weight:500}
+  .rule-chip .op{color:var(--magenta)}
+  .rule-chip .x{cursor:pointer;color:var(--ink3);font-size:13px;margin-left:2px}
+  .rule-chip .x:hover{color:var(--danger)}
+  .rule-join{font-family:'Inter';font-size:10px;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;align-self:center;padding:0 2px}
+
+  /* ---- Console mécaniques de rétention (le cœur) ---- */
+  .mech{position:relative;display:flex;flex-direction:column;gap:13px;padding:20px}
+  .mech .m-top{display:flex;align-items:flex-start;gap:13px}
+  .mech .m-ic{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:21px;background:var(--cream);border:1px solid var(--line)}
+  .mech .m-h{flex:1;min-width:0}
+  .mech .m-name{font-family:'Bricolage Grotesque';font-weight:600;font-size:16px;color:var(--ink1);line-height:1.2}
+  .mech .m-desc{font-size:12.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+  .mech .m-state{display:inline-flex;align-items:center;gap:6px;font-family:'Inter';font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--r-pill)}
+  .mech .m-state.active{background:var(--good-bg);color:var(--good)}
+  .mech .m-state.paused{background:var(--warn-bg);color:var(--warn)}
+  .mech .m-state.sched{background:rgba(126,91,196,.12);color:var(--violet)}
+  .mech .m-state.off{background:var(--cream);color:var(--ink3)}
+  .mech .m-state .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .mech .m-state.active .d{animation:pulseGlow 2.4s var(--ease) infinite}
+
+  .m-meta{display:flex;flex-wrap:wrap;gap:8px}
+  .m-meta .mm{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);background:var(--surface-2);border:1px solid var(--line-2);border-radius:9px;padding:5px 10px}
+  .m-meta .mm .ph{font-size:14px;color:var(--ink3)}
+  .m-meta .mm b{color:var(--ink1);font-weight:500}
+  .m-meta .mm.ab .ph{color:var(--violet)}
+
+  .m-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px;border-top:1px solid var(--line-2)}
+  .m-impact{font-size:12px;color:var(--ink3)}
+  .m-impact b{font-family:'JetBrains Mono';color:var(--good);font-weight:500}
+  .m-impact b.neg{color:var(--danger)}
+  .m-actions{display:flex;align-items:center;gap:10px}
+  .m-detail{font-family:'Inter';font-weight:600;font-size:13px;color:var(--magenta);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .m-detail:hover{text-decoration:underline}
+
+  /* ---- Toggle (switch) réutilisable ---- */
+  .switch{position:relative;display:inline-flex;align-items:center;width:46px;height:26px;flex:none;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;border-radius:var(--r-pill);background:var(--line);transition:background .2s var(--ease)}
+  .switch .knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s var(--spring)}
+  .switch input:checked + .track{background:linear-gradient(135deg,var(--magenta),var(--magenta-deep))}
+  .switch input:checked ~ .knob{transform:translateX(20px)}
+  .switch.sm{width:38px;height:22px}
+  .switch.sm .knob{width:16px;height:16px} .switch.sm input:checked ~ .knob{transform:translateX(16px)}
+  .switch.good input:checked + .track{background:linear-gradient(135deg,var(--good),#1f5249)}
+
+  /* ---- Kill-switch global (garde-fou très visible) ---- */
+  .killswitch{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FBEEF0,#FCF6F8);border:1px solid rgba(192,57,43,.28);border-radius:var(--r-card);padding:16px 20px;margin-bottom:22px}
+  .killswitch .ks-ic{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:22px;background:rgba(192,57,43,.10);color:var(--danger)}
+  .killswitch .ks-t{flex:1;min-width:0}
+  .killswitch .ks-t b{font-family:'Bricolage Grotesque';font-weight:600;font-size:15.5px;color:var(--ink1)}
+  .killswitch .ks-t p{font-size:13px;color:var(--ink2);margin-top:2px}
+
+  /* ---- Audit / journal ---- */
+  .audit-row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-2);align-items:flex-start}
+  .audit-row:last-child{border-bottom:none}
+  .audit-row .ax{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:15px;background:var(--cream);color:var(--ink2)}
+  .audit-row .ax.on{background:var(--good-bg);color:var(--good)}
+  .audit-row .ax.off{background:var(--warn-bg);color:var(--warn)}
+  .audit-row .ax.kill{background:rgba(192,57,43,.10);color:var(--danger)}
+  .audit-row .ab{flex:1;min-width:0}
+  .audit-row .at{font-size:14px;color:var(--ink1)}
+  .audit-row .at b{font-weight:600}
+  .audit-row .at .who{color:var(--magenta);font-weight:500}
+  .audit-row .am{font-family:'JetBrains Mono';font-size:11.5px;color:var(--ink3);margin-top:3px}
+
+  /* ---- Drawer : contenu spécifique campagne ---- */
+  .dr-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 8px}
+  .dr-kpi{background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;padding:12px}
+  .dr-kpi .v{font-family:'Bricolage Grotesque';font-weight:700;font-size:20px;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .dr-kpi .l{font-size:11px;color:var(--ink3);margin-top:2px}
+  .ab-variant{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;margin-bottom:9px}
+  .ab-variant .vlab{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;font-family:'JetBrains Mono';font-weight:500;font-size:13px;background:var(--surface);border:1px solid var(--line)}
+  .ab-variant.win{border-color:rgba(44,110,102,.35)}
+  .ab-variant.win .vlab{background:var(--good);color:#fff;border-color:var(--good)}
+  .ab-variant .vbody{flex:1;min-width:0}
+  .ab-variant .vname{font-size:13.5px;color:var(--ink1);font-weight:500}
+  .ab-variant .vmet{font-family:'JetBrains Mono';font-size:11.5px;color:var(--ink3)}
+  .ab-variant .vshare{font-family:'JetBrains Mono';font-size:13px;color:var(--ink2)}
+  .dr-summary{background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px}
+  .dr-summary .dl{font-family:'Inter';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+
+  /* confirm modal sensible */
+  .danger-box{display:flex;gap:12px;background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.2);border-radius:12px;padding:13px 15px;margin:14px 0}
+  .danger-box .ph{font-size:20px;color:var(--danger);flex:none}
+  .danger-box p{font-size:13.5px;color:var(--ink2);line-height:1.5}
+
+  /* ====================================================================
+     OBSERVABILITÉ — styles des 3 sections (LLM · offres/jour · monitoring)
+  ===================================================================== */
+
+  /* ---- Jauge de budget LLM (consommation vs cap) ---- */
+  .gauge-card{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:24px}
+  .gauge{position:relative}
+  .gauge .glabel{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .gauge .gspent{font-family:'Bricolage Grotesque';font-weight:700;font-size:42px;line-height:1;letter-spacing:-.02em;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .gauge .gcap{font-family:'JetBrains Mono';font-size:15px;color:var(--ink3)}
+  .gauge .gbar{height:16px;border-radius:var(--r-pill);background:var(--line-2);overflow:hidden;position:relative}
+  .gauge .gbar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--good),var(--cyan-deep))}
+  .gauge.warn .gbar i{background:linear-gradient(90deg,var(--warn),#e0a94e)}
+  .gauge .gthresh{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--danger);opacity:.5}
+  .gauge .gthresh::after{content:"cap";position:absolute;top:-16px;right:-6px;font-family:'JetBrains Mono';font-size:9px;color:var(--danger)}
+  .gauge .gmeta{display:flex;gap:18px;margin-top:14px;font-size:12.5px;color:var(--ink2)}
+  .gauge .gmeta b{font-family:'JetBrains Mono';color:var(--ink1);font-weight:500}
+  .cap-alert{display:flex;align-items:center;gap:10px;background:var(--warn-bg);border:1px solid rgba(200,137,59,.25);border-radius:12px;padding:11px 14px;margin-top:14px;font-size:13px;color:var(--ink1)}
+  .cap-alert .ph{font-size:18px;color:var(--warn);flex:none}
+  .cap-alert .mono{font-size:12px}
+
+  /* répartition par modèle (barres empilées + légende) */
+  .model-split .ms-bar{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .model-split .ms-seg{display:flex;align-items:center;justify-content:center;color:#fff;font-family:'JetBrains Mono';font-size:11px;font-weight:500;min-width:0;overflow:hidden;white-space:nowrap}
+  .model-split .ms-seg.haiku{background:linear-gradient(135deg,var(--cyan-deep),#2f7e83)}
+  .model-split .ms-seg.sonnet{background:linear-gradient(135deg,var(--magenta),var(--magenta-deep))}
+  .model-split .ms-seg.other{background:var(--brown)}
+  .model-split .ms-leg{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .model-split .ms-li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink2)}
+  .model-split .ms-li .dot{width:10px;height:10px;border-radius:3px;flex:none}
+  .model-split .ms-li .dot.haiku{background:var(--cyan-deep)} .model-split .ms-li .dot.sonnet{background:var(--magenta)} .model-split .ms-li .dot.other{background:var(--brown)}
+  .model-split .ms-li .mid{flex:1;min-width:0}
+  .model-split .ms-li .mid b{color:var(--ink1);font-weight:500}
+  .model-split .ms-li .mid i{font-style:normal;color:var(--ink3);font-family:'JetBrains Mono';font-size:11px}
+  .model-split .ms-li .mv{font-family:'JetBrains Mono';font-size:13px;color:var(--ink1)}
+
+  /* mini-courbe (sparkline en barres CSS pures) */
+  .spark{display:flex;align-items:flex-end;gap:3px;height:54px}
+  .spark i{flex:1;background:linear-gradient(180deg,var(--cyan-deep),rgba(63,168,174,.35));border-radius:3px 3px 0 0;min-height:3px}
+  .spark.mag i{background:linear-gradient(180deg,var(--magenta),rgba(191,38,125,.3))}
+  .spark-mini{display:inline-flex;align-items:flex-end;gap:1.5px;height:22px;width:64px;vertical-align:middle}
+  .spark-mini i{flex:1;background:var(--cyan-deep);border-radius:1px;min-height:2px;opacity:.8}
+
+  /* ---- Status page (monitoring) ---- */
+  .status-banner{display:flex;align-items:center;gap:14px;border-radius:var(--r-card);padding:18px 22px;margin-bottom:22px}
+  .status-banner.ok{background:var(--good-bg);border:1px solid rgba(44,110,102,.22)}
+  .status-banner.warn{background:var(--warn-bg);border:1px solid rgba(200,137,59,.25)}
+  .status-banner .sb-ic{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px}
+  .status-banner.ok .sb-ic{background:rgba(44,110,102,.14);color:var(--good)}
+  .status-banner.warn .sb-ic{background:rgba(200,137,59,.16);color:var(--warn)}
+  .status-banner .sb-t b{font-family:'Bricolage Grotesque';font-weight:600;font-size:17px;color:var(--ink1)}
+  .status-banner .sb-t p{font-size:13.5px;color:var(--ink2);margin-top:2px}
+  .status-banner .sb-meta{margin-left:auto;text-align:right;font-family:'JetBrains Mono';font-size:11.5px;color:var(--ink3)}
+
+  .src-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+  .src-row:last-child{border-bottom:none}
+  .src-row .sdot{width:9px;height:9px;border-radius:50%;flex:none}
+  .src-row .sdot.ok{background:var(--good)} .src-row .sdot.warn{background:var(--warn)} .src-row .sdot.err{background:var(--danger)}
+  .src-row .sname{font-family:'JetBrains Mono';font-size:13px;color:var(--ink1);width:150px;flex:none}
+  .src-row .sstate{font-family:'Inter';font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--r-pill);flex:none}
+  .src-row .sstate.ok{background:var(--good-bg);color:var(--good)} .src-row .sstate.warn{background:var(--warn-bg);color:var(--warn)} .src-row .sstate.err{background:rgba(192,57,43,.1);color:var(--danger)}
+  .src-row .svol{flex:1;font-size:13px;color:var(--ink2)}
+  .src-row .svol b{font-family:'JetBrains Mono';color:var(--ink1);font-weight:500}
+  .src-row .slast{font-family:'JetBrains Mono';font-size:11.5px;color:var(--ink3);flex:none}
+
+  /* ticks d'historique de runs (24 derniers) */
+  .runticks{display:flex;gap:3px;align-items:flex-end}
+  .runticks i{width:8px;height:26px;border-radius:2px;background:var(--good);opacity:.85}
+  .runticks i.fail{background:var(--danger)} .runticks i.empty{background:var(--warn)} .runticks i.run{background:var(--cyan-deep);animation:pulseGlow 2s var(--ease) infinite}
+
+  .op-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .op-card{padding:18px 20px}
+  .op-card .ol{font-family:'Inter';font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .op-card .ol .ph{font-size:15px}
+  .op-card .ov{font-family:'Bricolage Grotesque';font-weight:700;font-size:24px;color:var(--ink1);font-variant-numeric:tabular-nums}
+  .op-card .os{font-size:12px;color:var(--ink3);margin-top:3px;font-family:'JetBrains Mono'}
+
+  @media(max-width:920px){
+    .funnel{grid-template-columns:1fr 1fr}
+    .fstep .conv{display:none}
+    table.tbl thead th.hide-sm,table.tbl tbody td.hide-sm{display:none}
+    .dr-kpi-row{grid-template-columns:1fr 1fr}
+    .gauge-card{grid-template-columns:1fr}
+    .op-grid{grid-template-columns:1fr}
+    .src-row{flex-wrap:wrap}
+    .src-row .sname{width:auto}
+  }
+</style>
+</head>
+<body data-page="15">
+<div class="app">
+
+  <!-- ============ MENU ADMIN (nuance plus sombre = back-office) ============ -->
+  <aside class="side admin">
+    <a class="brand" href="Brief_Mockup_00_Index.html">Brief<span>.</span></a>
+    <div class="badge-admin">Console admin</div>
+    <nav class="side-nav">
+      <a data-asec="overview" class="active" href="#"><i class="ph ph-chart-line-up"></i>Vue d'ensemble</a>
+      <a data-asec="users" href="#"><i class="ph ph-users-three"></i>Utilisateurs &amp; segments</a>
+      <a data-asec="mechanics" href="#"><i class="ph ph-sliders"></i>Mécaniques de rétention</a>
+      <a data-asec="audit" href="#"><i class="ph ph-clock-counter-clockwise"></i>Journal d'audit</a>
+      <div class="sg">Observabilité</div>
+      <a data-asec="llm" href="#"><i class="ph ph-cpu"></i>Consommation LLM</a>
+      <a data-asec="offers" href="#"><i class="ph ph-list-checks"></i>Offres / jour / user</a>
+      <a data-asec="monitoring" href="#"><i class="ph ph-heartbeat"></i>Monitoring app</a>
+      <div class="sg">Application</div>
+      <a href="Brief_Mockup_01_Dashboard.html"><i class="ph ph-arrow-square-out"></i>Voir l'app (côté membre)</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="side-profile" href="#">
+      <span class="av">MA</span>
+      <span class="who"><b>Marie · Admin</b><i>Growth & Lifecycle</i></span>
+      <i class="ph ph-shield-check" style="font-size:18px;color:var(--cyan)"></i>
+    </a>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Admin · Orchestration rétention</div>
+      <div class="topbar-r">
+        <span class="env-pill"><span class="dot"></span>Production</span>
+        <button class="btn btn-ghost" style="padding:8px 14px;font-size:13px" data-open="#mKill"><i class="ph ph-power" style="color:var(--danger)"></i> Kill-switch</button>
+        <span class="avatar">MA</span>
+      </div>
+    </header>
+
+    <main class="content admin">
+
+      <div class="admin-head">
+        <div>
+          <h1 class="page-title">Orchestration de la rétention</h1>
+          <p class="sub">Pilote les mécaniques de fidélisation par utilisateur ou par segment — active, planifie, teste, coupe. Deux clics suffisent.</p>
+        </div>
+        <div class="admin-tabs" role="tablist">
+          <button data-tab="overview" data-tabgroup="asec" class="on"><i class="ph ph-chart-line-up"></i>Vue d'ensemble</button>
+          <button data-tab="users" data-tabgroup="asec"><i class="ph ph-users-three"></i>Utilisateurs</button>
+          <button data-tab="mechanics" data-tabgroup="asec"><i class="ph ph-sliders"></i>Mécaniques</button>
+          <button data-tab="audit" data-tabgroup="asec"><i class="ph ph-clock-counter-clockwise"></i>Audit</button>
+          <button data-tab="llm" data-tabgroup="asec"><i class="ph ph-cpu"></i>LLM</button>
+          <button data-tab="offers" data-tabgroup="asec"><i class="ph ph-list-checks"></i>Offres/jour</button>
+          <button data-tab="monitoring" data-tabgroup="asec"><i class="ph ph-heartbeat"></i>Monitoring</button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           1 · VUE D'ENSEMBLE — santé produit, funnel, rétention, crédits
+      ===================================================================== -->
+      <section data-panel="overview" data-panelgroup="asec">
+
+        <div class="sec-h"><div><h2>Santé produit</h2><p class="sec-sub">Aujourd'hui · comparé aux 7 jours précédents.</p></div></div>
+
+        <div class="grid g4" style="margin-bottom:18px">
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-users"></i>Utilisateurs actifs (DAU)</div>
+            <div class="kv tnum"><span data-countup="3142">3 142</span></div>
+            <div class="kd up"><i class="ph ph-trend-up"></i>+8,4 % vs 7j</div>
+          </article>
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-user-plus"></i>Nouveaux comptes (7j)</div>
+            <div class="kv tnum"><span data-countup="487">487</span></div>
+            <div class="kd up"><i class="ph ph-trend-up"></i>+12 %</div>
+          </article>
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-crown-simple"></i>Abonnés payants</div>
+            <div class="kv tnum"><span data-countup="1208">1 208</span></div>
+            <div class="kd up"><i class="ph ph-trend-up"></i>+3,1 %</div>
+          </article>
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-coins"></i>Crédits en circulation</div>
+            <div class="kv tnum"><span data-countup="184300">184 300</span></div>
+            <div class="kd flat"><i class="ph ph-minus"></i>stable</div>
+          </article>
+        </div>
+
+        <div class="grid g2" style="margin-bottom:18px">
+          <!-- Funnel quiz → email → free → payant -->
+          <article class="card reveal" style="grid-column:1/-1">
+            <div class="sec-h" style="margin-bottom:16px"><div><h2 style="font-size:18px">Funnel d'acquisition</h2><p class="sec-sub">Lead-magnet quiz → email → activation gratuite → abonnement payant (30 derniers jours).</p></div></div>
+            <div class="funnel">
+              <div class="fstep">
+                <div class="fl">Quiz terminé</div>
+                <div class="fn tnum">12 480</div>
+                <div class="fbar"><i style="width:100%"></i></div>
+                <div class="fc"><span class="mono" style="font-size:10.5px">landing_view</span> · 100 %</div>
+                <span class="conv">↓ 71 %</span>
+              </div>
+              <div class="fstep">
+                <div class="fl">Email débloqué</div>
+                <div class="fn tnum">8 860</div>
+                <div class="fbar"><i style="width:71%"></i></div>
+                <div class="fc"><span class="mono" style="font-size:10.5px">signup_view</span> · 71 %</div>
+                <span class="conv">↓ 43 %</span>
+              </div>
+              <div class="fstep">
+                <div class="fl">Compte gratuit</div>
+                <div class="fn tnum">3 810</div>
+                <div class="fbar"><i style="width:43%"></i></div>
+                <div class="fc"><span class="mono" style="font-size:10.5px">signup_success</span> · 43 %</div>
+                <span class="conv">↓ 32 %</span>
+              </div>
+              <div class="fstep">
+                <div class="fl">Abonné payant</div>
+                <div class="fn tnum">1 219</div>
+                <div class="fbar"><i style="width:14%"></i></div>
+                <div class="fc"><span class="mono" style="font-size:10.5px">Subscription.paid</span> · 9,8 %</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid g3">
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-arrow-u-up-left"></i>Rétention M1</div>
+            <div class="kv tnum">38<span class="u">%</span></div>
+            <div class="kd up"><i class="ph ph-trend-up"></i>+2,0 pts</div>
+          </article>
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-arrow-u-up-left"></i>Rétention M3</div>
+            <div class="kv tnum">21<span class="u">%</span></div>
+            <div class="kd down"><i class="ph ph-trend-down"></i>-1,3 pt</div>
+          </article>
+          <article class="card kpi reveal">
+            <div class="kl"><i class="ph ph-warning-circle"></i>Churn volontaire (30j)</div>
+            <div class="kv tnum">4,1<span class="u">%</span></div>
+            <div class="kd up"><i class="ph ph-trend-down"></i>-0,4 pt</div>
+          </article>
+        </div>
+
+        <div class="card reveal" style="margin-top:18px;display:flex;align-items:center;gap:14px;background:var(--surface-2)">
+          <i class="ph ph-lightbulb" style="font-size:24px;color:var(--violet);flex:none"></i>
+          <div style="flex:1;min-width:0">
+            <b style="font-family:'Bricolage Grotesque';font-size:15px;color:var(--ink1)">Signal à traiter</b>
+            <p style="font-size:13.5px;color:var(--ink2);margin-top:2px">La rétention M3 baisse chez les <b style="color:var(--ink1)">cadres palier Or+ inactifs 14j</b>. Une relance ciblée (push « cap du jour » + bonus crédits) est prête à activer sur ce segment.</p>
+          </div>
+          <button class="btn btn-primary" style="flex:none" data-jump="mechanics"><i class="ph ph-rocket-launch"></i>Lancer la relance</button>
+        </div>
+
+        <!-- Ancrage prod : ce que l'admin actuel sait déjà faire vs ce que cette console ajoute -->
+        <div class="card reveal" style="margin-top:18px;background:var(--surface-2)">
+          <div class="dl" style="font-family:'Inter';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px">Ancrage prod</div>
+          <p style="font-size:13.5px;color:var(--ink2);line-height:1.6"><b style="color:var(--ink1)">Déjà en prod (reflété ici dans Observabilité) :</b> dashboard <span class="mono" style="font-size:12px">/admin</span> (santé via <span class="mono" style="font-size:12px">gather_admin_health</span>), <span class="mono" style="font-size:12px">/admin/funnel</span> (<span class="mono" style="font-size:12px">FunnelDaily</span>), <span class="mono" style="font-size:12px">/admin/metrics</span> (<span class="mono" style="font-size:12px">MetricsDaily</span>), coût LLM (<span class="mono" style="font-size:12px">cost_tracker</span> + cap), sources (<span class="mono" style="font-size:12px">SourceAlert</span>), anomalies (<span class="mono" style="font-size:12px">ScoringAnomaly</span>), <span class="mono" style="font-size:12px">/admin/verticals</span>, beta-feedback, séquences lifecycle (J+2/J+7/J+14, J+10/J+20).</p>
+          <p style="font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:8px"><b style="color:var(--magenta)">Ce que cette console ajoute :</b> l'<b style="color:var(--ink1)">orchestration</b> par-dessus ces fondations — feature-flags des mécaniques (crédits, paliers, badges, parrainage), ciblage par segment sauvegardé, A/B, planification &amp; ramp, kill-switch. Aucun système de flag n'existe encore en prod : c'est le neuf.</p>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           2 · UTILISATEURS & SEGMENTS — table filtrable + segments sauvegardés
+      ===================================================================== -->
+      <section data-panel="users" data-panelgroup="asec" style="display:none">
+
+        <!-- Segments sauvegardés -->
+        <div class="sec-h"><div><h2>Segments sauvegardés</h2><p class="sec-sub">Des groupes réutilisables, définis par filtres. Cible une mécanique sur un segment en un clic.</p></div></div>
+        <div style="display:flex;gap:11px;flex-wrap:wrap;margin-bottom:26px">
+          <div class="seg-chip" data-seg="Cadres en veille · Or+ · inactifs 14j">
+            <span class="si">🎯</span><span class="sm"><span class="sn">Cadres en veille · Or+ · inactifs 14j</span><span class="sc">412 utilisateurs</span></span>
+          </div>
+          <div class="seg-chip" data-seg="Nouveaux gratuits · profil &lt; 40 %">
+            <span class="si">🌱</span><span class="sm"><span class="sn">Nouveaux gratuits · profil &lt; 40 %</span><span class="sc">1 305 utilisateurs</span></span>
+          </div>
+          <div class="seg-chip" data-seg="Confidentiel · à risque de churn">
+            <span class="si">🛡️</span><span class="sm"><span class="sn">Confidentiel · à risque de churn</span><span class="sc">188 utilisateurs</span></span>
+          </div>
+          <div class="seg-chip" data-seg="Power users · Platine">
+            <span class="si">⚡</span><span class="sm"><span class="sn">Power users · Platine</span><span class="sc">96 utilisateurs</span></span>
+          </div>
+          <div class="seg-chip add" data-open="#mSeg">
+            <span class="si"><i class="ph ph-plus"></i></span><span class="sm"><span class="sn">Nouveau segment</span></span>
+          </div>
+        </div>
+
+        <!-- Table d'utilisateurs filtrable -->
+        <div class="sec-h"><div><h2>Utilisateurs</h2><p class="sec-sub" id="userCount">14 982 utilisateurs · 8 affichés</p></div>
+          <button class="btn btn-ghost" style="padding:9px 15px;font-size:13.5px" data-open="#mSeg"><i class="ph ph-floppy-disk"></i>Sauvegarder ces filtres</button>
+        </div>
+
+        <div class="filterbar">
+          <div class="search"><i class="ph ph-magnifying-glass"></i><input type="text" placeholder="Rechercher un nom, un e-mail, un ID…"></div>
+          <div class="fselect"><select data-filt><option>Palier · tous</option><option>Bronze</option><option>Argent</option><option>Or</option><option>Platine</option></select></div>
+          <div class="fselect"><select data-filt><option>Plan · tous</option><option>Gratuit</option><option>Seeker</option><option>Confidentiel</option></select></div>
+          <div class="fselect"><select data-filt><option>Verticale · toutes</option><option>Tech / Produit</option><option>Cadre dirigeant</option><option>Santé</option><option>Commerce</option></select></div>
+          <div class="fselect"><select data-filt><option>Activité · toutes</option><option>Active 7j</option><option>Inactive 14j</option><option>Inactive 30j+</option></select></div>
+          <div class="fselect"><select data-filt><option>Source · toutes</option><option>Quiz organique</option><option>Parrainage</option><option>LinkedIn Ads</option><option>SEO</option></select></div>
+        </div>
+
+        <!-- barre d'action en masse (apparait quand des lignes sont cochées) -->
+        <div class="bulkbar" id="bulkbar" style="display:none">
+          <span class="bk-n"><b id="bulkN">0</b> utilisateur(s) sélectionné(s)</span>
+          <span class="spacer"></span>
+          <button class="btn-mini"><i class="ph ph-coins"></i>Créditer</button>
+          <button class="btn-mini"><i class="ph ph-bell"></i>Notifier</button>
+          <button class="btn-mini"><i class="ph ph-floppy-disk"></i>En faire un segment</button>
+          <button class="btn-mini go" data-jump="mechanics"><i class="ph ph-rocket-launch"></i>Cibler une mécanique</button>
+        </div>
+
+        <div class="tbl-wrap reveal">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:38px"><input type="checkbox" id="checkAll" aria-label="Tout sélectionner"></th>
+                <th>Utilisateur</th>
+                <th>Palier</th>
+                <th class="hide-sm">Netteté</th>
+                <th>Plan</th>
+                <th class="hide-sm">Verticale</th>
+                <th class="hide-sm">Source</th>
+                <th>Activité</th>
+              </tr>
+            </thead>
+            <tbody id="userTbody">
+              <tr data-user="Camille Laurent">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av">CL</span><span><span class="u-name">Camille Laurent</span><br><span class="u-id">usr_8f3a21 · PM</span></span></div></td>
+                <td><span class="tier-dot or">Or</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:74%"></i></span><span class="nl">Net</span></span></td>
+                <td><span class="plan-tag conf">Confidentiel</span></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td class="hide-sm">Quiz organique</td>
+                <td><span class="act-dot"><span class="d on"></span>Active · 2h</span></td>
+              </tr>
+              <tr data-user="Théo Bernard">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#7E5BC4,#BF267D)">TB</span><span><span class="u-name">Théo Bernard</span><br><span class="u-id">usr_2c91d4 · Lead Eng</span></span></div></td>
+                <td><span class="tier-dot platine">Platine</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:96%"></i></span><span class="nl">Limpide</span></span></td>
+                <td><span class="plan-tag conf">Confidentiel</span></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td class="hide-sm">Parrainage</td>
+                <td><span class="act-dot"><span class="d on"></span>Active · 5min</span></td>
+              </tr>
+              <tr data-user="Awa Diallo">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#3FA8AE,#2C6E66)">AD</span><span><span class="u-name">Awa Diallo</span><br><span class="u-id">usr_4e07b2 · Dir. Marketing</span></span></div></td>
+                <td><span class="tier-dot or">Or</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:62%"></i></span><span class="nl">Net</span></span></td>
+                <td><span class="plan-tag seeker">Seeker</span></td>
+                <td class="hide-sm">Cadre dirigeant</td>
+                <td class="hide-sm">LinkedIn Ads</td>
+                <td><span class="act-dot"><span class="d idle"></span>Inactive · 16j</span></td>
+              </tr>
+              <tr data-user="Lucas Petit">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#C8893B,#A6754A)">LP</span><span><span class="u-name">Lucas Petit</span><br><span class="u-id">usr_91ba33 · Data Analyst</span></span></div></td>
+                <td><span class="tier-dot argent">Argent</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:48%"></i></span><span class="nl">Esquisse</span></span></td>
+                <td><span class="plan-tag seeker">Seeker</span></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td class="hide-sm">SEO</td>
+                <td><span class="act-dot"><span class="d on"></span>Active · 1j</span></td>
+              </tr>
+              <tr data-user="Nadia Rousseau">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#BF267D,#8E1B5C)">NR</span><span><span class="u-name">Nadia Rousseau</span><br><span class="u-id">usr_55de80 · DAF</span></span></div></td>
+                <td><span class="tier-dot platine">Platine</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:88%"></i></span><span class="nl">Limpide</span></span></td>
+                <td><span class="plan-tag conf">Confidentiel</span></td>
+                <td class="hide-sm">Cadre dirigeant</td>
+                <td class="hide-sm">Parrainage</td>
+                <td><span class="act-dot"><span class="d idle"></span>Inactive · 21j</span></td>
+              </tr>
+              <tr data-user="Hugo Moreau">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#89E6EB,#3FA8AE)">HM</span><span><span class="u-name">Hugo Moreau</span><br><span class="u-id">usr_70ac19 · Commercial</span></span></div></td>
+                <td><span class="tier-dot bronze">Bronze</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:28%"></i></span><span class="nl">Flou</span></span></td>
+                <td><span class="plan-tag free">Gratuit</span></td>
+                <td class="hide-sm">Commerce</td>
+                <td class="hide-sm">Quiz organique</td>
+                <td><span class="act-dot"><span class="d on"></span>Active · 4h</span></td>
+              </tr>
+              <tr data-user="Inès Faure">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#9AA3A8,#63584D)">IF</span><span><span class="u-name">Inès Faure</span><br><span class="u-id">usr_38fb77 · Infirmière</span></span></div></td>
+                <td><span class="tier-dot argent">Argent</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:55%"></i></span><span class="nl">Esquisse</span></span></td>
+                <td><span class="plan-tag free">Gratuit</span></td>
+                <td class="hide-sm">Santé</td>
+                <td class="hide-sm">SEO</td>
+                <td><span class="act-dot"><span class="d off"></span>Inactive · 38j</span></td>
+              </tr>
+              <tr data-user="Karim Benali">
+                <td><input type="checkbox" class="rowchk" aria-label="Sélectionner"></td>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#450E45,#BF267D)">KB</span><span><span class="u-name">Karim Benali</span><br><span class="u-id">usr_1a6e54 · Product Designer</span></span></div></td>
+                <td><span class="tier-dot or">Or</span></td>
+                <td class="hide-sm"><span class="net-mini"><span class="nb"><i style="width:70%"></i></span><span class="nl">Net</span></span></td>
+                <td><span class="plan-tag seeker">Seeker</span></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td class="hide-sm">Parrainage</td>
+                <td><span class="act-dot"><span class="d on"></span>Active · 30min</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot">
+            <span>1–8 sur 14 982</span>
+            <div class="pg"><button class="on">1</button><button>2</button><button>3</button><button>…</button><button>1873</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3 · MÉCANIQUES DE RÉTENTION — console feature-flag + campagne (LE cœur)
+      ===================================================================== -->
+      <section data-panel="mechanics" data-panelgroup="asec" style="display:none">
+
+        <!-- Kill-switch global, garde-fou très visible -->
+        <div class="killswitch">
+          <span class="ks-ic"><i class="ph ph-power"></i></span>
+          <div class="ks-t">
+            <b>Kill-switch global des mécaniques</b>
+            <p>Coupe instantanément toutes les mécaniques actives (crédits, push, célébrations…). À n'utiliser qu'en cas d'incident.</p>
+          </div>
+          <button class="btn btn-ghost" style="border-color:var(--danger);color:var(--danger)" data-open="#mKill"><i class="ph ph-power"></i>Tout couper</button>
+        </div>
+
+        <div class="sec-h">
+          <div><h2>Catalogue des mécaniques</h2><p class="sec-sub">Chaque mécanique est un croisement feature-flag + campagne : un interrupteur, une audience (utilisateur ou segment), une fenêtre, un test A/B, un impact.</p></div>
+          <div class="fselect"><select><option>État · tous</option><option>Actives</option><option>En pause</option><option>Programmées</option><option>Inactives</option></select></div>
+        </div>
+
+        <div class="grid g2">
+
+          <!-- Crédits par action -->
+          <article class="card mech reveal" data-mech="credits">
+            <div class="m-top">
+              <span class="m-ic">🪙</span>
+              <div class="m-h"><div class="m-name">Crédits par action</div><div class="m-desc">Récompense les gestes clés (profil, 1er rapport, candidature).</div></div>
+              <label class="switch good" title="Activer / désactiver"><input type="checkbox" checked data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state active" style="align-self:flex-start"><span class="d"></span>Active</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Tous les membres</b></span>
+              <span class="mm"><i class="ph ph-calendar-blank"></i><b>Permanent</b></span>
+              <span class="mm ab"><i class="ph ph-flask"></i>A/B <b>+10 vs +12 crédits</b></span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b>+6,2 % activation J7</b></span>
+              <span class="m-detail" data-mdetail="credits">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Paliers métal -->
+          <article class="card mech reveal" data-mech="tiers">
+            <div class="m-top">
+              <span class="m-ic">◆</span>
+              <div class="m-h"><div class="m-name">Paliers métal</div><div class="m-desc">Bronze → Argent → Or → Platine sur l'engagement à vie.</div></div>
+              <label class="switch good" title="Activer / désactiver"><input type="checkbox" checked data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state active" style="align-self:flex-start"><span class="d"></span>Active</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Tous les membres</b></span>
+              <span class="mm"><i class="ph ph-calendar-blank"></i><b>Permanent</b></span>
+              <span class="mm"><i class="ph ph-gift"></i>Bonus mensuel par palier</span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b>+4,8 % rétention M1</b></span>
+              <span class="m-detail" data-mdetail="tiers">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Relance ciblée (push cap du jour) -->
+          <article class="card mech reveal" data-mech="winback" style="border-color:rgba(126,91,196,.3)">
+            <div class="m-top">
+              <span class="m-ic">🔔</span>
+              <div class="m-h"><div class="m-name">Relance « cap du jour »</div><div class="m-desc">Push de réactivation — orchestre la séquence inactivité (J+10/J+20).</div></div>
+              <label class="switch" title="Activer / désactiver"><input type="checkbox" data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state sched" style="align-self:flex-start"><span class="d"></span>Programmée · démarre dans 2j</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Segment <b>Cadres Or+ inactifs 14j</b></span>
+              <span class="mm"><i class="ph ph-calendar-blank"></i>Du 30/06 au 14/07</span>
+              <span class="mm ab"><i class="ph ph-flask"></i>A/B <b>2 variantes</b></span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Cible · <b>412 utilisateurs</b> · ramp 25→100 %</span>
+              <span class="m-detail" data-mdetail="winback">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Parrainage double-face -->
+          <article class="card mech reveal" data-mech="referral">
+            <div class="m-top">
+              <span class="m-ic">🤝</span>
+              <div class="m-h"><div class="m-name">Parrainage double-face</div><div class="m-desc">+20 crédits pour le parrain et le filleul.</div></div>
+              <label class="switch good" title="Activer / désactiver"><input type="checkbox" checked data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state active" style="align-self:flex-start"><span class="d"></span>Active</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Tous les membres</b></span>
+              <span class="mm"><i class="ph ph-calendar-blank"></i><b>Permanent</b></span>
+              <span class="mm ab"><i class="ph ph-flask"></i>A/B <b>+20 vs +30 crédits</b></span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b>K-factor 0,18</b></span>
+              <span class="m-detail" data-mdetail="referral">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Cap du jour -->
+          <article class="card mech reveal" data-mech="cap">
+            <div class="m-top">
+              <span class="m-ic">🎯</span>
+              <div class="m-h"><div class="m-name">Cap du jour</div><div class="m-desc">Objectif quotidien léger pour ancrer l'habitude (DAU).</div></div>
+              <label class="switch good" title="Activer / désactiver"><input type="checkbox" checked data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state active" style="align-self:flex-start"><span class="d"></span>Active</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Plans payants</b></span>
+              <span class="mm"><i class="ph ph-calendar-blank"></i><b>Permanent</b></span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b>+11 % DAU/MAU</b></span>
+              <span class="m-detail" data-mdetail="cap">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Badges & jalons -->
+          <article class="card mech reveal" data-mech="badges">
+            <div class="m-top">
+              <span class="m-ic">🏅</span>
+              <div class="m-h"><div class="m-name">Badges &amp; jalons</div><div class="m-desc">Médailles à débloquer + célébration animée.</div></div>
+              <label class="switch good" title="Activer / désactiver"><input type="checkbox" checked data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state active" style="align-self:flex-start"><span class="d"></span>Active</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Tous les membres</b></span>
+              <span class="mm"><i class="ph ph-sparkle"></i>Célébration on</span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b>+3,1 % sessions</b></span>
+              <span class="m-detail" data-mdetail="badges">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Lead-magnet quiz -->
+          <article class="card mech reveal" data-mech="quiz">
+            <div class="m-top">
+              <span class="m-ic">🧲</span>
+              <div class="m-h"><div class="m-name">Lead-magnet quiz</div><div class="m-desc">Quiz sans PII → rapport teasé → email-gate.</div></div>
+              <label class="switch good" title="Activer / désactiver"><input type="checkbox" checked data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state active" style="align-self:flex-start"><span class="d"></span>Active</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Visiteurs (pré-inscription)</b></span>
+              <span class="mm ab"><i class="ph ph-flask"></i>A/B <b>7 vs 5 questions</b></span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b>+9 % taux email</b></span>
+              <span class="m-detail" data-mdetail="quiz">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+          <!-- Pub vidéo récompensée -->
+          <article class="card mech reveal" data-mech="ad">
+            <div class="m-top">
+              <span class="m-ic">🎬</span>
+              <div class="m-h"><div class="m-name">Pub vidéo récompensée</div><div class="m-desc">+2 crédits contre une vidéo de 15 s.</div></div>
+              <label class="switch" title="Activer / désactiver"><input type="checkbox" data-flag><span class="track"></span><span class="knob"></span></label>
+            </div>
+            <span class="m-state paused" style="align-self:flex-start"><span class="d"></span>En pause</span>
+            <div class="m-meta">
+              <span class="mm"><i class="ph ph-target"></i>Audience <b>Gratuits uniquement</b></span>
+              <span class="mm"><i class="ph ph-warning"></i>Sensible : monétisation pub</span>
+            </div>
+            <div class="m-foot">
+              <span class="m-impact">Impact 30j · <b class="neg">−1,2 % satisfaction</b></span>
+              <span class="m-detail" data-mdetail="ad">Détail <i class="ph ph-arrow-right"></i></span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4 · JOURNAL D'AUDIT — garde-fou : qui a changé quoi
+      ===================================================================== -->
+      <section data-panel="audit" data-panelgroup="asec" style="display:none">
+        <div class="sec-h"><div><h2>Journal des changements</h2><p class="sec-sub">Chaque activation, pause ou ciblage est tracé — réversible et attribué.</p></div>
+          <div class="fselect"><select><option>Toutes les actions</option><option>Activations</option><option>Désactivations</option><option>Kill-switch</option><option>Création de segment</option></select></div>
+        </div>
+        <div class="card reveal">
+          <div class="audit-row">
+            <span class="ax sched"><i class="ph ph-calendar-plus"></i></span>
+            <div class="ab"><div class="at"><span class="who">Marie · Admin</span> a <b>programmé</b> la mécanique <b>« Relance cap du jour »</b> sur le segment <b>Cadres Or+ inactifs 14j</b> (412 users, ramp 25→100 %, A/B 2 variantes).</div><div class="am">il y a 8 min · prod · flag_winback_push</div></div>
+          </div>
+          <div class="audit-row">
+            <span class="ax off"><i class="ph ph-pause"></i></span>
+            <div class="ab"><div class="at"><span class="who">Marie · Admin</span> a <b>mis en pause</b> la mécanique <b>« Pub vidéo récompensée »</b> — motif : baisse satisfaction (−1,2 pt).</div><div class="am">il y a 2 h · prod · flag_rewarded_ad</div></div>
+          </div>
+          <div class="audit-row">
+            <span class="ax on"><i class="ph ph-flask"></i></span>
+            <div class="ab"><div class="at"><span class="who">Sacha · Growth</span> a <b>lancé un test A/B</b> sur <b>« Parrainage double-face »</b> — variante B +30 crédits (50 / 50).</div><div class="am">hier · 17:42 · prod · flag_referral_v2</div></div>
+          </div>
+          <div class="audit-row">
+            <span class="ax on"><i class="ph ph-floppy-disk"></i></span>
+            <div class="ab"><div class="at"><span class="who">Marie · Admin</span> a <b>créé le segment</b> <b>« Confidentiel · à risque de churn »</b> (188 users · plan = Confidentiel ET score risque ≥ 0,7).</div><div class="am">hier · 11:05 · prod</div></div>
+          </div>
+          <div class="audit-row">
+            <span class="ax kill"><i class="ph ph-power"></i></span>
+            <div class="ab"><div class="at"><span class="who">Sacha · Growth</span> a <b>désactivé</b> temporairement <b>« Célébrations animées »</b> pendant un incident de perf (rétabli 14 min plus tard).</div><div class="am">23/06 · 09:18 · prod · flag_celebrations</div></div>
+          </div>
+          <div class="audit-row">
+            <span class="ax on"><i class="ph ph-toggle-right"></i></span>
+            <div class="ab"><div class="at"><span class="who">Marie · Admin</span> a <b>activé</b> <b>« Cap du jour »</b> sur l'audience <b>Plans payants</b>.</div><div class="am">20/06 · 15:30 · prod · flag_daily_cap</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           5 · CONSOMMATION LLM — coût LLM vs cap budget (reflète llm/cost_tracker.py)
+           Champs prod : ApiCost(model, cost_usd, workload), MetricsDaily.llm_cost_usd,
+           current_month_spend_usd(), month_spend_by_user(), assert_under_cap(),
+           Settings.llm_monthly_usd_cap / llm_per_user_monthly_usd_cap.
+           Modèles réels : claude-haiku-4-5 (scorer) · claude-sonnet-4-6 (summarizer/JD/CV).
+      ===================================================================== -->
+      <section data-panel="llm" data-panelgroup="asec" style="display:none">
+
+        <div class="sec-h"><div><h2>Consommation LLM</h2><p class="sec-sub">Coût des appels modèles vs le plafond mensuel (<span class="mono" style="font-size:12px">assert_under_cap</span>). Mois en cours, UTC.</p></div>
+          <div class="fselect"><select><option>Ce mois-ci</option><option>30 derniers jours</option><option>7 derniers jours</option></select></div>
+        </div>
+
+        <!-- Jauge consommation vs cap -->
+        <article class="card gauge-card reveal">
+          <div class="gauge warn">
+            <div class="glabel"><span class="gspent tnum">$8,40</span><span class="gcap">/ $10,00 cap mensuel</span></div>
+            <div class="gbar"><i style="width:84%"></i><span class="gthresh" style="left:90%"></span></div>
+            <div class="gmeta">
+              <span>Consommé <b>84 %</b></span>
+              <span>Restant <b>$1,60</b></span>
+              <span>Projection fin de mois <b>$11,90</b></span>
+            </div>
+            <div class="cap-alert">
+              <i class="ph ph-warning"></i>
+              <span>Seuil d'alerte (<span class="mono">0,9 × cap</span>) bientôt atteint — au-delà, <span class="mono">MonthlyCapExceeded</span> coupe les appels LLM core (scoring inclus).</span>
+            </div>
+          </div>
+          <div>
+            <div class="dl" style="font-family:'Inter';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px">Coût quotidien (30j)</div>
+            <div class="spark" aria-hidden="true">
+              <i style="height:42%"></i><i style="height:58%"></i><i style="height:36%"></i><i style="height:64%"></i><i style="height:71%"></i><i style="height:48%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:62%"></i><i style="height:74%"></i><i style="height:90%"></i><i style="height:66%"></i><i style="height:52%"></i><i style="height:78%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:95%"></i><i style="height:73%"></i><i style="height:88%"></i>
+            </div>
+            <p style="font-size:12px;color:var(--ink3);margin-top:10px;font-family:'JetBrains Mono'">source : MetricsDaily.llm_cost_usd · pic le 06/27 ($0,52)</p>
+          </div>
+        </article>
+
+        <div class="grid g2" style="margin-top:18px">
+          <!-- Répartition par modèle -->
+          <article class="card model-split reveal">
+            <div class="sec-h" style="margin-bottom:14px"><div><h2 style="font-size:18px">Répartition par modèle</h2><p class="sec-sub">D'après <span class="mono" style="font-size:12px">ApiCost.model</span> — le scoring (Haiku) volumineux, les résumés JD/CV (Sonnet) plus chers à l'appel.</p></div></div>
+            <div class="ms-bar">
+              <div class="ms-seg haiku" style="flex-basis:58%">58 %</div>
+              <div class="ms-seg sonnet" style="flex-basis:36%">36 %</div>
+              <div class="ms-seg other" style="flex-basis:6%">6 %</div>
+            </div>
+            <div class="ms-leg">
+              <div class="ms-li"><span class="dot haiku"></span><span class="mid"><b>Scoring</b> · <i>claude-haiku-4-5</i></span><span class="mv">$4,87</span></div>
+              <div class="ms-li"><span class="dot sonnet"></span><span class="mid"><b>Résumé JD / CV / profil</b> · <i>claude-sonnet-4-6</i></span><span class="mv">$3,02</span></div>
+              <div class="ms-li"><span class="dot other"></span><span class="mid"><b>Autres</b> · <i>judge, email entrant…</i></span><span class="mv">$0,51</span></div>
+            </div>
+          </article>
+
+          <!-- Top utilisateurs par coût -->
+          <article class="card reveal">
+            <div class="sec-h" style="margin-bottom:14px"><div><h2 style="font-size:18px">Top coûts par utilisateur</h2><p class="sec-sub"><span class="mono" style="font-size:12px">month_spend_by_user()</span> · % du cap individuel (<span class="mono" style="font-size:12px">llm_per_user_monthly_usd_cap</span> = $2).</p></div></div>
+            <div class="tbl-wrap" style="border-radius:14px">
+              <table class="tbl">
+                <thead><tr><th>Utilisateur</th><th>Verticale</th><th>Coût mois</th><th>% cap</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="u-id">usr_2c91d4</span> · Théo B.</td><td>Tech / Produit</td><td><span class="mono">$1,74</span></td><td><span class="net-mini"><span class="nb"><i style="width:87%;background:var(--warn)"></i></span><span class="nl">87 %</span></span></td></tr>
+                  <tr><td><span class="u-id">usr_55de80</span> · Nadia R.</td><td>Cadre dirigeant</td><td><span class="mono">$1,38</span></td><td><span class="net-mini"><span class="nb"><i style="width:69%"></i></span><span class="nl">69 %</span></span></td></tr>
+                  <tr><td><span class="u-id">usr_8f3a21</span> · Camille L.</td><td>Tech / Produit</td><td><span class="mono">$0,92</span></td><td><span class="net-mini"><span class="nb"><i style="width:46%"></i></span><span class="nl">46 %</span></span></td></tr>
+                  <tr><td><span class="u-id">usr_4e07b2</span> · Awa D.</td><td>Cadre dirigeant</td><td><span class="mono">$0,61</span></td><td><span class="net-mini"><span class="nb"><i style="width:31%"></i></span><span class="nl">31 %</span></span></td></tr>
+                  <tr><td><span class="u-id">— (système)</span></td><td>scoring batch global</td><td><span class="mono">$2,18</span></td><td><span class="chip" style="font-size:10px">cap global</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <!-- Coût par verticale -->
+        <article class="card reveal" style="margin-top:18px">
+          <div class="sec-h" style="margin-bottom:14px"><div><h2 style="font-size:18px">Coût par verticale</h2><p class="sec-sub">Où part le budget LLM, par <span class="mono" style="font-size:12px">Vertical.slug</span>.</p></div></div>
+          <div class="model-split">
+            <div class="ms-bar">
+              <div class="ms-seg" style="flex-basis:52%;background:linear-gradient(135deg,#7E5BC4,#BF267D)">tech-fr 52 %</div>
+              <div class="ms-seg" style="flex-basis:28%;background:linear-gradient(135deg,#3FA8AE,#2C6E66)">exec-fr 28 %</div>
+              <div class="ms-seg" style="flex-basis:13%;background:var(--m-or)">sante-fr 13 %</div>
+              <div class="ms-seg other" style="flex-basis:7%">autres 7 %</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ====================================================================
+           6 · OFFRES / JOUR / UTILISATEUR — VUE LISTE
+           Reflète Recommendation (per-user, created_at, score) + MetricsDaily
+           (recommendations_sent, items_scored). Une ligne = un user × un jour.
+      ===================================================================== -->
+      <section data-panel="offers" data-panelgroup="asec" style="display:none">
+        <div class="sec-h"><div><h2>Nouvelles offres par jour, par utilisateur</h2><p class="sec-sub">Combien de recommandations chaque membre a reçues chaque jour (<span class="mono" style="font-size:12px">Recommendation</span> · <span class="mono" style="font-size:12px">MetricsDaily.recommendations_sent</span>). Vue liste, triable.</p></div>
+          <div class="fselect"><select><option>Aujourd'hui</option><option>Hier</option><option>7 derniers jours</option></select></div>
+        </div>
+
+        <div class="filterbar">
+          <div class="search"><i class="ph ph-magnifying-glass"></i><input type="text" placeholder="Filtrer par utilisateur, ID, verticale…"></div>
+          <div class="fselect"><select data-filt><option>Verticale · toutes</option><option>Tech / Produit</option><option>Cadre dirigeant</option><option>Santé</option></select></div>
+          <div class="fselect"><select data-filt><option>Trier · offres ↓</option><option>Offres ↑</option><option>Score moyen ↓</option><option>Delta veille ↓</option></select></div>
+        </div>
+
+        <div class="tbl-wrap reveal">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th class="hide-sm">Verticale</th>
+                <th>Date</th>
+                <th>Nouvelles offres</th>
+                <th class="hide-sm">vs veille</th>
+                <th class="hide-sm">Score moyen</th>
+                <th class="hide-sm">Tendance 7j</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="u-cell"><span class="u-av">CL</span><span><span class="u-name">Camille Laurent</span><br><span class="u-id">usr_8f3a21</span></span></div></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td><span class="mono">28/06/2026</span></td>
+                <td><b style="font-family:'Bricolage Grotesque';font-size:17px;color:var(--ink1)">14</b></td>
+                <td class="hide-sm"><span class="chip good" style="font-size:10px">+3</span></td>
+                <td class="hide-sm"><span class="mono">7,8</span></td>
+                <td class="hide-sm"><span class="spark-mini"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:100%"></i></span></td>
+              </tr>
+              <tr>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#7E5BC4,#BF267D)">TB</span><span><span class="u-name">Théo Bernard</span><br><span class="u-id">usr_2c91d4</span></span></div></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td><span class="mono">28/06/2026</span></td>
+                <td><b style="font-family:'Bricolage Grotesque';font-size:17px;color:var(--ink1)">21</b></td>
+                <td class="hide-sm"><span class="chip good" style="font-size:10px">+6</span></td>
+                <td class="hide-sm"><span class="mono">8,4</span></td>
+                <td class="hide-sm"><span class="spark-mini"><i style="height:50%"></i><i style="height:45%"></i><i style="height:65%"></i><i style="height:60%"></i><i style="height:78%"></i><i style="height:72%"></i><i style="height:100%"></i></span></td>
+              </tr>
+              <tr>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#3FA8AE,#2C6E66)">AD</span><span><span class="u-name">Awa Diallo</span><br><span class="u-id">usr_4e07b2</span></span></div></td>
+                <td class="hide-sm">Cadre dirigeant</td>
+                <td><span class="mono">28/06/2026</span></td>
+                <td><b style="font-family:'Bricolage Grotesque';font-size:17px;color:var(--ink1)">6</b></td>
+                <td class="hide-sm"><span class="chip warn" style="font-size:10px">−2</span></td>
+                <td class="hide-sm"><span class="mono">8,1</span></td>
+                <td class="hide-sm"><span class="spark-mini"><i style="height:80%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:45%"></i><i style="height:40%"></i></span></td>
+              </tr>
+              <tr>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#C8893B,#A6754A)">LP</span><span><span class="u-name">Lucas Petit</span><br><span class="u-id">usr_91ba33</span></span></div></td>
+                <td class="hide-sm">Tech / Produit</td>
+                <td><span class="mono">28/06/2026</span></td>
+                <td><b style="font-family:'Bricolage Grotesque';font-size:17px;color:var(--ink1)">11</b></td>
+                <td class="hide-sm"><span class="chip good" style="font-size:10px">+1</span></td>
+                <td class="hide-sm"><span class="mono">6,9</span></td>
+                <td class="hide-sm"><span class="spark-mini"><i style="height:60%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:65%"></i><i style="height:58%"></i><i style="height:72%"></i></span></td>
+              </tr>
+              <tr>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#9AA3A8,#63584D)">IF</span><span><span class="u-name">Inès Faure</span><br><span class="u-id">usr_38fb77</span></span></div></td>
+                <td class="hide-sm">Santé</td>
+                <td><span class="mono">28/06/2026</span></td>
+                <td><b style="font-family:'Bricolage Grotesque';font-size:17px;color:var(--ink3)">0</b></td>
+                <td class="hide-sm"><span class="chip" style="font-size:10px">=</span></td>
+                <td class="hide-sm"><span class="mono muted">—</span></td>
+                <td class="hide-sm"><span class="spark-mini"><i style="height:10%"></i><i style="height:8%"></i><i style="height:12%"></i><i style="height:6%"></i><i style="height:10%"></i><i style="height:8%"></i><i style="height:6%"></i></span></td>
+              </tr>
+              <tr>
+                <td><div class="u-cell"><span class="u-av" style="background:linear-gradient(135deg,#BF267D,#8E1B5C)">NR</span><span><span class="u-name">Nadia Rousseau</span><br><span class="u-id">usr_55de80</span></span></div></td>
+                <td class="hide-sm">Cadre dirigeant</td>
+                <td><span class="mono">28/06/2026</span></td>
+                <td><b style="font-family:'Bricolage Grotesque';font-size:17px;color:var(--ink1)">9</b></td>
+                <td class="hide-sm"><span class="chip good" style="font-size:10px">+4</span></td>
+                <td class="hide-sm"><span class="mono">8,7</span></td>
+                <td class="hide-sm"><span class="spark-mini"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:55%"></i><i style="height:60%"></i><i style="height:72%"></i><i style="height:90%"></i></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot">
+            <span>6 utilisateurs · 28/06/2026 · moyenne <b style="font-family:'JetBrains Mono';color:var(--ink1)">10,2</b> offres/user · total <b style="font-family:'JetBrains Mono';color:var(--ink1)">61</b> (= <span class="mono">recommendations_sent</span> du jour)</span>
+            <div class="pg"><button class="on">1</button><button>2</button><button>…</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           7 · MONITORING APP — santé opérationnelle (status-page interne)
+           Reflète gather_admin_health() : GlobalCollectRun (cron), SourceAlert
+           (state broken), ScoringAnomaly (validator judge), disk/db/sentry.
+      ===================================================================== -->
+      <section data-panel="monitoring" data-panelgroup="asec" style="display:none">
+
+        <!-- Bandeau état global (overall: ok|warn|critical) -->
+        <div class="status-banner warn">
+          <span class="sb-ic"><i class="ph ph-warning-circle"></i></span>
+          <div class="sb-t">
+            <b>Service dégradé — 1 source en panne</b>
+            <p>DB joignable, cron à l'heure, disque OK. La Bonne Boîte ne retourne plus rien depuis 3 runs.</p>
+          </div>
+          <div class="sb-meta">overall = <b style="color:var(--warn)">warn</b><br>généré il y a 2 min</div>
+        </div>
+
+        <!-- Cartes ops -->
+        <div class="op-grid" style="margin-bottom:18px">
+          <article class="card op-card reveal">
+            <div class="ol"><i class="ph ph-database"></i>Base de données</div>
+            <div class="ov">OK</div>
+            <div class="os">42,8 Mo · joignable</div>
+          </article>
+          <article class="card op-card reveal">
+            <div class="ol"><i class="ph ph-timer"></i>Dernier collect run</div>
+            <div class="ov">il y a 4 h</div>
+            <div class="os" style="color:var(--good)">status=success · lag 4 h</div>
+          </article>
+          <article class="card op-card reveal">
+            <div class="ol"><i class="ph ph-hard-drives"></i>Disque (volume)</div>
+            <div class="ov">7,2 Go libres</div>
+            <div class="os">used 64 % · /app/data</div>
+          </article>
+        </div>
+
+        <div class="grid g2">
+          <!-- État des sources (SourceAlert) -->
+          <article class="card reveal" style="padding:0;overflow:hidden">
+            <div class="sec-h" style="margin:0;padding:18px 18px 12px"><div><h2 style="font-size:18px">État des sources</h2><p class="sec-sub"><span class="mono" style="font-size:12px">SourceAlert.state</span> · scope système (pool global).</p></div></div>
+            <div class="src-row"><span class="sdot ok"></span><span class="sname">france_travail</span><span class="sstate ok">OK</span><span class="svol"><b>1 284</b> items / run</span><span class="slast">il y a 4 h</span></div>
+            <div class="src-row"><span class="sdot ok"></span><span class="sname">apec</span><span class="sstate ok">OK</span><span class="svol"><b>412</b> items / run</span><span class="slast">il y a 4 h</span></div>
+            <div class="src-row"><span class="sdot err"></span><span class="sname">la_bonne_boite</span><span class="sstate err">BROKEN</span><span class="svol"><b>0</b> · 3 runs vides</span><span class="slast">il y a 4 h</span></div>
+            <div class="src-row"><span class="sdot ok"></span><span class="sname">linkedin_jobs</span><span class="sstate ok">OK</span><span class="svol"><b>638</b> items / run</span><span class="slast">il y a 4 h</span></div>
+            <div class="src-row"><span class="sdot warn"></span><span class="sname">wttj</span><span class="sstate warn">LENT</span><span class="svol"><b>96</b> · latence 9,2 s</span><span class="slast">il y a 4 h</span></div>
+            <div class="src-row"><span class="sdot ok"></span><span class="sname">hellowork</span><span class="sstate ok">OK</span><span class="svol"><b>274</b> items / run</span><span class="slast">il y a 4 h</span></div>
+            <div class="src-row"><span class="sdot ok"></span><span class="sname">adzuna</span><span class="sstate ok">OK</span><span class="svol"><b>503</b> items / run</span><span class="slast">il y a 4 h</span></div>
+          </article>
+
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <!-- Historique des runs -->
+            <article class="card reveal">
+              <div class="sec-h" style="margin-bottom:14px"><div><h2 style="font-size:18px">Historique des collect runs</h2><p class="sec-sub">24 derniers · <span class="mono" style="font-size:12px">GlobalCollectRun.status</span>.</p></div></div>
+              <div class="runticks" aria-hidden="true">
+                <i></i><i></i><i></i><i class="empty"></i><i></i><i></i><i></i><i></i><i class="fail"></i><i></i><i></i><i></i><i></i><i></i><i class="empty"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="run"></i>
+              </div>
+              <div style="display:flex;gap:18px;margin-top:14px;font-size:12px;color:var(--ink2)">
+                <span><b class="mono" style="color:var(--good)">21</b> success</span>
+                <span><b class="mono" style="color:var(--warn)">2</b> empty</span>
+                <span><b class="mono" style="color:var(--danger)">1</b> failed</span>
+              </div>
+            </article>
+
+            <!-- Anomalies de scoring (ScoringAnomaly) -->
+            <article class="card reveal">
+              <div class="sec-h" style="margin-bottom:12px"><div><h2 style="font-size:18px">Anomalies de scoring (7j)</h2><p class="sec-sub">Judge LLM (<span class="mono" style="font-size:12px">ScoringAnomaly.anomaly_type</span>) · <span class="mono" style="font-size:12px">validator_model</span> = sonnet-4-6.</p></div></div>
+              <div style="display:flex;flex-direction:column;gap:9px">
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="chip warn" style="font-size:10px">score_too_high</span><span style="flex:1;color:var(--ink2)">Reco sur-notée vs grille</span><b class="mono" style="color:var(--ink1)">12</b></div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="chip" style="font-size:10px">score_too_low</span><span style="flex:1;color:var(--ink2)">Reco sous-notée</span><b class="mono" style="color:var(--ink1)">7</b></div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span class="chip mag" style="font-size:10px">missing_rationale</span><span style="flex:1;color:var(--ink2)">Justification absente</span><b class="mono" style="color:var(--ink1)">3</b></div>
+              </div>
+              <p style="font-size:12px;color:var(--ink3);margin-top:12px;font-family:'JetBrains Mono'">judge_prompt_version = v3 · 22 anomalies / 1 460 recos (1,5 %)</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODAL · KILL-SWITCH GLOBAL (action sensible → confirmation) ============ -->
+<div class="modal-bg" id="mKill">
+  <div class="modal">
+    <div class="modal-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:6px">
+      <h3 style="font-family:'Bricolage Grotesque';font-weight:600;font-size:19px">Couper toutes les mécaniques ?</h3>
+      <button class="drawer-x" data-close aria-label="Fermer"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="danger-box">
+      <i class="ph ph-warning-octagon"></i>
+      <p>Le kill-switch désactive <b>immédiatement et globalement</b> les 6 mécaniques actives (crédits, paliers, parrainage, cap du jour, badges, quiz). Les utilisateurs cessent d'en bénéficier jusqu'à réactivation. À réserver aux incidents.</p>
+    </div>
+    <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2);margin:6px 0 4px"><input type="checkbox" id="killConfirm"> Je comprends l'impact sur tous les membres.</label>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn btn-ghost" data-close>Annuler</button>
+      <button class="btn btn-primary" id="killGo" style="background:linear-gradient(135deg,var(--danger),#8e2418)" data-close><i class="ph ph-power"></i>Tout couper</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL · CRÉER / SAUVEGARDER UN SEGMENT ============ -->
+<div class="modal-bg" id="mSeg">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:6px">
+      <h3 style="font-family:'Bricolage Grotesque';font-weight:600;font-size:19px">Nouveau segment</h3>
+      <button class="drawer-x" data-close aria-label="Fermer"><i class="ph ph-x"></i></button>
+    </div>
+    <p style="font-size:13.5px;color:var(--ink2);margin-bottom:16px">Un segment est un groupe réutilisable défini par filtres. Tu pourras y cibler n'importe quelle mécanique.</p>
+
+    <label class="cap" style="display:block;margin-bottom:7px">Nom du segment</label>
+    <div class="search" style="margin-bottom:18px"><i class="ph ph-tag"></i><input type="text" value="Cadres en veille · Or+ · inactifs 14j"></div>
+
+    <label class="cap" style="display:block;margin-bottom:9px">Règles (toutes doivent être vraies)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
+      <span class="rule-chip"><b>Verticale</b><span class="op">=</span>Cadre dirigeant<span class="x">✕</span></span>
+      <span class="rule-join">et</span>
+      <span class="rule-chip"><b>Palier</b><span class="op">≥</span>Or<span class="x">✕</span></span>
+      <span class="rule-join">et</span>
+      <span class="rule-chip"><b>Activité</b><span class="op">=</span>Inactif 14j<span class="x">✕</span></span>
+      <button class="btn btn-soft" style="padding:6px 12px;font-size:12.5px"><i class="ph ph-plus"></i>Ajouter une règle</button>
+    </div>
+
+    <div class="dr-summary" style="margin-bottom:18px">
+      <div class="dl">Aperçu en direct</div>
+      <div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:'Bricolage Grotesque';font-weight:700;font-size:28px;color:var(--ink1)">412</span><span style="font-size:13px;color:var(--ink2)">utilisateurs correspondent (≈ 2,7 % de la base)</span></div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Annuler</button>
+      <button class="btn btn-primary" id="segGo" data-close><i class="ph ph-floppy-disk"></i>Sauvegarder le segment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Templates de DÉTAIL des mécaniques (ouverts en drawer via briefDrawer) -->
+<template id="dr-winback">
+  <div class="dr-summary" style="margin-bottom:16px">
+    <div class="dl">Audience ciblée</div>
+    <p style="font-size:14px;color:var(--ink1);margin-bottom:6px"><b>Segment :</b> Cadres Or+ inactifs 14j</p>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">
+      <span class="rule-chip"><b>Verticale</b><span class="op">=</span>Cadre dirigeant</span>
+      <span class="rule-chip"><b>Palier</b><span class="op">≥</span>Or</span>
+      <span class="rule-chip"><b>Activité</b><span class="op">=</span>Inactif 14j</span>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink3);margin-top:10px">412 utilisateurs · ramp 25 % → 100 % sur 3 jours</p>
+  </div>
+  <h4>Fenêtre d'activation</h4>
+  <p>Du <b>30/06/2026</b> au <b>14/07/2026</b> · envoi à 9 h heure locale · fréquence max 1 / 48 h.</p>
+  <h4>Test A/B en cours</h4>
+  <div class="ab-variant">
+    <span class="vlab">A</span>
+    <div class="vbody"><div class="vname">« Ton cap du jour t'attend »</div><div class="vmet">Ouverture 22 % · clic 6,1 %</div></div>
+    <span class="vshare">50 %</span>
+  </div>
+  <div class="ab-variant win">
+    <span class="vlab">B</span>
+    <div class="vbody"><div class="vname">« 3 offres correspondent à ton Brief »</div><div class="vmet">Ouverture 29 % · clic 9,4 % · gagnante</div></div>
+    <span class="vshare">50 %</span>
+  </div>
+  <h4>Impact attendu</h4>
+  <div class="dr-kpi-row">
+    <div class="dr-kpi"><div class="v">+38 %</div><div class="l">réactivation J3 (est.)</div></div>
+    <div class="dr-kpi"><div class="v">412</div><div class="l">ciblés</div></div>
+    <div class="dr-kpi"><div class="v">A/B</div><div class="l">2 variantes</div></div>
+  </div>
+</template>
+
+<template id="dr-credits">
+  <div class="dr-summary" style="margin-bottom:16px">
+    <div class="dl">Audience ciblée</div>
+    <p style="font-size:14px;color:var(--ink1)"><b>Tous les membres</b> · actif en permanence</p>
+  </div>
+  <h4>Barème (crédits par action)</h4>
+  <ul>
+    <li>Création du compte — <strong>+12</strong></li>
+    <li>Profil complété à 70 % — <strong>+10</strong></li>
+    <li>1ᵉʳ rapport généré — <strong>+5</strong></li>
+    <li>Candidature suivie — <strong>+3</strong></li>
+  </ul>
+  <h4>Test A/B en cours</h4>
+  <div class="ab-variant"><span class="vlab">A</span><div class="vbody"><div class="vname">Profil 70 % = +10 crédits</div><div class="vmet">Activation J7 : 41 %</div></div><span class="vshare">50 %</span></div>
+  <div class="ab-variant win"><span class="vlab">B</span><div class="vbody"><div class="vname">Profil 70 % = +12 crédits</div><div class="vmet">Activation J7 : 47 % · gagnante</div></div><span class="vshare">50 %</span></div>
+  <h4>Impact 30 jours</h4>
+  <div class="dr-kpi-row">
+    <div class="dr-kpi"><div class="v">+6,2 %</div><div class="l">activation J7</div></div>
+    <div class="dr-kpi"><div class="v">62 k</div><div class="l">crédits émis</div></div>
+    <div class="dr-kpi"><div class="v">14,9 k</div><div class="l">membres touchés</div></div>
+  </div>
+</template>
+
+<template id="dr-ad">
+  <div class="danger-box"><i class="ph ph-warning"></i><p>Mécanique <b>sensible</b> (monétisation publicitaire). Toute réactivation est tracée et notifiée à l'équipe produit.</p></div>
+  <div class="dr-summary" style="margin:14px 0 16px">
+    <div class="dl">Audience ciblée</div>
+    <p style="font-size:14px;color:var(--ink1)"><b>Gratuits uniquement</b> · 4 vidéos / jour max</p>
+  </div>
+  <h4>Pourquoi en pause</h4>
+  <p>La satisfaction (NPS in-app) a reculé de <strong>1,2 point</strong> sur la cohorte exposée. En pause depuis 2 h, en attente d'arbitrage produit.</p>
+  <h4>Impact 30 jours</h4>
+  <div class="dr-kpi-row">
+    <div class="dr-kpi"><div class="v" style="color:var(--danger)">−1,2</div><div class="l">pt satisfaction</div></div>
+    <div class="dr-kpi"><div class="v">+8 k€</div><div class="l">revenu pub</div></div>
+    <div class="dr-kpi"><div class="v">3 810</div><div class="l">gratuits exposés</div></div>
+  </div>
+</template>
+
+<script>
+(function(){
+  /* --- Synchronise le menu latéral admin avec les onglets de section --- */
+  function activate(sec){
+    document.querySelectorAll('[data-tab][data-tabgroup="asec"]').forEach(t=>t.classList.toggle('on',t.dataset.tab===sec));
+    document.querySelectorAll('[data-panel][data-panelgroup="asec"]').forEach(p=>p.style.display=(p.dataset.panel===sec?'':'none'));
+    document.querySelectorAll('[data-asec]').forEach(a=>a.classList.toggle('active',a.dataset.asec===sec));
+    /* re-déclenche les reveals de la section affichée */
+    document.querySelectorAll('[data-panel="'+sec+'"] .reveal').forEach(e=>e.classList.add('in'));
+  }
+  document.querySelectorAll('[data-asec]').forEach(a=>a.addEventListener('click',function(e){ e.preventDefault(); activate(a.dataset.asec); }));
+  document.querySelectorAll('[data-tab][data-tabgroup="asec"]').forEach(t=>t.addEventListener('click',()=>activate(t.dataset.tab)));
+  document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>activate(b.dataset.jump)));
+
+  /* --- Sélection en masse dans la table → barre d'action contextuelle --- */
+  var bar=document.getElementById('bulkbar'), bn=document.getElementById('bulkN');
+  function refreshBulk(){
+    var n=document.querySelectorAll('.rowchk:checked').length;
+    if(bn) bn.textContent=n;
+    if(bar) bar.style.display = n>0 ? 'flex' : 'none';
+  }
+  document.querySelectorAll('.rowchk').forEach(c=>c.addEventListener('change',refreshBulk));
+  var all=document.getElementById('checkAll');
+  if(all) all.addEventListener('change',function(){ document.querySelectorAll('.rowchk').forEach(c=>c.checked=all.checked); refreshBulk(); });
+
+  /* --- Toggle d'une mécanique : feedback optimiste + toast + (faux) audit --- */
+  document.querySelectorAll('[data-flag]').forEach(function(input){
+    input.addEventListener('change',function(){
+      var card=input.closest('.mech');
+      var name=card?card.querySelector('.m-name').textContent:'Mécanique';
+      var state=card?card.querySelector('.m-state'):null;
+      if(input.checked){
+        if(state){ state.className='m-state active'; state.innerHTML='<span class="d"></span>Active'; }
+        window.briefToast && briefToast('✅ '+name+' activée');
+      }else{
+        if(state){ state.className='m-state off'; state.innerHTML='<span class="d"></span>Inactive'; }
+        window.briefToast && briefToast('⏸ '+name+' désactivée');
+      }
+      window.briefHaptic && briefHaptic(14);
+    });
+  });
+
+  /* --- Détail d'une mécanique en drawer (réutilise briefDrawer) --- */
+  var titles={ winback:'Relance « cap du jour »', credits:'Crédits par action', ad:'Pub vidéo récompensée',
+    tiers:'Paliers métal', referral:'Parrainage double-face', cap:'Cap du jour', badges:'Badges & jalons', quiz:'Lead-magnet quiz' };
+  document.querySelectorAll('[data-mdetail]').forEach(function(t){
+    t.addEventListener('click',function(){
+      var key=t.getAttribute('data-mdetail');
+      var tpl=document.getElementById('dr-'+key);
+      var html = tpl ? (function(){ var d=document.createElement('div'); d.appendChild(tpl.content.cloneNode(true)); return d.innerHTML; })()
+        : '<div class="dr-summary"><div class="dl">Audience ciblée</div><p style="font-size:14px;color:var(--ink1)"><b>Tous les membres</b> · actif en permanence</p></div><h4>Impact 30 jours</h4><p>Mécanique active, sans test A/B en cours.</p>';
+      window.briefDrawer && briefDrawer({
+        title:titles[key]||'Mécanique',
+        html:html,
+        footer:'<button class="btn btn-ghost" onclick="briefCloseDrawer()">Fermer</button>'
+              +'<button class="btn btn-primary" onclick="briefCloseDrawer();briefToast(\'État mis à jour\')"><i class=\"ph ph-toggle-right\"></i> Activer / désactiver</button>'
+      });
+    });
+  });
+
+  /* --- Confirmations d'actions sensibles --- */
+  var killGo=document.getElementById('killGo'), killC=document.getElementById('killConfirm');
+  if(killGo) killGo.addEventListener('click',function(){ window.briefToast && briefToast('⛔ Toutes les mécaniques coupées'); window.briefHaptic && briefHaptic(30); });
+  var segGo=document.getElementById('segGo');
+  if(segGo) segGo.addEventListener('click',function(){ window.briefToast && briefToast('💾 Segment « Cadres Or+ inactifs 14j » sauvegardé'); });
+
+  /* --- Clic sur un segment sauvegardé → toast (démo) --- */
+  document.querySelectorAll('.seg-chip[data-seg]').forEach(s=>s.addEventListener('click',function(){
+    window.briefToast && briefToast('🎯 Segment chargé : '+s.getAttribute('data-seg'));
+  }));
+
+  /* --- Clic sur une ligne d'utilisateur → drawer fiche (hors checkbox) --- */
+  document.querySelectorAll('#userTbody tr').forEach(function(tr){
+    tr.addEventListener('click',function(e){
+      if(e.target.closest('input')) return;
+      var name=tr.getAttribute('data-user')||'Utilisateur';
+      window.briefDrawer && briefDrawer({
+        title:name,
+        html:'<div class="dr-summary" style="margin-bottom:14px"><div class="dl">Mécaniques actives sur ce membre</div>'
+          +'<ul><li>Crédits par action <strong>· on</strong></li><li>Paliers métal <strong>· on</strong></li><li>Cap du jour <strong>· on</strong></li><li>Parrainage <strong>· on</strong></li></ul></div>'
+          +'<h4>Actions rapides</h4><p>Créditer manuellement, forcer un palier, exclure d\'une campagne, ou cibler une mécanique précise sur ce membre.</p>',
+        footer:'<button class="btn btn-ghost" onclick="briefCloseDrawer()">Fermer</button><button class="btn btn-primary" onclick="briefCloseDrawer();briefToast(\'Mécanique ciblée sur '+name+'\')"><i class=\"ph ph-target\"></i> Cibler une mécanique</button>'
+      });
+    });
+  });
+})();
+</script>
+
+<!-- ============================================================================
+     ANCRAGE PROD (étape 1) — exploration de PharmaSearch (src/pharmasearch/dashboard/app.py
+     + db/models.py). Déjà en prod : /admin, /admin/funnel (FunnelDaily : landing_view→
+     signup_view→signup_success), /admin/metrics (MetricsDaily : users_active, items_scraped,
+     items_scored, recommendations_sent, errors_count, llm_cost_usd), /admin/users,
+     /admin/verticals (YAML vertical.yaml/sources.yaml), /admin/anomalies, /admin/beta-feedback,
+     annonces in-app (User.pending_announcement), séquences lifecycle (profile_reminders J+2/J+7/J+14,
+     inactivity_reminders J+10/J+20). Fondations business : Plan(code/price_cents/is_default/active),
+     PromoCode(code/cohort/max_uses/expires_at), Subscription(plan_id/status/source),
+     UserAttribution(utm_*), RubricConfig(vertical/version/weights/active).
+     ABSENT de la prod (= le neuf de cette console) : tout système de feature-flag / A/B / orchestration,
+     et les mécaniques crédits / paliers métal / badges / parrainage / cap du jour / quiz / pub récompensée.
+
+     OBSERVABILITÉ (sections 5-6-7) — REFLÈTE l'admin prod existant (pas du neuf) :
+       • Consommation LLM ← llm/cost_tracker.py + admin_health._llm_section() :
+         current_month_spend_usd(), month_spend_by_user(), assert_under_cap() →
+         MonthlyCapExceeded ; Settings.llm_monthly_usd_cap (.env.example=50.0, démo $10)
+         + llm_per_user_monthly_usd_cap ; ApiCost(model, cost_usd, workload) ;
+         modèles réels claude-haiku-4-5-20251001 (llm_model_scorer) /
+         claude-sonnet-4-6 (llm_model_summarizer, llm_model_profile_extractor).
+       • Offres/jour/user ← Recommendation (per-user, created_at, score) +
+         MetricsDaily.recommendations_sent / items_scored.
+       • Monitoring app ← gather_admin_health() : GlobalCollectRun(status,
+         items_persisted, items_by_source, started_at), SourceAlert(state broken,
+         source_name), ScoringAnomaly(anomaly_type, validator_model,
+         judge_prompt_version), SourceRun(items_count, duration_ms, status),
+         db/disk/cron/sentry sections. Sources réelles : france_travail, apec,
+         la_bonne_boite, linkedin_jobs, wttj, hellowork, adzuna.
+     ----------------------------------------------------------------------------
+     SOURCES & RECHERCHE BEST-IN-CLASS (étape 2) — ce qui inspire ce portail
+     ----------------------------------------------------------------------------
+     Orchestration de campagnes lifecycle / rétention :
+       • Braze (Canvas, journey orchestration cross-canal, smart segmentation) —
+         https://www.braze.com/resources/articles/customer-retention-strategies
+         https://www.braze.com/resources/articles/customer-engagement-automation
+       • Customer.io / Iterable (usabilité, journeys, comparatif 2026) —
+         https://www.getvero.com/resources/braze-vs-customer-io-which-is-better-in-2026/
+         https://www.getvero.com/resources/5-best-iterable-alternatives-in-2026/
+       • OneSignal (A/B test push, Journey Split Branches, control group, métrique de conversion unique) —
+         https://onesignal.com/blog/how-to-a-b-test-push-notifications/
+         https://documentation.onesignal.com/docs/en/ab-testing
+
+     Feature flags & targeting par segment :
+       • LaunchDarkly (kill-switch = boolean simple sans règles complexes ; segments réutilisables ;
+         targeting rules type plan=="enterprise" AND country=="US" ; ramp progressif) —
+         https://launchdarkly.com/docs/home/flags/killswitch
+         https://launchdarkly.com/docs/home/flags/target-rules
+         https://launchdarkly.com/blog/kill-switches-progressive-rollouts-user-targeting/
+       • Statsig (modèle centralisé flags+config, ciblage par règles) —
+         https://docs.statsig.com/guides/migrate-from-launchdarkly
+
+     Segmentation / cohortes :
+       • Mixpanel (cohortes = segments sauvegardés & nommés ; retention report ; segmentation par
+         user properties : plan, géo, device) —
+         https://mixpanel.com/blog/cohort-analysis/
+         https://docs.mixpanel.com/docs/analysis/reports/retention
+       • Amplitude (cohortes comportementales > acquisition ; cohortes prédictives churn/convert) —
+         https://valueaddvc.com/tools/amplitude-vs-mixpanel
+
+     Admin interne :
+       • Retool (panels denses, bulk actions, filtres avancés, audit logs : qui/quoi/quand) —
+         https://retool.com/use-case/admin-dashboard
+         https://blog.boldtech.dev/retool-enterprise-audit-log-data/
+
+     CE QUI EST APPLIQUÉ ICI :
+       - Segments sauvegardés réutilisables (LaunchDarkly/Mixpanel) ciblables en 1 clic par une mécanique.
+       - Mécanique = feature-flag + campagne : toggle on/off, audience (user OU segment), fenêtre + ramp,
+         A/B test, état (active/pause/programmée), mini-métrique d'impact (Braze + LaunchDarkly).
+       - Kill-switch global = booléen simple, ultra-visible, derrière confirmation (LaunchDarkly).
+       - Aperçu de taille de segment en direct (Amplitude/Mixpanel cohort builder).
+       - Bulk actions + filtres + audit log qui/quoi/quand (Retool).
+       - A/B : variante gagnante mise en avant, control implicite (OneSignal).
+============================================================================= -->
+</body>
+</html>
